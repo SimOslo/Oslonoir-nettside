@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="oslo-ver" content="79945cda">
+<meta name="oslo-ver" content="d67b4e7b">
 <title>Oslo Noir</title>
-<link rel="icon" href="icons/192.png"><link rel="apple-touch-icon" href="icons/apple.png">
+<link rel="icon" href="icons/192.png"><link rel="apple-touch-icon" href="icons/apple.png"><link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#070a10"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Oslo Noir"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="description" content="Oslo Noir: midnight, wet asphalt and flashing blue lights across a true-scale model of Oslo. Pull off eight city heists and outrun the police helicopter.">
+<meta name="description" content="Oslo Noir: midnight, wet asphalt and flashing blue lights across a true-scale model of Oslo. Pull off ten city heists and outrun the police helicopter.">
 <meta property="og:title" content="Oslo Noir">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://oslonoir.no/"><meta property="og:image" content="https://oslonoir.no/thumb.jpg">
@@ -57,6 +57,8 @@ body.carded :is(#mini,#speed,#hint){opacity:0;pointer-events:none}
 @keyframes sirenA{0%{color:#ff4438;text-shadow:0 0 12px #ff4438}100%{color:#3d9bff;text-shadow:0 0 12px #3d9bff}}
 @keyframes sirenB{0%{color:#3d9bff;text-shadow:0 0 12px #3d9bff}100%{color:#ff4438;text-shadow:0 0 12px #ff4438}}
 #nCash{font-weight:900;font-size:18px;color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap}
+#bFm{font-weight:900;font-size:12px;letter-spacing:.05em;padding:3px 8px 1px;border-radius:999px;border:1px solid rgba(255,255,255,.24);color:#9fb2c8;background:rgba(255,255,255,.04);margin-left:auto;touch-action:manipulation}
+#bFm.on{border-color:var(--gold);color:#111318;background:var(--gold)}
 #nBars{display:flex;gap:8px;align-items:center;margin-top:5px}
 .nbar{flex:1;height:6px;background:rgba(255,255,255,.14);border-radius:3px;overflow:hidden}
 .nbar i{display:block;height:100%;border-radius:3px;transition:width .15s}
@@ -124,10 +126,12 @@ body.car #pads #pB{order:-1;width:152px;height:68px;font-size:18px;font-weight:9
 #go[disabled]{background:#2a3240;color:#cbd5e1;cursor:progress;box-shadow:none}
 #go i{position:absolute;left:0;bottom:0;height:5px;background:var(--gold);width:0}
 #bShift{min-height:52px;font-size:18px;font-weight:900;border-color:rgba(245,184,46,.55);color:var(--gold)}
-#spawns{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px;max-width:460px}
-#spawns span{font-size:13px;font-weight:700;color:#9fb2c8;align-self:center;margin-right:4px}
-#spawns button{min-height:36px;padding:3px 11px 1px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(10,15,24,.8);font-size:13px;font-weight:700}
-#spawns button.on{background:var(--gold);color:#111318;border-color:var(--gold)}
+#spawns,#garage{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;max-width:480px;align-items:center}
+#spawns span,#garage>span{font-size:13px;font-weight:700;color:#9fb2c8;margin-right:4px}
+#spawns button,#garage button{min-height:36px;padding:3px 11px 1px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(10,15,24,.8);font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:6px}
+#spawns button.on,#garage button.on{background:var(--gold);color:#111318;border-color:var(--gold)}
+#garage i.sw{width:10px;height:10px;border-radius:50%;border:1px solid rgba(255,255,255,.7);display:inline-block;flex:none}
+#garage small{font-size:12px;color:#8fa2b8}
 .keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0 0 14px;font-size:14px;max-width:620px;color:#c8d2de;text-shadow:0 1px 4px #000}
 .note{font-size:13.5px;color:#9fb2c8;margin:6px 0 0}
 
@@ -161,7 +165,7 @@ body.car #pads #pB{order:-1;width:152px;height:68px;font-size:18px;font-weight:9
 /* In-car getaway gadgets HUD */
 #noirGear{left:max(18px,env(safe-area-inset-left));bottom:calc(232px + env(safe-area-inset-bottom));display:none;gap:7px}
 #noirGear.on{display:flex}
-#noirGear button{pointer-events:auto;background:rgba(7,10,16,.9);border:1.5px solid rgba(255,255,255,.32);border-radius:8px;min-height:40px;padding:4px 11px 2px;font-weight:800;font-size:13.5px;display:flex;align-items:center;gap:6px;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+#noirGear button{pointer-events:auto;background:rgba(7,10,16,.9);border:1.5px solid rgba(255,255,255,.32);border-radius:8px;min-height:40px;padding:4px 11px 2px;font-weight:800;font-size:13.5px;display:flex;align-items:center;gap:6px;box-shadow:0 4px 14px rgba(0,0,0,.5);touch-action:manipulation}
 #noirGear button:hover:not(:disabled){border-color:var(--gold);background:rgba(24,30,42,.95)}
 #noirGear button:disabled{opacity:.4;cursor:default}
 #noirGear kbd{margin:0;padding:2px 5px 0;min-width:20px;font-size:12px}
@@ -234,6 +238,7 @@ body:not(.play) #noirGear,body.carded #noirGear{opacity:0;pointer-events:none}
 <div class="hud" id="noirHud">
   <div id="noirTop">
     <div id="nStars" aria-label="Wanted level"><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i></div>
+    <button id="bFm" type="button" title="Night synth radio (B)">FM</button>
     <div id="nCash">0 kr</div>
   </div>
   <div id="nBars">
@@ -269,7 +274,7 @@ body:not(.play) #noirGear,body.carded #noirGear{opacity:0;pointer-events:none}
 <div>
   <div class="kicker">oslonoir.no · Oslo after dark</div>
   <h1>Oslo<br><span>Noir</span></h1>
-  <p>Midnight, wet asphalt and flashing blue lights across the real Oslo. Jack a getaway car, pull off eight city heists, drop spike strips and smoke screens, and lose the police helicopter in Operatunnelen, on the metro or across Oslofjorden.</p>
+  <p>Midnight, wet asphalt and flashing blue lights across the real Oslo. Jack a getaway car, pull off ten city heists, drop spike strips and smoke screens, and lose the police helicopter in Operatunnelen, on the metro or across Oslofjorden.</p>
   <div id="aliasRow">
     <label for="aliasIn">Callsign</label>
     <input id="aliasIn" maxlength="20" placeholder="Night driver" spellcheck="false" autocomplete="off">
@@ -281,37 +286,38 @@ body:not(.play) #noirGear,body.carded #noirGear{opacity:0;pointer-events:none}
     <button type="button" data-sp="tjuvholmen">Tjuvholmen</button>
     <button type="button" data-sp="majorstuen">Majorstuen</button>
   </div>
+  <div id="garage"><span>Garage:</span><div id="gCars" style="display:contents"></div></div>
   <div class="root">
     <button id="go" disabled><span>Loading the city</span><i></i></button>
     <button class="sec" id="bShift" type="button" disabled>Night Shift · 10 min getaway driver</button>
   </div>
-  <div class="keys"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>drive / move</span><span><kbd>Space</kbd>handbrake</span><span><kbd>E</kbd>jack car or boat</span><span><kbd>Q</kbd>spikes</span><span><kbd>X</kbd>smoke</span><span><kbd>R</kbd>board metro / tram</span><span><kbd>M</kbd>city map &amp; workshops</span></div>
+  <div class="keys"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>drive / move</span><span><kbd>Space</kbd>handbrake</span><span><kbd>E</kbd>jack car or boat</span><span><kbd>Q</kbd>spikes</span><span><kbd>X</kbd>smoke</span><span><kbd>B</kbd>night radio</span><span><kbd>R</kbd>board metro / tram</span><span><kbd>M</kbd>city map &amp; workshops</span></div>
   <p class="note">Saved locally in this browser · <a href="privacy.html" style="color:inherit">Privacy</a> · <button type="button" id="bLang" style="text-decoration:underline;padding:0">Norsk</button></p>
 </div>
 <div id="panel">
   <div class="phead"><h2>Oslo Heists</h2><em id="stashTot">0 kr</em></div>
   <div id="heists"></div>
   <div id="noirStats">
-    <div><b id="stHeists">0 / 8</b><span>Heists cleared</span></div>
+    <div><b id="stHeists">0 / 10</b><span>Heists cleared</span></div>
     <div><b id="stShift">0 kr</b><span>Best Night Shift</span></div>
     <div><b id="stSurv">0:00</b><span>Longest 5★ chase</span></div>
   </div>
   <div id="gearShop"></div>
 </div>
 </div></div>
-<script src="suncalc.js?v=79945cda"></script>
-<script src="flatqueue.js?v=79945cda"></script>
-<script src="common.js?v=79945cda"></script>
-<script src="gfx.js?v=79945cda"></script>
-<script src="sim.js?v=79945cda"></script>
-<script src="transit.js?v=79945cda"></script>
-<script src="rounds.js?v=79945cda"></script>
-<script src="fun.js?v=79945cda"></script>
-<script src="heli.js?v=79945cda"></script>
-<script src="sound.js?v=79945cda"></script>
-<script src="noir.js?v=79945cda"></script>
-<script src="citymap.js?v=79945cda"></script>
-<script src="main.js?v=79945cda"></script>
-<script src="lang.js?v=79945cda"></script>
+<script src="suncalc.js?v=d67b4e7b"></script>
+<script src="flatqueue.js?v=d67b4e7b"></script>
+<script src="common.js?v=d67b4e7b"></script>
+<script src="gfx.js?v=d67b4e7b"></script>
+<script src="sim.js?v=d67b4e7b"></script>
+<script src="transit.js?v=d67b4e7b"></script>
+<script src="rounds.js?v=d67b4e7b"></script>
+<script src="fun.js?v=d67b4e7b"></script>
+<script src="heli.js?v=d67b4e7b"></script>
+<script src="sound.js?v=d67b4e7b"></script>
+<script src="noir.js?v=d67b4e7b"></script>
+<script src="citymap.js?v=d67b4e7b"></script>
+<script src="main.js?v=d67b4e7b"></script>
+<script src="lang.js?v=d67b4e7b"></script>
 </body>
 </html>

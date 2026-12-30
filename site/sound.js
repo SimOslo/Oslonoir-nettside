@@ -64,7 +64,9 @@ const radio=()=>{wake();burst(.05,2150,2.4,.07,'bandpass');tone(1220,.045,.045,'
 const busted=()=>{wake();for(const[f,w,d]of[[220,0,.26],[207.65,.22,.28],[174.61,.46,.55]]){tone(f,d,.11,'sawtooth',w,-6);tone(f*.5,d,.09,'triangle',w)}};
 const noirWin=()=>{wake();for(const[f,w,d]of[[220,0,.16],[261.63,.14,.16],[329.63,.28,.18],[440,.44,.48]]){tone(f,d,.09,'triangle',w);tone(f*.5,d,.065,'sawtooth',w)}};
 
-let stepN=0,swimN=0,clickT=0,varT=0,chopT=0,nChopT=0,nBassT=0,nBassI=0,bellT=0,gullT=5,chT=14,animT=7,sirT=0,sirHi=false,lastCnt='',lastMode='',lastRide=null,lastDone=0,lastJobs=0,lastFires=0,lastPen=0,wasWet=false,wasSwim=false,lastSh=0;
+let stepN=0,swimN=0,clickT=0,varT=0,chopT=0,nChopT=0,nBassT=0,nBassI=0,nFmT=0,nFmI=0,bellT=0,gullT=5,chT=14,animT=7,sirT=0,sirHi=false,lastCnt='',lastMode='',lastRide=null,lastDone=0,lastJobs=0,lastFires=0,lastPen=0,wasWet=false,wasSwim=false,lastSh=0;
+const FM_B=[55,55,55,82.41,43.65,43.65,43.65,65.41,73.42,73.42,73.42,55,41.2,41.2,49,52],
+  FM_M=[220,0,261.63,329.63,392,0,329.63,261.63,174.61,0,261.63,349.23,440,0,349.23,261.63,293.66,0,349.23,440,523.25,0,440,349.23,164.81,0,246.94,329.63,392,329.63,293.66,246.94];
 function tick(dt,O){
   ui();if(!ctx||!on||ctx.state!=='running'||!O?.pl)return;
   const{st,pl,city,world,inp}=O,R=self.OSLO_RACE,S=R?.S,t=ctx.currentTime;
@@ -92,6 +94,13 @@ function tick(dt,O){
   else if(na&&na.siren<190&&!st.hold){const k=clamp(1-na.siren/190,.08,1);if((sirT-=dt)<=0){sirT=.37;sirHi=!sirHi;tone((sirHi?925:695)+na.doppler,0.35,(under?.014:.026)*k,'sawtooth')}}else sirT=0;
   if(na&&na.heli<180&&!under&&!st.hold&&(nChopT-=dt)<=0){const k=clamp(1-na.heli/180,.15,1);nChopT=.082;burst(.055,118,.95,.075*k,'lowpass')}
   if(na&&na.stars>=3&&!st.hold&&(nBassT-=dt)<=0){nBassT=na.stars>=5?.24:.32;const F=[55,55,65.41,55,73.42,65.41,55,49][nBassI++&7];tone(F,nBassT*.85,.028+na.stars*.004,'sawtooth',0,-2)}
+  // Oslo Noir in-vehicle Night FM (Nordic-noir synth arpeggio & warm bassline)
+  if(na?.fm&&!st.hold&&(nFmT-=dt)<=0){
+    nFmT=.32;const i=nFmI++&31,m=under?.75:1,mf=FM_M[i];
+    if(na.stars<3&&!(i&1))tone(FM_B[i>>1],.29,.028*m,'triangle',0,-1);
+    if(mf){tone(mf,.34,.022*m,'triangle');tone(mf*.5,.28,.012*m,'sine',.01)}
+    if(!(i&7))tone(FM_B[i>>1]*4,.95,.011*m,'sine',.02);
+  }
   // footsteps, swimming strokes, and bicycle freewheel clicks
   if(pl.swim&&v>.2){const k=Math.floor(pl.ph/Math.PI);if(k!==swimN){swimN=k;burst(.16,640,1.1,.052)}}
   else if(!pl.car&&!ride&&!air&&!st.hold&&v>.45&&pl.z<.35&&!pl.hurt){const k=Math.floor(pl.ph/Math.PI);if(k!==stepN){stepN=k;

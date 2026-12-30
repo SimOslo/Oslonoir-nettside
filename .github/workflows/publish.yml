@@ -15,9 +15,10 @@ jobs:
         with: { persist-credentials: false }
       - name: The site is whole
         run: |
-          for f in index.html privacy.html thumb.jpg noir.js main.js data/transit.json data/LICENSE.txt fonts/OFL.txt icons/512.png; do test -s "site/$f" || { echo "site/$f is missing"; exit 1; }; done
+          for f in index.html privacy.html manifest.webmanifest thumb.jpg noir.js main.js data/transit.json data/LICENSE.txt fonts/OFL.txt icons/512.png icons/mapillary.png; do test -s "site/$f" || { echo "site/$f is missing"; exit 1; }; done
           grep -q 'window.OSLO_NOIR=true' site/index.html
           ! grep -q 'name="oslo-ver" content=""' site/index.html
+          grep -q '"Oslo Noir"' site/manifest.webmanifest
           grep -q 'Gigahost' site/privacy.html
           ! grep -q 'oslosim.no/delete.html' site/privacy.html
           test -z "$(find site -type l)"

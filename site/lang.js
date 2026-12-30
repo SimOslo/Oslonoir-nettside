@@ -2290,10 +2290,10 @@ const D={
   // Oslo Noir (oslonoir.no)
   'Oslo Noir seen from above':'Oslo Noir sett ovenfra','Wanted level':'Etterlysningsnivå','Vehicle condition':'Bilens tilstand','Hiding cooldown':'Avkjøling i skjul','Police arrest':'Pågripelse',
   'Police scanner quiet · Midnight in Oslo':'Politisambandet er stille · Midnatt i Oslo','oslonoir.no · Oslo after dark':'oslonoir.no · Oslo etter mørkets frembrudd',
-  'Midnight, wet asphalt and flashing blue lights across the real Oslo. Jack a getaway car, pull off eight city heists, drop spike strips and smoke screens, and lose the police helicopter in Operatunnelen, on the metro or across Oslofjorden.':'Midnatt, våt asfalt og blålys gjennom hele det ekte Oslo. Kapre en fluktbil, gjennomfør åtte kupp i byen, legg ut spikermatter og røyktepper, og rist av deg politihelikopteret i Operatunnelen, på T-banen eller over Oslofjorden.',
-  'Callsign':'Kallenavn','Night driver':'Nattsjåfør','Start at:':'Start på:','Enter the night':'Ut i natten','Free Night':'Fri natt',
+  'Midnight, wet asphalt and flashing blue lights across the real Oslo. Jack a getaway car, pull off ten city heists, drop spike strips and smoke screens, and lose the police helicopter in Operatunnelen, on the metro or across Oslofjorden.':'Midnatt, våt asfalt og blålys gjennom hele det ekte Oslo. Kapre en fluktbil, gjennomfør ti kupp i byen, legg ut spikermatter og røyktepper, og rist av deg politihelikopteret i Operatunnelen, på T-banen eller over Oslofjorden.',
+  'Callsign':'Kallenavn','Night driver':'Nattsjåfør','Start at:':'Start på:','Garage:':'Garasje:','Enter the night':'Ut i natten','Free Night':'Fri natt',
   'Night Shift · 10 min getaway driver':'Natteskiftet · 10 min fluktsjåfør','Night Shift':'Natteskiftet',
-  'drive / move':'kjør / gå','handbrake':'håndbrekk','jack car or boat':'ta bil eller båt','spikes':'spiker','smoke':'røyk','Spikes':'Spiker','Smoke':'Røyk','board metro / tram':'gå på T-bane / trikk','city map & workshops':'bykart og verksteder',
+  'drive / move':'kjør / gå','handbrake':'håndbrekk','jack car or boat':'ta bil eller båt','spikes':'spiker','smoke':'røyk','night radio':'nattradio','Night synth radio (B)':'Nattradio med synth (B)','Night FM':'Nattradio','Spikes':'Spiker','Smoke':'Røyk','board metro / tram':'gå på T-bane / trikk','city map & workshops':'bykart og verksteder',
   '+3 Spike Strips':'+3 spikermatter','+3 Smoke Screens':'+3 røyktepper','Police Jammer':'Politi-jammer','Reinforced Chassis':'Forsterket karosseri','Installed':'Montert',
   'Saved locally in this browser ·':'Lagres lokalt i denne nettleseren ·','Oslo Heists':'Oslo-brekkene','Heists cleared':'Fullførte brekk','Best Night Shift':'Beste natteskift','Longest 5★ chase':'Lengste 5★-jakt',
   'Cleared':'Fullført','Payout':'Utbytte','Best time':'Beste tid','Start heist':'Start brekk','Retry heist':'Prøv brekket på nytt','Another Night Shift':'Nytt natteskift',
@@ -2394,7 +2394,21 @@ const D={
   'Alarm on Aker Brygge yacht! Harbour Police & helicopter deployed!':'Alarm på yacht ved Aker Brygge! Havnepolitiet og helikopter satt inn!',
   'Suspect switched to gold getaway car at Sørenga!':'Mistenkte byttet til gullfarget fluktbil på Sørenga!',
   'Diamond courier robbed at Stortinget! Helicopter overhead!':'Diamantkurer ranet ved Stortinget! Helikopter over stedet!',
-  'All units, Code Red! Gold bullion lorry hijacked at Oslo S!':'Alle enheter, kode rød! Gulltransport kapret ved Oslo S!'
+  'All units, Code Red! Gold bullion lorry hijacked at Oslo S!':'Alle enheter, kode rød! Gulltransport kapret ved Oslo S!',
+  'Night Coupé':'Natt-coupé','Sports Coupé':'Sports-coupé','Gold Lorry':'Gull-lastebil','Patrol Car':'Patruljebil','Prototype GT':'Prototype-GT','prototype GT':'prototype-GT','Steal prototype GT':'Ta prototype-GT',
+  'Stored in Safehouse Garage!':'Lagret i garasjen!','Unlocked in Safehouse Garage':'Låst opp i garasjen','Palace Square':'Slottsplassen',
+  'Opera Rooftop Airlift':'Luftbroen fra Operaen',
+  'Lift off from the Opera House roof by helicopter, snatch the courier pouch at Palace Square and land in Frogner Park':'Ta av med helikopter fra Operataket, hent kurerveska på Slottsplassen og land i Frognerparken',
+  'A getaway chopper is idling on the marble roof of the Opera House in Bjørvika. Lift off into the rainy night sky, touch down at Palace Square to snatch the diplomatic pouch while the police chopper scrambles, then fly low across the west side and set down in Frogner Park.':'Et flukthelikopter står med rotoren i gang på marmortaket på Operaen i Bjørvika. Løft opp i regnnatten, sett deg ned på Slottsplassen for å hente diplomatveska mens politihelikopteret rykker ut, fly lavt over vestkanten og land i Frognerparken.',
+  'Chopper idling on the Opera roof — hold Space (or Up) to lift off toward Palace Square':'Helikopteret står klart på Operataket — hold Mellomrom (eller Opp) for å ta av mot Slottsplassen',
+  'The getaway helicopter crashed':'Flukthelikopteret styrtet','The getaway helicopter crashed.':'Flukthelikopteret styrtet.',
+  'Blackout chopper lifted diplomatic pouch at Palace Square! All units pursue!':'Mørklagt helikopter hentet diplomatveske på Slottsplassen! Alle enheter følg etter!',
+  'Pouch aboard! Fly low to Frogner Park and set the chopper down!':'Veska er om bord! Fly lavt til Frognerparken og sett ned helikopteret!',
+  'Holmenkollen Midnight Run':'Nattløpet fra Holmenkollen',
+  'Tear down from Holmenkollen in a stolen prototype GT through 5-star roadblocks to Filipstad Dockyard within 5:00':'Ras ned fra Holmenkollen i en stjålet prototype-GT gjennom 5-stjerners sperringer til Filipstad kai-garasje innen 5:00',
+  'You just cracked a collector’s vault high above Oslo at Holmenkollen and took the keys to his prototype GT. Race 470 vertical metres down the winding hillside roads in pouring midnight rain, dodge 5-star Delta roadblocks and the searchlight, and reach Filipstad Dockyard within 5:00.':'Du har nettopp åpnet hvelvet til en samler øverst i Holmenkollen og tatt nøklene til hans prototype-GT. Kjør 470 høydemeter ned de svingete åsveiene i styrtregn ved midnatt, unngå 5-stjerners Delta-sperringer og søkelys, og nå Filipstad kai-garasje innen 5:00.',
+  'Code Red at Holmenkollen! Stolen prototype GT racing downhill toward Sentrum!':'Kode rød i Holmenkollen! Stjålet prototype-GT i full fart ned mot Sentrum!',
+  'You need the prototype GT from Holmenkollen to finish!':'Du må levere prototype-GT-en fra Holmenkollen for å fullføre!'
 };
 const WHAT={'a wall':'en vegg','the tunnel wall':'tunnelveggen','the railing':'rekkverket','a bus':'en buss','a tram':'en trikk','a train':'et tog','a lorry':'en lastebil','a car':'en bil','a bike':'en sykkel','a scooter':'en sparkesykkel'};
 const ptsNb=s=>s.replace(/([\d,]+) points?/,(_,n)=>`${n.replace(/,/g,' ')} poeng`);
@@ -2621,7 +2635,8 @@ const P=[
   [/^Live sun in Oslo: (\d\d:\d\d) \((-?\d+)°\)$/,(_,t,a)=>`Sol nå i Oslo: ${t} (${a}°)`],
   [/^(.+) to (.+[^.])$/,(all,a,b)=>/^(Holmenkollen|Grefsenkollen|Stortinget|The |the |Frogner|Aker|Oslo|Majorstuen|Nydalen|Ullevaal|Tøyen|Jernbanetorget|Youngstorget|Carl|Alexander|Grønland|Solli|Bislett|St\.|Olaf|Botanical|Ekeberg|Munch|Opera|Royal|City Hall|National)/.test(a)?`${pl(a)} til ${pl(b)}`:all],
   // Oslo Noir dynamic messages
-  [/^km\/h · (getaway car|luxury sports car|heavy SUV|armoured van|tuned getaway car|night sedan|Delta SUV|gold lorry)$/,(_,v)=>'km/t · '+({'getaway car':'fluktbil','luxury sports car':'sportsbil','heavy SUV':'tung SUV','armoured van':'verditransport','tuned getaway car':'trimmet fluktbil','night sedan':'nattsedan','Delta SUV':'Delta-SUV','gold lorry':'gull-lastebil'}[v]||v)],
+  [/^km\/h · (getaway car|luxury sports car|heavy SUV|armoured van|tuned getaway car|night sedan|Delta SUV|gold lorry|prototype GT)$/,(_,v)=>'km/t · '+({'getaway car':'fluktbil','luxury sports car':'sportsbil','heavy SUV':'tung SUV','armoured van':'verditransport','tuned getaway car':'trimmet fluktbil','night sedan':'nattsedan','Delta SUV':'Delta-SUV','gold lorry':'gull-lastebil','prototype GT':'prototype-GT'}[v]||v)],
+  [/^Unlocked in Safehouse Garage: (.+)$/,(_,v)=>`Låst opp i garasjen: ${trNb(v)}`],
   [/^\+3 Spike Strips \(×(\d+)\)$/,(_,n)=>`+3 spikermatter (×${n})`],
   [/^\+3 Smoke Screens \(×(\d+)\)$/,(_,n)=>`+3 røyktepper (×${n})`],
   [/^Ride transit \((.+)\)$/,(_,d)=>`Ta kollektivt (${d})`],
