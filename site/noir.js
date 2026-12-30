@@ -3860,7 +3860,8 @@ hooks.map=(c,X,Y,s,used)=>{
 if(typeof NoirWire==='function'){
   Wire=NoirWire({O,st,city,pl,world,say,He,Fn,S,G,mem,keep,el,$,tr,fmt,km,kr,card,panel,enter,clearPursuit,armPlayerHooks,setRadio,addHeat,snapRoad,streetNear,stepAICar,stashSpec,onCarKnock,onWrecked,toMenu,backToStreet,plotGpsTo,renderDossier,ensurePlaces,toggleFm,tuneKs1,tuneAri,tuneSkravleMatch,openFrontPage,callLawyer,SHOPS:()=>SHOPS,SPORTS_Q,PROTO_Q,UNDER_Q,VAN_Q,LORRY_Q,DELTA_Q});
 }
-if(location.protocol==='https:'&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+{const own=/^(localhost|127\.|\[::1\])/.test(location.hostname)&&!/[?&]app\b/.test(location.search);
+if(!own&&isSecureContext&&'serviceWorker'in navigator){const arm=()=>{if(!st.ready)return setTimeout(arm,1200);navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(r=>r.active?.postMessage({keep:[location.href,...performance.getEntriesByType('resource').map(e=>e.name)]})).catch(()=>{})};setTimeout(arm,800)}}
 renderDossier();
 self.OSLO_RACE={Fn,He,S,G,mem,keep,toMenu};
 self.OSLO_NOIR_API={G,S,mem,HEISTS,PAINTS,FRONTS_RAW,FRONTS:()=>FRONTS,HUBS:getWorldHubs,CASES:()=>CASES,RAMPS:()=>RAMPS,SKR,KS1,ARI,wire:Wire,gpsToMetres,insideOsloGrid,startFreeNight,startAtCoords,startAtGps,backToStreet,nightTaxiTo,openGronlandHub,openDossierCard,openAkersgataHub,openTinghusetHub,openNightShiftHub,openFrontCard,openMapPinCard,startHeist,briefHeist,startNightShift,startSpanerShift,buyFront,callLawyer,openFrontPage,renderFrontPageCanvas,addHeat,spawnCop,deploySpike,deploySmoke,toggleFm,nextSkravle,openSkravleList,tuneSkravleMatch,nextKs1,openKs1List,nextAri,openAriList,tuneAri,toggleLights,triggerTurbo,toggleVigilante,spawnNightEvent,spawnOmar,spawnSturla,spawnAri,spawnOstli,openWorkshop,stashCar,toMenu};

@@ -9,8 +9,9 @@ async function ask(req,ev){
   const k=keyOf(req.url),old=await caches.match(k,{cacheName:NAME}),h={},tag=old?.headers.get('ETag'),at=old?.headers.get('Last-Modified');if(tag)h['If-None-Match']=tag;else if(at)h['If-Modified-Since']=at;
   const net=fetch(k,{headers:h,cache:'no-store',credentials:'same-origin'}).then(r=>{if(r.status===304&&old)return old.clone();if(r.status===200)ev.waitUntil(store(k,r.clone()));return r});
   if(!old)return net;
-  // on a poor connection the copy is used after a few seconds, and the new file is ready for next time
-  ev.waitUntil(net.catch(()=>{}));let t;const late=new Promise(f=>t=setTimeout(f,WAIT));
+  // map data and fonts return from cache at once while refreshing in the background; HTML and scripts ask the network first
+  ev.waitUntil(net.catch(()=>{}));if(/\/(data|fonts)\//.test(k))return old;
+  let t;const late=new Promise(f=>t=setTimeout(f,WAIT));
   try{const r=await Promise.race([net,late]);return r&&r.status<500?r:old}catch(e){return old}finally{clearTimeout(t)}}
 addEventListener('install',()=>skipWaiting());
 addEventListener('activate',e=>e.waitUntil((async()=>{for(const n of await caches.keys())if(n.startsWith('oslo-')&&n!==NAME)await caches.delete(n);await clients.claim()})()));

@@ -65,8 +65,12 @@ const world={snow:0,rain:0,fog:0,wind:[3.4,3.4],hgt,hg,
   parked(x,y,r,f){for(const[ax,ay]of this.corner(x,y,r)){const t=this.tile(ax,ay);if(!t||!t.cars)continue;const c=t.cars;for(let j=0;j<16;j++){const X=t.x+(j&3)*250,Y=t.y+(j>>2)*250;if(x<X-r||x>X+250+r||y<Y-r||y>Y+250+r)continue;for(let i=t.co[j];i<t.co[j+1];i++){const px=c[i*6]+t.x,py=c[i*6+1]+t.y;if(Math.abs(px-x)<r&&Math.abs(py-y)<r)f(t,i,{x:px,y:py,z:c[i*6+2],a:c[i*6+3],ty:c[i*6+4],c:paintOf(c[i*6+5]),v:0,vx:0,vy:0,om:0,dyn:0,roll:0,pitch:0})}}}}};
 // ---------- loading
 const vUrl=u=>self.osloUrl?self.osloUrl(u):u;
-const get=async(u,b)=>{const r=await fetch(vUrl('data/'+u));if(!r.ok)throw new Error(u+' '+r.status);return b?r.blob():r.text()};
-const pic=async u=>{const b=await get(u,true),i=new Image();i.src=URL.createObjectURL(b);await i.decode();return i};
+const get=async(u,b)=>{const p=self.OSLO_PRE?.[u];if(p){delete self.OSLO_PRE[u];const v=await p;if(v!==null)return v}const r=await fetch(vUrl('data/'+u));if(!r.ok)throw new Error(u+' '+r.status);return b?r.blob():r.text()};
+const pic=async u=>{const b=await get(u,true),i=new Image();i.src=URL.createObjectURL(b);try{await i.decode()}finally{URL.revokeObjectURL(i.src)}return i};
+let exBase=[],bgStarted=false;
+function loadBg(){if(bgStarted)return;bgStarted=true;
+  pic('map.webp').then(im=>{mapImg=im;if(window.OSLO)window.OSLO.mapImg=im;Gfx.backdrop(im);mapDirty=true}).catch(e=>console.warn('map',e.message));
+  if(self.OSLO_NOIR)get('holmenkollen.json').then(JSON.parse).then(hk=>{if(hk?.length){Homes.setBase([...exBase,...hk]);setExtra(Homes.all(),['2,13','2,14'])}}).catch(e=>console.warn('holmenkollen',e.message))}
 // coloured light on the ground round the buildings in data/extra.json: [x, y, reach, r, g, b]
 let glows=[];const lightOf=L=>L.flatMap(h=>{const l=Math.hypot(...h.u),a=h.u[0]/l,b=h.u[1]/l,s=h.flip?-1:1;return(h.glow||[]).map(([u,v,r,...c])=>[h.origin[0]+a*u-b*s*v,h.origin[1]+b*u+a*s*v,r,...c])});
 // new hand-drawn buildings: the tiles they stand on are built again, one at a time, and the old picture stays until the new one is ready
@@ -77,18 +81,30 @@ function again(){if(redoing)return;for(const k of redo){if(pending.has(k))contin
 let prog=0;const bar=(n,t)=>{prog=Math.max(prog,n);go.lastChild.style.width=prog*100+'%';if(t)go.firstChild.textContent=t};
 (async()=>{
   try{
-    bar(.05);const[m,roads,tx,mp,tr,rc,ro]=await Promise.all([get('meta.json').then(t=>(bar(.12),JSON.parse(t))),get('roads.json').then(t=>(bar(.35),t)),pic('tex.webp').then(t=>(bar(.45),t)),pic('map.webp').then(t=>(bar(.5),t)),get('transit.json').then(JSON.parse),get('race.json').then(JSON.parse),pic('rough.webp')]);
-    meta=m;mapImg=mp;{const c=document.createElement('canvas');c.width=ro.width;c.height=ro.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(ro,0,0);const a=x.getImageData(0,0,ro.width,ro.height).data,d=new Uint16Array(ro.width*ro.height);for(let i=0;i<d.length;i++)d[i]=a[i*4]<<8|a[i*4+1];RG={d,nx:ro.width,ny:ro.height,s:31.25};Gfx.origin(m.grid[0],m.grid[1])}
-    Gfx.textures(tx);Gfx.backdrop(mp);const pal=m.pal.map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)));
-    Homes.setBase((await Promise.all(['extra.json','holmenkollen.json'].map(f=>get(f).then(JSON.parse).catch(e=>(console.warn(f,e.message),[]))))).flat());const extra=Homes.all();glows=lightOf(extra);
+    bar(.05);const mp0=document.createElement('canvas');mp0.width=mp0.height=4;{const x=mp0.getContext('2d');x.fillStyle=self.OSLO_NOIR?'#0b111c':'#2c5468';x.fillRect(0,0,4,4)}mapImg=mp0;
+    const exList=self.OSLO_NOIR?['extra.json']:['extra.json','holmenkollen.json'];
+    const[m,roads,tx,tr,rc,ro,ex0,src,TU,CY_,HM_,HE_,LB_,MW_]=await Promise.all([
+      get('meta.json').then(t=>(bar(.12),JSON.parse(t))),get('roads.json').then(t=>(bar(.38),t)),pic('tex.webp').then(t=>(bar(.48),t)),
+      get('transit.json').then(JSON.parse),get('race.json').then(JSON.parse),pic('rough.webp').then(t=>(bar(.54),t)),
+      Promise.all(exList.map(f=>get(f).then(JSON.parse).catch(e=>(console.warn(f,e.message),[])))).then(a=>a.flat()),
+      Promise.all(['common.js','earcut.js','extra.js','portals.js','worker.js'].map(u=>fetch(vUrl(u)).then(r=>r.text()))),
+      get('tunnels.json').then(JSON.parse).catch(e=>(console.warn('tunnels',e.message),null)),
+      get('cycle.json').then(JSON.parse).catch(e=>(console.warn('cycle',e.message),null)),
+      get('homes.json').then(JSON.parse).catch(e=>(console.warn('homes',e.message),null)),
+      get('hedges.json').then(JSON.parse).catch(e=>(console.warn('hedges',e.message),null)),
+      get('labels.json').then(JSON.parse).catch(e=>(console.warn('labels',e.message),null)),
+      fetch(vUrl('mapworker.js')).then(r=>r.ok?r.text():null).catch(()=>null)]);
+    meta=m;exBase=ex0;{const c=document.createElement('canvas');c.width=ro.width;c.height=ro.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(ro,0,0);const a=x.getImageData(0,0,ro.width,ro.height).data,d=new Uint16Array(ro.width*ro.height);for(let i=0;i<d.length;i++)d[i]=a[i*4]<<8|a[i*4+1];RG={d,nx:ro.width,ny:ro.height,s:31.25};Gfx.origin(m.grid[0],m.grid[1])}
+    Gfx.textures(tx);Gfx.backdrop(mp0);const pal=m.pal.map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)));
+    Homes.setBase(ex0);const extra=Homes.all();glows=lightOf(extra);
     // one self-contained worker script, so it runs the same wherever the page is hosted
-    const src=await Promise.all(['common.js','earcut.js','extra.js','portals.js','worker.js'].map(u=>fetch(vUrl(u)).then(r=>r.text()))),code=URL.createObjectURL(new Blob([src[0]+'\n'+src[1]+'\n;'+src[2]+'\n;'+src[3]+'\n;'+src[4].replace(/^importScripts.*$/m,'')],{type:'text/javascript'}));
-    const TU=await get('tunnels.json').then(JSON.parse).catch(e=>(console.warn('tunnels',e.message),null));const CY_=await get('cycle.json').then(JSON.parse).catch(e=>(console.warn('cycle',e.message),null));
-    const HM_=await get('homes.json').then(JSON.parse).catch(e=>(console.warn('homes',e.message),null)),HE_=await get('hedges.json').then(JSON.parse).catch(e=>(console.warn('hedges',e.message),null)),LB_=await get('labels.json').then(JSON.parse).catch(e=>(console.warn('labels',e.message),null)),MW_=await fetch(vUrl('mapworker.js')).then(r=>r.ok?r.text():null).catch(()=>null);
+    const code=URL.createObjectURL(new Blob([src[0]+'\n'+src[1]+'\n;'+src[2]+'\n;'+src[3]+'\n;'+src[4].replace(/^importScripts.*$/m,'')],{type:'text/javascript'}));
     for(let i=0;i<2;i++){const w=new Worker(code);w.busy=0;w.onerror=e=>console.error('worker',e.message);w.onmessage=({data})=>got(w,data);w.postMessage({rough:RG});w.postMessage({extra});if(HM_)w.postMessage({homes:HM_});if(HE_)w.postMessage({hedges:HE_,grid:m.grid});w.postMessage({roads,cyc:CY_,pal,grid:m.grid});workers.push(w)}
+    if(self.OSLO_NOIR){fetchLand('2_2');fetchLand('2_3');bundle(7,7).catch(()=>{})}
     await new Promise(r=>setTimeout(r));const R=parseRoads(roads,CY_);bar(.62);await new Promise(r=>setTimeout(r));
     city=new City(R,m.grid);bar(.7);Cm=CityMap({meta,bundle,city,code:MW_&&src[0]+'\n'+MW_,rough:()=>RG,hedges:HE_,labels:LB_});Cm.ready=()=>{mapDirty=true};pl=new Player(city,world);bus=new Transit(tr,city);if(TU){for(const[i,j]of TU.apart){(R.E[i].ap||(R.E[i].ap=new Set())).add(j);(R.E[j].ap||(R.E[j].ap=new Set())).add(i)}for(const i in TU.level)R.E[i].lv=TU.level[i]}tunnels(R);
-    pl.place(rc.legs[0].s[0]-60,rc.legs[0].s[1]-40);lanes();city.prepare(against);spots();
+    if(self.OSLO_NOIR)pl.place(500,-40);else pl.place(rc.legs[0].s[0]-60,rc.legs[0].s[1]-40);
+    lanes();city.prepare(against);spots();
     bar(.72,'Building the streets');window.OSLO={hud,mapDraw,mapImg,Cm,act,st,city,pl,bus,world,tiles,meta,Gfx,frame,tick,cam,inp,touch,hooks,say,begin,save,race:rc,MARK,docks,restock,bundle,setExtra,setFronts,inWay,showLayer:ui};(self.OSLO_NOIR&&typeof Noir==='function'?Noir:Race)(window.OSLO);Homes.start(window.OSLO);requestAnimationFrame(loop);
   }catch(e){console.error(e);fail('The city data did not load. Reload to retry.')}
 })();
@@ -253,7 +269,7 @@ function tick(dt){
   const hh=Math.tan(cam.fov/2)*cam.h,asp=innerWidth/innerHeight;cam.hx=hh*asp;cam.hy=hh;cam.r=Math.hypot(hh,hh*asp);
   st.gapNow=!here;intake();
   const need=st.need=av?stream(cam.x+Math.cos(av.yaw)*hh*.5,cam.y+Math.sin(av.yaw)*hh*.5,Math.max(cam.hx,cam.hy)*1.35+220):stream(cam.x,cam.y,Math.max(cam.hx,cam.hy)*(leans()?1.7:1.05)+260);
-  if(!st.ready){const L=[...tiles.values()].filter(Boolean).length;bar(.72+.28*Math.min(1,L/Math.max(1,L+need)));if(need===0||L>=4){st.ready=true;go.disabled=false;go.firstChild.textContent=self.OSLO_NOIR?'Enter the night':'Explore freely';go.lastChild.style.width='0';hooks.ready?.()}}
+  if(!st.ready){const L=[...tiles.values()].filter(Boolean).length;bar(.72+.28*Math.min(1,L/Math.max(1,L+need)));if(need===0||L>=4){st.ready=true;go.disabled=false;go.firstChild.textContent=self.OSLO_NOIR?'Enter the night':'Explore freely';go.lastChild.style.width='0';hooks.ready?.();loadBg()}}
   if((!st.map||hooks.racing?.())&&here)city.step(dt,pl,cam,[...tiles.values()].filter(Boolean));
 }
 const dock=new Map(),kicks=[];let dockT=0;
@@ -311,7 +327,7 @@ function hud(){
   const key=nm+a+lm+dn;if(key!==lastName){lastName=key;$('street').textContent=nm||a||'Oslo';$('area').textContent=[lm,nm&&a!==lm?a:null,dn?'in the tunnel':null].filter(Boolean).join(' · ')}
   // minimap: 380 px across covers about 560 m
   const S=st.air?.2:.68,W=380,[X0,Y0,NX,NY,T]=meta.grid,Y1=Y0+NY*T;mx.fillStyle='#3d7391';mx.fillRect(0,0,W,W);const rot=st.air?0:cam.yaw-Math.PI/2,R=W/2/S*(rot?1.42:1);mx.imageSmoothingQuality='high';mx._rot=rot;mx.save();if(rot){mx.translate(W/2,W/2);mx.rotate(rot);mx.translate(-W/2,-W/2)}
-  mx.globalAlpha=.9;mx.drawImage(mapImg,(px-R-X0)/4,(Y1-py-R)/4,2*R/4,2*R/4,W/2-R*S,W/2-R*S,2*R*S,2*R*S);mx.globalAlpha=1;if(!st.air)Cm.mini(mx,px,py,S,R,x=>W/2+(x-px)*S,y=>W/2-(y-py)*S);mx.lineCap='round';mx.lineJoin='round';
+  if(mapImg.width>16){mx.globalAlpha=.9;mx.drawImage(mapImg,(px-R-X0)/4,(Y1-py-R)/4,2*R/4,2*R/4,W/2-R*S,W/2-R*S,2*R*S,2*R*S);mx.globalAlpha=1}if(!st.air)Cm.mini(mx,px,py,S,R,x=>W/2+(x-px)*S,y=>W/2-(y-py)*S);mx.lineCap='round';mx.lineJoin='round';
   const seen=new Set(),L=[];if(!st.air)city.scan(px,py,R+20,e=>{if(seen.has(e.i)||e.k===7&&e.f&64||!!(e.f&4)!==pl.tun||e.k===12)return;seen.add(e.i);L.push(e)});L.sort((a,b)=>(a.k>10?-a.k:b.k)-(b.k>10?-b.k:a.k)||b.k-a.k);
   for(const pass of[0,1])for(const e of L){if(e.k>10&&!pass)continue;mx.strokeStyle=pass?RC[e.k]:'rgba(30,34,40,.55)';mx.lineWidth=(e.k>10?1.6:Math.max(3,e.w*S*1.15))+(pass?0:2.4);mx.beginPath();for(let i=0;i<e.p.length;i+=3){const x=W/2+(e.p[i]-px)*S,y=W/2-(e.p[i+1]-py)*S;i?mx.lineTo(x,y):mx.moveTo(x,y)}mx.stroke()}
   hooks.mini?.(mx,x=>W/2+(x-px)*S,y=>W/2-(y-py)*S);
@@ -320,10 +336,10 @@ function hud(){
 }
 // ---------- city map
 const bc=$('map').firstChild,bx=bc.getContext('2d'),M={x:0,y:0,s:.12};let mapDirty=false,mp=null,Cm=null;
-function mapOpen(){M.x=pl.x;M.y=pl.y;M.s=Math.max(.13,innerWidth/7000);hooks.mapOpen?.($('map').querySelector('.hint'),M);mapDirty=true}
+function mapOpen(){loadBg();M.x=pl.x;M.y=pl.y;M.s=Math.max(.13,innerWidth/7000);hooks.mapOpen?.($('map').querySelector('.hint'),M);mapDirty=true}
 function mapDraw(){
   const d=Math.min(st.eco?1.25:2,devicePixelRatio||1),W=innerWidth,H=innerHeight;if(bc.width!==Math.round(W*d)||bc.height!==Math.round(H*d)){bc.width=Math.round(W*d);bc.height=Math.round(H*d)}
-  const[X0,Y0,NX,NY,T]=meta.grid,X=x=>W/2+(x-M.x)*M.s,Y=y=>H/2-(y-M.y)*M.s;bx.setTransform(d,0,0,d,0,0);bx.fillStyle='#2c5468';bx.fillRect(0,0,W,H);bx.imageSmoothingQuality='high';bx.drawImage(mapImg,X(X0),Y(Y0+NY*T),NX*T*M.s,NY*T*M.s);Cm.ground(bx,M,W,H,d);
+  const[X0,Y0,NX,NY,T]=meta.grid,X=x=>W/2+(x-M.x)*M.s,Y=y=>H/2-(y-M.y)*M.s;bx.setTransform(d,0,0,d,0,0);bx.fillStyle='#2c5468';bx.fillRect(0,0,W,H);bx.imageSmoothingQuality='high';if(mapImg.width>16)bx.drawImage(mapImg,X(X0),Y(Y0+NY*T),NX*T*M.s,NY*T*M.s);Cm.ground(bx,M,W,H,d);
   bx.font='700 15px Overpass,sans-serif';bx.textBaseline='middle';const used=[],race=hooks.racing?.();// the sights that will have a name, so that the names of districts can move aside for them
   const tr=s=>self.OSLO_LANG?.t(s)||s,meet=(L,b)=>L.some(u=>u[0]<b[0]+b[2]&&b[0]<u[0]+u[2]&&u[1]<b[1]+b[3]&&b[1]<u[1]+u[3]),room=[],marks=[];if(!race)for(const[n,x,y]of MARK){const px=X(x),py=Y(y);if(px<-80||py<-20||px>W+80||py>H+20)continue;const tn=tr(n),w=bx.measureText(tn).width+18,b=[px-8,py-14,w+16,28];marks.push([tn,px,py,w,b]);if(!meet(room,b))room.push(b);used.push([px-7,py-7,14,14,'dot'])}
   Cm.areas(bx,X,Y,M.s,W,H,used,true,room);if(race)Cm.names(bx,X,Y,M.s,W,H,used);bx.font='700 15px Overpass,sans-serif';hooks.map?.(bx,X,Y,M.s,used);

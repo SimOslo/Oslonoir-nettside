@@ -58,6 +58,18 @@ The body of the ski jumper is made from the MakeHuman base mesh (https://github.
 
 Terrain, trees, houses and land cover are made from elevation data and the topographic map of ©Kartverket, CC BY 4.0. They have been processed for the game.
 
+## Old map (`data/map1898.webp`, and `data/map1898s.webp` for phones)
+
+The ground of Kristiania Railways 1896 (`tycoon.js`): [Kart over Kristiania](https://urn.nb.no/URN:NBN:no-nb_digikart_21g096127), 1898, O. Fabricius / Kart- og Litograferingskontoret, from the National Library of Norway. Public domain. Turned to face north, fitted to the streets of today, made smaller, and cut so that the title, the small map and the key are left out.
+
+## Old maps around the city (`data/map1908.webp`, and `data/map1908s.webp` for phones)
+
+The land around it in the same game: Kristiania omegn 1:25 000, sheet [I](https://urn.nb.no/URN:NBN:no-nb_digikart_21g067498) (1884), [II](https://urn.nb.no/URN:NBN:no-nb_digikart_21g067485) (1908), [III](https://urn.nb.no/URN:NBN:no-nb_digikart_21g067488) (1907) and [IV](https://urn.nb.no/URN:NBN:no-nb_digikart_21g067492) (1908), Norges geografiske Opmaaling, from the National Library of Norway. Public domain. Joined, fitted to the lakes, shores and hills of the game, made smaller, a little lighter, and with the water in the colour of the game.
+
+## Plan for a ring railway (`data/plan1884.webp`)
+
+Shown in the newspaper of the same game, and the dashed line on its map is read off it: [En Ringbane om Christiania i Forbindelse med en event. Nordbane](https://urn.nb.no/URN:NBN:no-nb_digikart_24g032932), supplement to Dagbladet, about 1884, from the National Library of Norway. Public domain. Cut and made smaller.
+
 ## Old photos (`data/old*.webp`)
 
 Shown in the newspaper of Kristiania Railways 1896 (`tycoon.js`), with the photographer's name. Made smaller and saved as WebP, otherwise unchanged. The two under CC BY-SA keep that licence.
