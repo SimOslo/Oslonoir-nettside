@@ -40,14 +40,14 @@ const PAINTS=[
   {id:'arctic',n:'Arctic Silver',c:[.74,.78,.84]}];
 
 function carSpec(c){
-  const kind=(c.gName==='501 G Wolf Coupé'||c.gName==='Omar Wolf Coupé')?'omargt':c.gName==='Ring Gold GT'?'ringgt':c.gName==='Midnight GT'?'midgt':c.q===PROTO_Q?'proto':c.under||c.q===UNDER_Q?'under':c.q===SPORTS_Q?'sports':c.q===VAN_Q?'van':c.q===LORRY_Q?'lorry':c.q===DELTA_Q||c.label==='Delta SUV'?'delta':c.police?'police':'std';
+  const kind=(c.gName==='501 G Wolf Coupé'||c.gName==='Omar Wolf Coupé')?'omargt':c.gName==='Blindern Field Wagon'?'sturlagt':c.gName==='Ring Gold GT'?'ringgt':c.gName==='Midnight GT'?'midgt':c.q===PROTO_Q?'proto':c.under||c.q===UNDER_Q?'under':c.q===SPORTS_Q?'sports':c.q===VAN_Q?'van':c.q===LORRY_Q?'lorry':c.q===DELTA_Q||c.label==='Delta SUV'?'delta':c.police?'police':'std';
   const n=c.gName||(kind==='proto'?'Prototype GT':kind==='under'?'Undercover Sedan':kind==='sports'?'Sports Coupé':kind==='van'?'Armoured Van':kind==='lorry'?'Gold Lorry':kind==='delta'?'Delta SUV':kind==='police'?'Patrol Car':CAR[c.ty]?.n||'Sedan');
   const rgb=(c.c||[.14,.18,.26]).slice(0,3);
   return{id:kind+'_'+Math.round(rgb[0]*99)+'_'+Math.round(rgb[1]*99)+'_'+Math.round(rgb[2]*99),n,ty:c.ty||0,c:rgb,police:!!c.police,under:!!c.under,dark:!!c.dark,grip:c.grip||0,turbo:!!c.turbo,kind};
 }
 function spawnFromSpec(g){
-  const q=g.kind==='proto'||g.kind==='midgt'||g.kind==='ringgt'||g.kind==='omargt'?PROTO_Q:g.kind==='under'?UNDER_Q:g.kind==='sports'?SPORTS_Q:g.kind==='van'?VAN_Q:g.kind==='lorry'?LORRY_Q:g.kind==='delta'?DELTA_Q:undefined;
-  const label=g.kind==='proto'||g.kind==='midgt'||g.kind==='ringgt'||g.kind==='omargt'?'prototype GT':g.kind==='under'?'undercover sedan':g.kind==='sports'?'luxury sports car':g.kind==='van'?'armoured van':g.kind==='lorry'?'gold lorry':g.kind==='delta'?'Delta SUV':g.kind==='police'?'police car':'night sedan';
+  const q=g.kind==='proto'||g.kind==='midgt'||g.kind==='ringgt'||g.kind==='omargt'?PROTO_Q:g.kind==='under'?UNDER_Q:g.kind==='sports'||g.kind==='sturlagt'?SPORTS_Q:g.kind==='van'?VAN_Q:g.kind==='lorry'?LORRY_Q:g.kind==='delta'?DELTA_Q:undefined;
+  const label=g.kind==='proto'||g.kind==='midgt'||g.kind==='ringgt'||g.kind==='omargt'?'prototype GT':g.kind==='sturlagt'?'heavy SUV':g.kind==='under'?'undercover sedan':g.kind==='sports'?'luxury sports car':g.kind==='van'?'armoured van':g.kind==='lorry'?'gold lorry':g.kind==='delta'?'Delta SUV':g.kind==='police'?'police car':'night sedan';
   return{ty:g.ty||0,c:g.c.slice(),br:0,police:!!g.police,...(g.under&&{under:true}),...(g.dark&&{dark:true}),...(g.grip&&{grip:g.grip}),...(g.turbo&&{turbo:true}),...(q&&{q}),label,noirBody:100,garageId:g.id,gName:g.n};
 }
 function stashSpec(sp){
@@ -193,7 +193,7 @@ function streetNear(x,y){
 function clearPursuit(){
   G.stars=0;G.cool=0;G.los=false;G.bust=0;G.fiveT=0;G.autoBoat=false;G.autoHeli=false;G.smokeT=0;G.gadgetCd=0;G.underCallT=0;
   G.cops=[];G.blocks=[];G.pboats=[];G.heli=null;G.puffs=[];G.spikes=[];
-  G.van=null;G.yacht=null;G.omar=null;G.metroOrigin=null;G.rodeTransit=false;G.targets=[];
+  G.van=null;G.yacht=null;G.omar=null;G.sturla=null;G.metroOrigin=null;G.rodeTransit=false;G.targets=[];
   S.heistHeli=false;He.away.delete('noir_heli');
   O.noirAudio=null;city.siren=!!(pl.car?.police&&!pl.car?.dark);
 }
@@ -201,7 +201,7 @@ function clearPursuit(){
 function toMenu(){
   if(He.on)He.stop();if(Fn.on())Fn.stop();
   clearPursuit();Wire?.reset();G.turboT=0;O.touch.f=0;city.siren=false;
-  G.heist=null;G.shift=null;G.vig=null;G.event=null;G.omar=null;G.jump=null;S.mode='menu';S.gps=null;gpsRt=null;
+  G.heist=null;G.shift=null;G.vig=null;G.event=null;G.omar=null;G.sturla=null;G.jump=null;S.mode='menu';S.gps=null;gpsRt=null;
   card(null);panel(null);st.hold=false;st.playing=false;st.ff=false;
   syncSkravle();
   if(st.map)O.act.map(false);
@@ -297,7 +297,7 @@ function armPlayerHooks(){
 function startFreeNight(){
   if(!st.ready)return;ensurePlaces();
   if(He.on)He.stop();if(Fn.on())Fn.stop();
-  clearPursuit();Wire?.reset();G.heist=null;G.shift=null;G.vig=null;G.event=null;G.omar=null;G.jump=null;G.evWait=28;G.omarWait=22;G.body=100;
+  clearPursuit();Wire?.reset();G.heist=null;G.shift=null;G.vig=null;G.event=null;G.omar=null;G.sturla=null;G.jump=null;G.evWait=28;G.omarWait=22;G.sturlaWait=44;G.body=100;
   S.mode='free';card(null);panel(null);
   const sp=SPAWN_RAW[mem.spawn]||SPAWN_RAW.gronland,q=snapRoad(sp[0],sp[1],140),gc=pickedGarageCar();
   st.hold=false;st.free=null;st.zoom=1;
@@ -314,7 +314,7 @@ function startFreeNight(){
   say(tr('Free Night')+' · '+sp[2]+(gc?' · '+tr(gc.n):''),2600);
 }
 $('go').onclick=startFreeNight;
-hooks.free=()=>{if(He.on)He.stop();if(Fn.on())Fn.stop();clearPursuit();Wire?.reset();G.heist=null;G.shift=null;G.vig=null;G.event=null;G.omar=null;G.jump=null;G.body=100;S.mode='free';armPlayerHooks()};
+hooks.free=()=>{if(He.on)He.stop();if(Fn.on())Fn.stop();clearPursuit();Wire?.reset();G.heist=null;G.shift=null;G.vig=null;G.event=null;G.omar=null;G.sturla=null;G.jump=null;G.body=100;S.mode='free';armPlayerHooks()};
 
 // ---------- 5-channel Night FM + Skravleklassen podcast (FM 4) + 501 G · KingSkurkOne radio (FM 5)
 const coolNeed=()=>(16+G.stars*6)*(mem.jammer?.7:1);
@@ -460,6 +460,19 @@ function nextKs1(rand){
 function tuneKs1(){
   mem.fm=5;keep();updateFmUi();
   loadKs1().then(list=>{if(list.length)playKs1(clamp(mem.ks1Idx|0,0,list.length-1))});
+}
+
+function tuneSkravleMatch(needle,announce){
+  mem.fm=4;keep();updateFmUi();
+  loadSkravle().then(eps=>{
+    if(!eps.length)return;
+    const q=String(needle||'').toLowerCase();
+    let i=eps.findIndex(e=>e.title.toLowerCase().includes(q));
+    if(i<0)i=clamp(mem.skrIdx|0,0,eps.length-1);
+    playSkravle(i,true);
+    if(announce&&eps[i])say(`FM 4 · Skravleklassen #${eps.length-i}: ${eps[i].title}`,2800);
+  });
+  return true;
 }
 
 function syncSkravle(){
@@ -1225,6 +1238,81 @@ function stepOmar(dt){
           G.omar=null;G.omarWait=85;
         }
       }
+    }
+  }
+}
+
+// ---------- Sturla Haugsgjerd («Gullinformanten») in Free Night: 70% real Fjordvask cash tip / 30% mythomane police sting
+const STURLA_SPOTS=[
+  [821,331,'Tøyengata 12 · Tøyen'],[-389,498,'Akersgata 49'],[-558,1762,'St. Hanshaugen'],
+  [-1578,3196,'Eilert Sundts hus · Blindern'],[-1656,3369,'Problemveien 9 · Blindern']];
+
+function spawnSturla(spotIdx,forceKind){
+  if(S.mode!=='free')return null;
+  ensurePlaces();
+  let sp=typeof spotIdx==='number'?STURLA_SPOTS[clamp(spotIdx|0,0,STURLA_SPOTS.length-1)]:null;
+  if(!sp){
+    const near=STURLA_SPOTS.filter(p=>hyp(p[0]-pl.x,p[1]-pl.y)<1550);
+    const pool=near.length?near:STURLA_SPOTS;
+    sp=pool[Math.random()*pool.length|0];
+  }
+  const q=snapRoad(sp[0],sp[1],140),ox=q.x+Math.sin(q.a)*2.5,oy=q.y-Math.cos(q.a)*2.5;
+  G.sturla={x:ox,y:oy,a:q.a,ph:0,place:sp[2],state:'talk',force:forceKind||'',t:140,pay:95000,foe:null};
+  setRadio(`Blindern rumour: Sturla Haugsgjerd holding court near ${sp[2]} — 70% gold tip, 30% pure myth!`,true);
+  return G.sturla;
+}
+
+function stepSturla(dt){
+  if(S.mode!=='free'){G.sturla=null;return}
+  if(!G.sturla){
+    G.sturlaWait=(G.sturlaWait??44)-dt;
+    if(G.sturlaWait<=0){G.sturlaWait=74+Math.random()*32;if(G.stars<4&&!G.event&&!G.omar?.foe)spawnSturla()}
+    return;
+  }
+  const st0=G.sturla;st0.t-=dt;
+  if(st0.t<=0){G.sturla=null;return}
+  if(st0.state==='talk'){
+    st0.ph+=dt*2.1;
+    if(!pl.tun&&!pl.ride&&!He.on){
+      const d=hyp(st0.x-pl.x,st0.y-pl.y),sp=hyp(pl.vx,pl.vy);
+      if(d<9.2&&sp<7){
+        const kind=st0.force||(Math.random()<.7?'gold':'myth');
+        if(kind==='gold'){
+          st0.state='raid';st0.t=105;G.event=null;
+          st0.foe=spawnAIStreetCar(120,240,1,[.42,.16,.12],80,17.5);
+          if(typeof Sound!=='undefined')Sound.radio?.();
+          setRadio('Sturla Haugsgjerd: Swear on Professor Willy’s monograph — Fjordvask’s cash wagon is right there! Ram it!',true);
+          say(tr('Sturla’s tip was REAL! Ram the Fjordvask cash car!')+' · '+kr(st0.pay),3400);
+        }else{
+          mem.cash=(mem.cash||0)+25000;keep();
+          addHeat(3,'Sturla’s tip was pure Blindern myth — you drove straight into an undercover police sting!',3);
+          spawnCop(true);
+          say(tr('Pure Sturla myth! Undercover sting (+25 000 kr Blindern voucher)!'),3600);
+          G.sturla=null;G.sturlaWait=82;
+        }
+      }
+    }
+  }else if(st0.state==='raid'&&st0.foe){
+    const F=st0.foe;
+    if(hyp(F.x-pl.x,F.y-pl.y)>680){G.sturla=null;return}
+    stepAICar(F,dt);
+    if(pl.car&&!light(pl.car)&&!!pl.tun===!!F.tun&&hyp(pl.x-F.x,pl.y-F.y)<9.5){
+      const me={x:pl.x,y:pl.y,a:pl.a,vx:pl.vx,vy:pl.vy,om:pl.om,ty:pl.car.ty};
+      const h2=touch2(me,F);
+      if(h2){
+        const j=collide(me,F,{...h2},false,.22);
+        pl.x=me.x;pl.y=me.y;pl.vx=me.vx;pl.vy=me.vy;pl.om=me.om;
+        pl.shake=Math.max(pl.shake,Math.min(1,j/9));
+        F.hp=Math.max(0,F.hp-Math.max(14,j*6.8));
+        onCarKnock(j*.32,'the courier car');
+      }
+    }
+    if(F.hp<=0){
+      mem.cash=(mem.cash||0)+st0.pay;keep();
+      city.idle.push({ty:F.ty,c:F.c,x:F.x,y:F.y,z:F.z,a:F.a,v:0,vx:0,vy:0,om:0,dyn:.4,tun:F.tun,roll:0,pitch:0,locked:true});
+      if(typeof Sound!=='undefined')Sound.noirWin?.();
+      say(tr('Sturla’s gold tip paid off!')+' +'+kr(st0.pay),3400);
+      G.sturla=null;G.sturlaWait=78;
     }
   }
 }
@@ -2085,6 +2173,9 @@ function activeGoals(){
   }else if(S.mode==='free'&&G.omar?.state==='raid'&&G.omar.foe){
     const F=G.omar.foe;
     L.push({x:F.x,y:F.y,col:'#37d67a',lbl:`501 Raid: Kjell T. Ring Courier (${Math.max(1,Math.ceil(F.hp/F.maxHp*100))}%)`});
+  }else if(S.mode==='free'&&G.sturla?.state==='raid'&&G.sturla.foe){
+    const F=G.sturla.foe;
+    L.push({x:F.x,y:F.y,col:'#fb923c',lbl:`Sturla Tip: Fjordvask Cash Car (${Math.max(1,Math.ceil(F.hp/F.maxHp*100))}%)`});
   }else if(S.mode==='free'&&G.event?.foe){
     const F=G.event.foe;
     L.push({x:F.x,y:F.y,col:'#f5b82e',lbl:G.event.lbl});
@@ -2114,7 +2205,7 @@ hooks.tick=(dt,real)=>{
   else if(S.mode==='shift')stepShift(dt);
   else if(S.mode==='vig')stepVigilante(dt);
   else if(S.mode==='wire'&&Wire)Wire.step(dt);
-  if(S.mode==='free'){stepNightEvents(dt);stepOmar(dt)}
+  if(S.mode==='free'){stepNightEvents(dt);stepOmar(dt);stepSturla(dt)}
   stepCollectibles(dt);
   syncSkravle();
 
@@ -2197,7 +2288,7 @@ hooks.frame=({add,who,beams,li,see,cx,cy,dt})=>{
   }
   if(S.mode==='wire'&&Wire)Wire.frame({add,who,beams,li,see,cx,cy,nt,tag});
 
-  // KingSkurkOne walking & whistling on the street in Free Night
+  // KingSkurkOne walking & whistling + Sturla Haugsgjerd holding court in Free Night
   if(S.mode==='free'&&G.omar&&G.omar.state==='walk'&&!pl.tun){
     const om=G.omar;
     if(see(om.x,om.y)){
@@ -2206,9 +2297,17 @@ hooks.frame=({add,who,beams,li,see,cx,cy,dt})=>{
     }
     if(hyp(om.x-pl.x,om.y-pl.y)<180)tag('omar_fn','KingSkurkOne · '+kr(om.pay),om.x,om.y,2.6,'fin','#37d67a');
   }
+  if(S.mode==='free'&&G.sturla&&G.sturla.state==='talk'&&!pl.tun){
+    const st0=G.sturla;
+    if(see(st0.x,st0.y)){
+      who(0,st0.x,st0.y,0,Math.atan2(pl.y-st0.y,pl.x-st0.x),[.52,.30,.12],Math.sin(st0.ph)*.18,null,0,0);
+      li.push(st0.x-cx,st0.y-cy,12,0,1.15*nt,.62*nt,.18*nt,0);
+    }
+    if(hyp(st0.x-pl.x,st0.y-pl.y)<180)tag('sturla_fn','Sturla Haugsgjerd · 70/30',st0.x,st0.y,2.6,'fin','#fb923c');
+  }
 
-  // Vigilante suspect vehicle, Free Night dynamic event vehicle & KingSkurkOne raid/vendetta vehicle
-  for(const[on,F,cr,cg]of[[S.mode==='vig',G.vig?.foe,1.25,.18],[S.mode==='free',G.event?.foe,1.15,.78],[S.mode==='free',G.omar?.foe,G.omar?.state==='vendetta'?1.35:.22,G.omar?.state==='vendetta'?.14:1.15]]){
+  // Vigilante suspect vehicle, Free Night dynamic event vehicle, KingSkurkOne raid/vendetta vehicle & Sturla cash tip vehicle
+  for(const[on,F,cr,cg]of[[S.mode==='vig',G.vig?.foe,1.25,.18],[S.mode==='free',G.event?.foe,1.15,.78],[S.mode==='free',G.omar?.foe,G.omar?.state==='vendetta'?1.35:.22,G.omar?.state==='vendetta'?.14:1.15],[S.mode==='free',G.sturla?.foe,1.18,.62]]){
     if(on&&F&&!!F.tun===!!pl.tun&&see(F.x,F.y)){
       add(F.ty,F.x,F.y,F.z,F.a,F.c,F.br,F.roll,F.pitch);
       beams(F.x,F.y,F.a,F.ty,F.br);
@@ -2486,6 +2585,7 @@ hooks.mini=(c,X,Y)=>{
   if(S.gps){drawGps(c,X,Y,5);pin(c,X(S.gps.x),Y(S.gps.y),'•','#38b6ff')}
   if(SHOPS)for(const w of SHOPS)if(Math.abs(w.x-cam.x)<340&&Math.abs(w.y-cam.y)<340)pin(c,X(w.x),Y(w.y),'W','#1b6ec2');
   if(S.mode==='free'&&G.omar?.state==='walk'&&Math.abs(G.omar.x-cam.x)<340&&Math.abs(G.omar.y-cam.y)<340)pin(c,X(G.omar.x),Y(G.omar.y),'K','#37d67a');
+  if(S.mode==='free'&&G.sturla?.state==='talk'&&Math.abs(G.sturla.x-cam.x)<340&&Math.abs(G.sturla.y-cam.y)<340)pin(c,X(G.sturla.x),Y(G.sturla.y),'S','#fb923c');
   for(const s of bus.signs(cam.x,cam.y,260)){c.fillStyle=MODE[s.m].c;c.strokeStyle='#fff';c.lineWidth=1.8;c.beginPath();c.arc(X(s.x),Y(s.y),UNDER(s.m)?7:4.5,0,7);c.fill();c.stroke()}
   if(S.mode==='free'||S.mode==='vig'){
     if(CASES)for(const cs of CASES)if(!mem.cases.includes(cs.id)&&Math.abs(cs.x-cam.x)<270&&Math.abs(cs.y-cam.y)<270){
@@ -2540,6 +2640,7 @@ hooks.map=(c,X,Y,s,used)=>{
     }
   }
   if(S.mode==='free'&&G.omar?.state==='walk')pin(c,X(G.omar.x),Y(G.omar.y),'K','#37d67a');
+  if(S.mode==='free'&&G.sturla?.state==='talk')pin(c,X(G.sturla.x),Y(G.sturla.y),'S','#fb923c');
   if(SHOPS)for(const w of SHOPS){
     const x=X(w.x),y=Y(w.y);pin(c,x,y,'W','#1b6ec2');
     if(s>.13){const t=tr(w.n),tw=c.measureText(t).width+14;c.fillStyle='rgba(8,14,24,.88)';c.beginPath();c.roundRect(x+13,y-11,tw,22,5);c.fill();c.fillStyle='#7cc4ff';c.fillText(t,x+20,y+1)}
@@ -2567,10 +2668,10 @@ hooks.map=(c,X,Y,s,used)=>{
 };
 
 if(typeof NoirWire==='function'){
-  Wire=NoirWire({O,st,city,pl,world,say,He,Fn,S,G,mem,keep,el,$,tr,fmt,km,kr,card,panel,enter,clearPursuit,armPlayerHooks,setRadio,addHeat,snapRoad,streetNear,stepAICar,stashSpec,onCarKnock,onWrecked,toMenu,renderDossier,ensurePlaces,toggleFm,tuneKs1,SHOPS:()=>SHOPS,SPORTS_Q,PROTO_Q,UNDER_Q,VAN_Q,LORRY_Q,DELTA_Q});
+  Wire=NoirWire({O,st,city,pl,world,say,He,Fn,S,G,mem,keep,el,$,tr,fmt,km,kr,card,panel,enter,clearPursuit,armPlayerHooks,setRadio,addHeat,snapRoad,streetNear,stepAICar,stashSpec,onCarKnock,onWrecked,toMenu,renderDossier,ensurePlaces,toggleFm,tuneKs1,tuneSkravleMatch,SHOPS:()=>SHOPS,SPORTS_Q,PROTO_Q,UNDER_Q,VAN_Q,LORRY_Q,DELTA_Q});
 }
 if(location.protocol==='https:'&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 renderDossier();
 self.OSLO_RACE={Fn,He,S,G,mem,keep,toMenu};
-self.OSLO_NOIR_API={G,S,mem,HEISTS,PAINTS,CASES:()=>CASES,RAMPS:()=>RAMPS,SKR,KS1,wire:Wire,startFreeNight,startHeist,startNightShift,addHeat,spawnCop,deploySpike,deploySmoke,toggleFm,nextSkravle,openSkravleList,nextKs1,openKs1List,toggleLights,triggerTurbo,toggleVigilante,spawnNightEvent,spawnOmar,openWorkshop,stashCar,toMenu};
+self.OSLO_NOIR_API={G,S,mem,HEISTS,PAINTS,CASES:()=>CASES,RAMPS:()=>RAMPS,SKR,KS1,wire:Wire,startFreeNight,startHeist,startNightShift,addHeat,spawnCop,deploySpike,deploySmoke,toggleFm,nextSkravle,openSkravleList,tuneSkravleMatch,nextKs1,openKs1List,toggleLights,triggerTurbo,toggleVigilante,spawnNightEvent,spawnOmar,spawnSturla,openWorkshop,stashCar,toMenu};
 }
