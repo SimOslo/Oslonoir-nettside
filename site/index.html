@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="oslo-ver" content="07575aef">
+<meta name="oslo-ver" content="79945cda">
 <title>Oslo Noir</title>
 <link rel="icon" href="icons/192.png"><link rel="apple-touch-icon" href="icons/apple.png">
 <meta name="theme-color" content="#070a10"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Oslo Noir"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -211,11 +211,19 @@ body:not(.play) #noirGear,body.carded #noirGear{opacity:0;pointer-events:none}
   body.ride :is(#stick,#pads){display:none}body.ride #ptp{left:14px;right:14px;width:auto;max-width:440px;margin:0 auto;bottom:calc(36px + env(safe-area-inset-bottom));max-height:calc(100vh - 110px)}body.ride #speed{bottom:calc(104px + env(safe-area-inset-bottom))}
 }
 @media(pointer:coarse) and (max-height:500px){
-  #noirHud{left:50%;transform:translateX(-50%);top:8px;max-width:300px}
-  #mini{top:calc(max(10px,env(safe-area-inset-top)) + 68px);width:94px;height:94px}
-  #noirGear{left:calc(max(18px,env(safe-area-inset-left)) + 102px);top:calc(max(10px,env(safe-area-inset-top)) + 72px);flex-direction:row}
+  #place{top:8px;max-width:190px}#street{font-size:15px;padding:4px 10px 2px}#area{font-size:12px;margin-top:3px}
+  #noirHud{left:50%;transform:translateX(-50%);top:8px;min-width:210px;max-width:280px;padding:5px 10px 4px}
+  #mini{top:calc(max(8px,env(safe-area-inset-top)) + 56px);width:88px;height:88px}
+  #noirGear{left:calc(max(18px,env(safe-area-inset-left)) + 96px);top:calc(max(8px,env(safe-area-inset-top)) + 60px);flex-direction:column;gap:4px}#noirGear button{min-height:34px;padding:2px 9px 1px;font-size:12px}
+  #tools{top:8px;width:102px;gap:4px}#tools button{min-height:32px;padding:2px 8px 1px;font-size:12.5px}
   #tools :is(#bSnow,#bView,#bSound,#bEco){display:none}
-  #look{bottom:calc(34px + env(safe-area-inset-bottom))}
+  #speed{right:18px;bottom:calc(150px + env(safe-area-inset-bottom))}#speed b{font-size:28px}#speed span{font-size:12px}
+  #stick{left:22px;bottom:calc(24px + env(safe-area-inset-bottom));width:118px;height:118px}#stick i{left:36px;top:36px;width:42px;height:42px}
+  #pads{right:14px;bottom:calc(24px + env(safe-area-inset-bottom));width:168px;gap:6px}#pads button{width:68px;height:52px;font-size:14px}
+  body.car #pads #pB{width:142px;height:56px;font-size:16px}
+  #rh{left:50%;transform:translateX(-50%);top:auto;bottom:calc(68px + env(safe-area-inset-bottom));padding:4px 12px 3px;max-width:240px}#rhLeg,#rhS{font-size:11.5px}#rhT{font-size:20px}
+  #hint{bottom:calc(26px + env(safe-area-inset-bottom));max-width:calc(100vw - 340px);padding:6px 12px 4px;font-size:13.5px}
+  #look{bottom:calc(26px + env(safe-area-inset-bottom))}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -291,19 +299,19 @@ body:not(.play) #noirGear,body.carded #noirGear{opacity:0;pointer-events:none}
   <div id="gearShop"></div>
 </div>
 </div></div>
-<script src="suncalc.js?v=07575aef"></script>
-<script src="flatqueue.js?v=07575aef"></script>
-<script src="common.js?v=07575aef"></script>
-<script src="gfx.js?v=07575aef"></script>
-<script src="sim.js?v=07575aef"></script>
-<script src="transit.js?v=07575aef"></script>
-<script src="rounds.js?v=07575aef"></script>
-<script src="fun.js?v=07575aef"></script>
-<script src="heli.js?v=07575aef"></script>
-<script src="sound.js?v=07575aef"></script>
-<script src="noir.js?v=07575aef"></script>
-<script src="citymap.js?v=07575aef"></script>
-<script src="main.js?v=07575aef"></script>
-<script src="lang.js?v=07575aef"></script>
+<script src="suncalc.js?v=79945cda"></script>
+<script src="flatqueue.js?v=79945cda"></script>
+<script src="common.js?v=79945cda"></script>
+<script src="gfx.js?v=79945cda"></script>
+<script src="sim.js?v=79945cda"></script>
+<script src="transit.js?v=79945cda"></script>
+<script src="rounds.js?v=79945cda"></script>
+<script src="fun.js?v=79945cda"></script>
+<script src="heli.js?v=79945cda"></script>
+<script src="sound.js?v=79945cda"></script>
+<script src="noir.js?v=79945cda"></script>
+<script src="citymap.js?v=79945cda"></script>
+<script src="main.js?v=79945cda"></script>
+<script src="lang.js?v=79945cda"></script>
 </body>
 </html>
