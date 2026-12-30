@@ -70,6 +70,10 @@ The land around it in the same game: Kristiania omegn 1:25 000, sheet [I](https:
 
 Shown in the newspaper of the same game, and the dashed line on its map is read off it: [En Ringbane om Christiania i Forbindelse med en event. Nordbane](https://urn.nb.no/URN:NBN:no-nb_digikart_24g032932), supplement to Dagbladet, about 1884, from the National Library of Norway. Public domain. Cut and made smaller.
 
+## Map of April 1940 (`data/fornebu1940.webp`)
+
+The map in the briefing of Fornebu 1940 (`seaplane.js`): [Oslo, Norwegen 1:100 000, sheet 5327, Sonderausgabe IV.1940](https://urn.nb.no/URN:NBN:no-nb_digikart_21g013715), Chef des Kriegskarten- und Vermessungswesens, from the National Library of Norway. Public domain. Cut, turned to the axes of the game, sharpened and a little warmer in colour.
+
 ## Old photos (`data/old*.webp`)
 
 Shown in the newspaper of Kristiania Railways 1896 (`tycoon.js`), with the photographer's name. Made smaller and saved as WebP, otherwise unchanged. The two under CC BY-SA keep that licence.
