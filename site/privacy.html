@@ -2,6 +2,7 @@
 <html lang="nb">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Personvern · Oslo Noir</title>
+<link rel="icon" href="icons/192.png">
 <style>
 @font-face{font-family:Overpass;font-weight:500;font-display:swap;src:url(fonts/overpass-latin-500-normal.woff2) format('woff2')}
 @font-face{font-family:Overpass;font-weight:900;font-display:swap;src:url(fonts/overpass-latin-900-normal.woff2) format('woff2')}
@@ -39,4 +40,4 @@ h1,h2{font-weight:900;line-height:1.15;color:#fff}h1{font-size:36px;margin:20px 
 <h2>Questions?</h2>
 <p>If you have a question about privacy on oslonoir.no, <a href="https://github.com/SimOslo/Oslonoir-nettside/issues">write to us on GitHub</a>. GitHub is public, so do not include private details. You can also complain to <a href="https://www.datatilsynet.no">Datatilsynet</a>.</p>
 </div>
-</main></body></html>
+</main><script>const syncT=()=>{document.title=location.hash==='#english'?'Privacy · Oslo Noir':'Personvern · Oslo Noir'};addEventListener('hashchange',syncT);try{if(!location.hash&&localStorage.getItem('oslo-lang')==='en')location.replace('#english')}catch(e){}syncT();</script></body></html>

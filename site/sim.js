@@ -291,7 +291,7 @@ class City{
     for(let i=this.idle.length;i--;){const c=this.idle[i];if(c.dyn>0){this.slide(c,dt,world);if(this.lost(c))this.idle.splice(i,1);else if(hyp(c.vx,c.vy)<.05&&Math.abs(c.om)<.05)c.dyn-=dt}}
     for(let i=this.sunk.length;i--;){const c=this.sunk[i],big=c.ty<8,k=Math.exp(-(big?1.9:3.2)*dt);c.t+=dt;c.vx*=k;c.vy*=k;c.om*=k;const x=c.x+c.vx*dt,y=c.y+c.vy*dt;if(world.wet(x,y)>.55){c.x=x;c.y=y}c.a+=c.om*dt;c.d=sunk(c.t,big);if(big)c.pitch+=(-.34-c.pitch)*Math.min(1,dt*1.6);if((c.nb-=dt)<=0&&c.t<3){c.nb=.6;world.wave(c.x,c.y,big?.4:.28)}if(c.t>5)this.sunk.splice(i,1)}
     this.rail(dt,cam,view);this.contacts();this.people(dt,pl,cam,view);this.updateWildlife(dt,pl,cam,tun);
-    for(let i=this.idle.length;i--;)if(hyp(this.idle[i].x-cam.x,this.idle[i].y-cam.y)>view+900)this.idle.splice(i,1);
+    for(let i=this.idle.length;i--;){const c=this.idle[i];if(!c.noirId&&!c.wireId&&!c.locked&&hyp(c.x-cam.x,c.y-cam.y)>view+900)this.idle.splice(i,1)}
   }
   // lightweight client-side Oslo wildlife: circling fjord seagulls, park dogs, and rare Nordmarka moose
   updateWildlife(dt,pl,cam,tun){
@@ -514,5 +514,5 @@ class Player{
     for(const c of C.idle){if(this.only&&c.ty<8||c.locked)continue;const d=D(c);if(d<bd&&hd(c,this)<2&&!!c.tun===this.tun){bd=d;live=false;b=[c,()=>C.idle.splice(C.idle.indexOf(c),1)]}}
     if(!this.only)for(const c of C.traffic){const d=D(c);if(d<bd&&c.v<(noir?12:3)&&hd(c,this)<2&&!!c.tun===this.tun){bd=d;live=true;b=[c,()=>{C.traffic.splice(C.traffic.indexOf(c),1);if(!this.tun){const e=c.e,q=C.near(c.x,c.y,20,z=>z===e),fx=-Math.sin(c.a),fy=Math.cos(c.a);C.peds.push({p:{c:e.c,p:e.p,L:e.L},e,sd:1,d:1,s:q?q.s:0,o:e.w/2+Math.max(.8,e.s*.5),x:c.x+fx*1.6,y:c.y+fy*1.6,z:c.z,a:c.a,vx:0,vy:0,g:1.8,ph:0,c:[.3,.3,.32],st:noir?1:0,fx,fy,fv:5.2,t:noir?2.6:0,tk:0,roll:0,nerve:1})}}]}}
     if(!this.tun&&!this.only)this.world.parked(this.x,this.y,6,(t,i,c)=>{const d=D(c);if(d<bd){bd=d;live=false;b=[c,()=>{C.take(t,i)}]}});
-    if(!b)return this.only?'No bike or scooter within reach':'No car, bike or scooter within reach';b[1]();const c=b[0];this.car={ty:c.ty,c:c.c,br:0,...c.police&&{police:true},...c.under&&{under:true},...c.grip&&{grip:c.grip},...c.turbo&&{turbo:true},...c.q&&{q:c.q},...c.label&&{label:c.label},...c.noirId&&{noirId:c.noirId},...c.noirBody!==undefined&&{noirBody:c.noirBody}};this.x=c.x;this.y=c.y;this.a=c.a;this.vx=this.vy=this.om=0;this.steer=0;this.roll=0;this.onJack?.(c,live);return c.label?c.label[0].toUpperCase()+c.label.slice(1):CAR[c.ty].n}
+    if(!b)return this.only?'No bike or scooter within reach':'No car, bike or scooter within reach';b[1]();const c=b[0];this.car={ty:c.ty,c:c.c,br:0,...c.police&&{police:true},...c.under&&{under:true},...c.grip&&{grip:c.grip},...c.turbo&&{turbo:true},...c.q&&{q:c.q},...c.label&&{label:c.label},...c.noirId&&{noirId:c.noirId},...c.noirBody!==undefined&&{noirBody:c.noirBody},...c.wireId&&{wireId:c.wireId},...c.dark&&{dark:true},...c.gName&&{gName:c.gName}};this.x=c.x;this.y=c.y;this.a=c.a;this.vx=this.vy=this.om=0;this.steer=0;this.roll=0;this.onJack?.(c,live);return c.label?c.label[0].toUpperCase()+c.label.slice(1):CAR[c.ty].n}
 }

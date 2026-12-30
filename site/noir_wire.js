@@ -459,7 +459,7 @@ function openBoard(focusId,onBack){
   const closeBoard=()=>{
     $('card')?.classList.remove('boardCard');
     if(onBack){onBack();return}
-    card(null);if(wasPlaying)st.hold=wasHold&&st.map?false:false;
+    card(null);if(wasPlaying)st.hold=wasHold&&!st.map;
   };
   const draw=()=>{
     const t0=performance.now();
@@ -567,6 +567,7 @@ function openBoard(focusId,onBack){
       const cl=el('button','sec','Close');cl.onclick=closeBoard;B.append(cl);c.append(B);
       return k=>{
         if(k==='Escape'&&performance.now()-t0>180){closeBoard();return true}
+        if((k==='Enter'||k==='Space')&&document.activeElement?.tagName==='BUTTON'&&!document.activeElement.classList.contains('pri'))return false;
         if((k==='Enter'||k==='Space')&&(!wasPlaying||S.mode==='free')&&st.ready&&nxt&&performance.now()-t0>220){if(st.map)O.act.map(false);card(null);briefChapter(nxt);return true}
       };
     });
@@ -577,7 +578,7 @@ function openBoard(focusId,onBack){
 
 // ---------- Briefing, Launch, Step, 3D NPC Rendering & Finale Epilogue
 function briefChapter(ch){
-  if(!st.ready)return;C.ensurePlaces();
+  if(!st.ready)return;self.OSLO_NOIR_API?.stopGpsFollow?.(true);G.raid=null;C.ensurePlaces();
   if(He.on)He.stop();if(Fn.on())Fn.stop();
   if(st.map)O.act.map(false);
   clearPursuit();G.heist=null;G.shift=null;G.spaner=null;G.vig=null;G.event=null;G.omar=null;G.sturla=null;G.ari=null;G.ostli=null;G.jump=null;
@@ -599,12 +600,14 @@ function briefChapter(ch){
     B.append(go,bd,bk);c.append(B);
     return k=>{
       if(k==='Escape'&&performance.now()-t0>200){C.backToStreet?C.backToStreet():toMenu();return true}
+      if((k==='Enter'||k==='Space')&&document.activeElement?.tagName==='BUTTON'&&!document.activeElement.classList.contains('pri'))return false;
       if((k==='Enter'||k==='Space')&&performance.now()-t0>250){startChapter(ch);return true}
     };
   });
 }
 
 function startChapter(ch){
+  self.OSLO_NOIR_API?.stopGpsFollow?.(true);G.raid=null;
   C.ensurePlaces();
   if(He.on)He.stop();if(Fn.on())Fn.stop();
   $('card')?.classList.remove('boardCard');
@@ -612,7 +615,7 @@ function startChapter(ch){
   G.heist=null;G.shift=null;G.spaner=null;G.vig=null;G.event=null;G.omar=null;G.sturla=null;G.ari=null;G.ostli=null;G.jump=null;G.body=100;
   S.mode='wire';st.hold=false;st.free=null;st.zoom=1;
   enter();
-  pl.reset();city.clear();O.restock();
+  pl.reset();city.clear();O.restock();city.siren=false;O.noirTeleport=true;
   st.light=2;st.wx=ch.kind==='fjord'?2:1;st.snow=false;O.showLayer?.();
   armPlayerHooks();
 
@@ -811,7 +814,10 @@ function atWorkshop(s){
   const ch=W.ch;
   if(ch.kind==='stops'){
     const p=W.pts[W.step];
-    if(p&&p.shopId===s.id){finishChapter();return true}
+    if(p&&p.shopId===s.id){
+      if(ch.id==='w12'&&!pl.car?.under){say(tr('Bring Kari Spaner’s unmarked police car to load the drives!'),2400);return true}
+      finishChapter();return true;
+    }
   }else if(ch.kind==='intercept'&&W.step===1&&W.drop?.shopId===s.id){
     if(ch.hijack&&pl.car?.wireId!=='wirevan'){say(tr('You need the hijacked armoured van to finish!'),2400);return true}
     finishChapter();return true;
@@ -1029,10 +1035,14 @@ function step(dt){
     }
   }
   else if(ch.kind==='airlift'){
-    if(G.autoHeli&&(world.tile(134,-282)||W.t>.55)){
+    if(G.autoHeli&&(world.tile(134,-282)||W.t>2.5)){
       G.autoHeli=false;
-      const z=Math.max(...[[0,0],[2,0],[-2,0],[0,2],[0,-2]].map(([a,b])=>world.top(134+a,-282+b)));
+      const hg=world.hg(134,-282),top=Math.max(...[[0,0],[2,0],[-2,0],[0,2],[0,-2]].map(([a,b])=>world.top(134+a,-282+b))),z=world.tile(134,-282)&&top>hg+1?top:Math.max(top,hg+14);
       He.board({k:'noir_heli',x:134,y:-282,z,a:2.45});
+    }
+    if(He.on&&hyp(He.G.x-134,He.G.y+282)<30&&(!world.tile(134,-282)||world.top(134,-282)<=world.hg(134,-282)+1)){
+      const minZ=world.hg(134,-282)+14;
+      if(He.G.z<minZ)He.G.z=minZ;
     }
     if(He.on&&He.G.end>1.35){const w=He.G.why||'The getaway helicopter crashed';He.stop();C.onWrecked(w);return}
     if(W.step===0){

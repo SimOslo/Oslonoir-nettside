@@ -299,6 +299,7 @@ const D={
   'No bike or scooter within reach':'Ingen sykkel eller sparkesykkel innen rekkevidde','No car, bike or scooter within reach':'Ingen bil, sykkel eller sparkesykkel innen rekkevidde','Takeoff zone':'Satssone','Best hockey':'Beste hockey','This browser has no WebGL 2':'Denne nettleseren mangler WebGL 2',
   // the start page
   'Playing as':'Spiller som','Oslo seen from above':'Oslo sett ovenfra','), adapted · Colours from':'), bearbeidet · Farger fra','and':'og','or read':'eller les','Use the map files':'Bruk kartfilene','Anyone can':'Alle kan','download the map files':'laste ned kartfilene','and use them under the Open Database License (ODbL).':'og bruke dem under Open Database License (ODbL).','Stops, bike lanes and streets come from':'Holdeplasser, sykkelfelt og gater kommer fra','The game is plain HTML, CSS and JavaScript with no build step. Pick a':'Spillet er ren HTML, CSS og JavaScript uten byggesteg. Velg en',
+  ...PL,
   'Station':'Stasjon',
   'Hub':'Knutepunkt',
   'Low':'Lav',
@@ -344,12 +345,14 @@ const D={
   'Play':'Spill',
   'Active':'Aktiv',
   'CORNER':'HJØRNE',
+  'Focus':'Fokus',
   'NIGHT':'NATT',
   'RUSH':'RUSH',
   'Tunnel':'Tunnel',
   'Night':'Natt',
   'ALL':'Alle',
   'DEF':'F',
+  'MID':'M',
   'in the tunnel':'i tunnelen',
   'police car':'politibil',
   'Grønland police station':'Grønland politistasjon',
@@ -964,7 +967,12 @@ const D={
   'Peder Paragraf · Holding Shield':'Peder Paragraf · Holdingskjold',
   '−25% price on all Oslo Fronts & Lawyer Retainers (33 750 kr)':'−25 % pris på alle dekkbedrifter & advokatfullmakter (33 750 kr)',
   'Kari Spaner · Basement Backchannel':'Kari Spaner · Bakkanal i kjelleren',
-  'Reveals undercover police on map & +18% faster stealth cooldown':'Viser sivilpoliti på kartet & +18 % raskere nedkjøling i skjul'
+  'Reveals undercover police on map & +18% faster stealth cooldown':'Viser sivilpoliti på kartet & +18 % raskere nedkjøling i skjul',
+  'Oslo Heist':'Oslo-brekk',
+  'Scanner live · Press M for City Map & Oslo locations':'Politisamband aktivt · Trykk M for bykart og lokasjoner',
+  'Bring the heist vehicle here to finish the job!':'Kjør kuppbilen hit for å fullføre oppdraget!',
+  'Flashing blue lights, helicopter searchlights and wiretaps from Grønland to Tjuvholmen as Akersgata 55 went to press at 05:00.':'Blålys, helikoptersøkelys og avlytting fra Grønland til Tjuvholmen da Akersgata 55 gikk i trykken kl. 05:00.',
+  'Gold GT':'Gull-GT','Neon Coupé':'Neon-coupé','Emerald Turbo':'Smaragd-turbo'
 };
 const WHAT={'a wall':'en vegg','the tunnel wall':'tunnelveggen','the railing':'rekkverket','a bus':'en buss','a tram':'en trikk','a train':'et tog','a lorry':'en lastebil','a car':'en bil','a bike':'en sykkel','a scooter':'en sparkesykkel','the courier car':'kurerbilen','the extortion SUV':'utpresser-SUV-en'};
 const ptsNb=s=>s.replace(/([\d,]+) points?/,(_,n)=>`${n.replace(/,/g,' ')} poeng`);
@@ -1176,6 +1184,7 @@ const P=[
   [/^(.+) at (.+)$/,(all,m,st)=>/^(Metro|Train|Tram|Bus|Ferry)( and (Metro|Train|Tram|Bus|Ferry))*$/.test(m)?m.replace(/Metro/g,'T-bane').replace(/Train/g,'Tog').replace(/Tram/g,'Trikk').replace(/Bus/g,'Buss').replace(/Ferry/g,'Båt').replace(/ and /g,' og ')+` på ${st}`:all],
   [/^Leaves in (.+)$/,(_,t)=>`Går om ${t}`],
   [/^Leaves (.+) in (.+)$/,(_,a,t)=>`Går fra ${a} om ${t}`],
+  [/^km\/h · (getaway car|luxury sports car|heavy SUV|armoured van|tuned getaway car|night sedan|Delta SUV|gold lorry|prototype GT|undercover sedan)$/,(_,v)=>'km/t · '+({'getaway car':'fluktbil','luxury sports car':'sportsbil','heavy SUV':'tung SUV','armoured van':'verditransport','tuned getaway car':'trimmet fluktbil','night sedan':'nattsedan','Delta SUV':'Delta-SUV','gold lorry':'gull-lastebil','prototype GT':'prototype-GT','undercover sedan':'sivil politibil'}[v]||v)],
   [/^km\/h · (.+)$/,(_,m)=>'km/t · '+m.replace('on foot','til fots').replace('swimming','svømmer').replace('city bike','bysykkel').replace('e-scooter','elsparkesykkel').replace('city bus','buss').replace('bus','buss').replace('tram','trikk').replace('train','tog').replace('metro','T-bane').replace('ferry','båt').replace('fire engine','brannbil').replace('ambulance','ambulanse').replace('police car','politibil').replace('paraglider','paraglider').replace('helicopter','helikopter').replace('seaplane','sjøfly').replace('sedan','bil').replace('suv','SUV').replace('van','varebil').replace('taxi','drosje').replace('lorry','lastebil')],
   [/^(\d+) deliver(?:y|ies)(\. )?(.*)$/,(_,n,dot,rest)=>(n==='1'?'1 levering':`${n} leveringer`)+(dot||'')+(rest?trNb(rest):'')],
   [/^(.+) earned · (\d+) of 3 in the box$/,(_,kr,n)=>`${kr} tjent · ${n} av 3 i kassa`],
@@ -1191,15 +1200,15 @@ const P=[
   [/^Live sun in Oslo: (\d\d:\d\d) \((-?\d+)°\)$/,(_,t,a)=>`Sol nå i Oslo: ${t} (${a}°)`],
   [/^(.+) to (.+[^.])$/,(all,a,b)=>/^(Holmenkollen|Grefsenkollen|Stortinget|The |the |Frogner|Aker|Oslo|Majorstuen|Nydalen|Ullevaal|Tøyen|Jernbanetorget|Youngstorget|Carl|Alexander|Grønland|Solli|Bislett|St\.|Olaf|Botanical|Ekeberg|Munch|Opera|Royal|City Hall|National)/.test(a)?`${pl(a)} til ${pl(b)}`:all],
   // Oslo Noir dynamic messages
-  [/^km\/h · (getaway car|luxury sports car|heavy SUV|armoured van|tuned getaway car|night sedan|Delta SUV|gold lorry|prototype GT|undercover sedan)$/,(_,v)=>'km/t · '+({'getaway car':'fluktbil','luxury sports car':'sportsbil','heavy SUV':'tung SUV','armoured van':'verditransport','tuned getaway car':'trimmet fluktbil','night sedan':'nattsedan','Delta SUV':'Delta-SUV','gold lorry':'gull-lastebil','prototype GT':'prototype-GT','undercover sedan':'sivil politibil'}[v]||v)],
   [/^Unlocked in Safehouse Garage: (.+)$/,(_,v)=>`Låst opp i garasjen: ${trNb(v)}`],
-  [/^Total stash: (.+)$/,(_,k)=>`Totalt utbytte: ${k}`],
+  [/^Total stash: ([^·]+)$/,(_,k)=>`Totalt utbytte: ${k}`],
   [/^Condition: (\d+%)$/,(_,p)=>`Tilstand: ${p}`],
   [/^Custom Paint \((.+)\)$/,(_,k)=>`Lakkvalg (${k})`],
   [/^\+3 Spike Strips \(×(\d+)\)$/,(_,n)=>`+3 spikermatter (×${n})`],
   [/^\+3 Smoke Screens \(×(\d+)\)$/,(_,n)=>`+3 røyktepper (×${n})`],
   [/^Ride transit \((.+)\)$/,(_,d)=>`Ta kollektivt (${d})`],
   [/^Carjack (.+)$/,(_,v)=>'Kapre '+(VEHD[v]||v)],
+  [/^Steal (.+)$/,(_,v)=>`Stjel ${trNb(v)}`],
   [/^Ram Van \((\d+)%\)$/,(_,p)=>`Ramm verditransport (${p} %)`],
   [/^Pick up: (.+)$/,(_,a)=>`Hent: ${a}`],
   [/^Drop off: (.+)$/,(_,a)=>`Lever: ${a}`],

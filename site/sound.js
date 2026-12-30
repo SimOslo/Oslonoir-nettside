@@ -2,7 +2,7 @@
 const Sound=(()=>{
 const $=i=>document.getElementById(i);let on=true;try{on=localStorage.getItem('oslo-sound')!=='0'}catch(e){}
 let ctx=null,out=null,noise=null,wind=null,windF=null,rain=null,rainF=null,hum=null,humG=null,humF=null;
-function ui(){const b=$('bSound');if(b)b.firstChild.textContent=(self.OSLO_LANG?.t(on?'Sound':'Muted'))||(on?'Sound':'Muted')}
+let lastUi='';function ui(){const b=$('bSound');if(!b)return;const s=(self.OSLO_LANG?.t(on?'Sound':'Muted'))||(on?'Sound':'Muted');if(s!==lastUi){lastUi=s;b.firstChild.textContent=s}}
 function init(){
   if(ctx||!on)return;const AC=self.AudioContext||self.webkitAudioContext;if(!AC)return;
   ctx=new AC();out=ctx.createGain();out.gain.value=.55;out.connect(ctx.destination);
@@ -27,12 +27,12 @@ function tone(f,dur,vol=.12,type='sine',when=0,slide=0){
   if(!ctx||!on||ctx.state!=='running')return;const t=ctx.currentTime+when,o=ctx.createOscillator(),g=ctx.createGain();
   o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+dur);
   g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-  o.connect(g);g.connect(out);o.start(t);o.stop(t+dur+.02)}
+  o.onended=()=>{o.disconnect();g.disconnect()};o.connect(g);g.connect(out);o.start(t);o.stop(t+dur+.02)}
 function burst(dur,freq,q,vol=.08,type='bandpass',when=0){
   if(!ctx||!on||ctx.state!=='running'||!noise)return;const t=ctx.currentTime+when,s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();
   s.buffer=noise;f.type=type;f.frequency.setValueAtTime(freq,t);f.Q.setValueAtTime(q,t);
   g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-  s.connect(f);f.connect(g);g.connect(out);s.start(t,Math.random()*1.5,dur+.03)}
+  s.onended=()=>{s.disconnect();f.disconnect();g.disconnect()};s.connect(f);f.connect(g);g.connect(out);s.start(t,Math.random()*1.5,dur+.03)}
 const bell=()=>{for(const[w,v]of[[0,.11],[.13,.13]]){tone(1380,.28,v,'sine',w);tone(2960,.16,v*.55,'sine',w);tone(4180,.09,v*.25,'triangle',w)}};
 const horn=()=>{tone(131,.55,.11,'sawtooth',0,-4);tone(165,.55,.08,'triangle',.02,-4)};
 const gull=()=>{const n=2+(Math.random()*3|0),b=1380+Math.random()*280;for(let i=0;i<n;i++){const w=i*(.24+Math.random()*.07);tone(b,.21,.032,'triangle',w,-360);tone(b*2,.16,.014,'sine',w+.01,-620)}};
@@ -74,10 +74,10 @@ const FM_B=[55,55,55,82.41,43.65,43.65,43.65,65.41,73.42,73.42,73.42,55,41.2,41.
 function tick(dt,O){
   ui();
   const pl0=O?.pl,air0=!!O?.st?.air,cabin=!!(self.OSLO_NOIR&&pl0&&!air0&&!pl0.ride&&pl0.car&&pl0.car.ty<8);
-  if(O?.st?.playing&&!O?.st?.hold){if(wasCabin!==null&&cabin!==wasCabin)door(cabin);wasCabin=cabin}else wasCabin=null;
+  if(O?.st?.playing&&!O?.st?.hold&&!O?.st?.map){if(O.noirTeleport){O.noirTeleport=false;wasCabin=cabin}else{if(wasCabin!==null&&cabin!==wasCabin)door(cabin);wasCabin=cabin}}else wasCabin=null;
   if(!ctx||!on||ctx.state!=='running'||!pl0)return;
   const{st,pl,city,world,inp}=O,R=self.OSLO_RACE,S=R?.S,t=ctx.currentTime;
-  if(!st.playing||st.map||Homes.on){wind.gain.setTargetAtTime(0,t,.08);rain.gain.setTargetAtTime(0,t,.1);humG.gain.setTargetAtTime(0,t,.08);return}
+  if(!st.playing||st.map||st.hold||Homes.on){wind.gain.setTargetAtTime(0,t,.08);rain.gain.setTargetAtTime(0,t,.1);humG.gain.setTargetAtTime(0,t,.08);if(!st.playing||st.hold)lastStars=0;return}
   const v=Math.hypot(pl.vx,pl.vy),air=!!st.air,ride=pl.ride,rn=world.rain||0,spray=!!R?.Fi?.G?.spray,under=!!(pl.tun||pl.sub);
   // wind, rushing air, park/forest leaf rustle, distant urban hum, rain patter (muffled inside car cabin in Noir) and fire-engine water cannon
   const mat=under?1:world.mat(pl.x,pl.y),inGreen=mat===0||mat===2||mat===14||mat===17,inCity=Math.hypot(pl.x,pl.y)<2200;
@@ -97,7 +97,7 @@ function tick(dt,O){
   if(hum.type!==ht)hum.type=ht;hum.frequency.setTargetAtTime(hf,t,.07);humF.frequency.setTargetAtTime(lp,t,.08);humG.gain.setTargetAtTime(hg,t,.07);
   // distinct Norwegian hi-lo sirens for ambulance, fire engine, police patrol car, and pursuing Oslo Noir units
   const na=O.noirAudio,cabM=cabin?.74:1;
-  if(na){if((na.stars|0)>lastStars)squelch();lastStars=na.stars|0}
+  if(na){if((na.stars|0)>lastStars)squelch();lastStars=na.stars|0}else lastStars=0;
   if(city.siren&&(pl.car?.amb||pl.car?.police)&&v>4.5&&!st.hold){const pol=!!pl.car.police;if((sirT-=dt)<=0){sirT=pol?.38:.46;sirHi=!sirHi;tone(pol?(sirHi?920:690):(sirHi?880:660),pol?.36:.44,(pl.tun?.018:.028)*cabM,pol?'sawtooth':'triangle')}}
   else if(na&&na.siren<190&&!st.hold){const k=clamp(1-na.siren/190,.08,1);if((sirT-=dt)<=0){sirT=.37;sirHi=!sirHi;tone((sirHi?925:695)+na.doppler,0.35,(under?.014:.026)*k*cabM,'sawtooth')}}else sirT=0;
   if(na&&na.heli<180&&!under&&!st.hold&&(nChopT-=dt)<=0){const k=clamp(1-na.heli/180,.15,1);nChopT=.082;burst(.055,118,.95,.075*k*cabM,'lowpass')}

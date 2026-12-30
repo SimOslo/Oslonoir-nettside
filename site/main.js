@@ -200,7 +200,7 @@ const begin=()=>{if(!st.ready||st.playing)return;st.playing=true;$('start').clas
 $('bTime').onclick=e=>{act.time();e.currentTarget.blur()};$('bSnow').onclick=e=>{act.snow();e.currentTarget.blur()};$('bView').onclick=e=>{act.view();e.currentTarget.blur()};if($('bSound'))$('bSound').onclick=e=>{act.sound();e.currentTarget.blur()};if($('bEco'))$('bEco').onclick=e=>{act.eco();e.currentTarget.blur()};if($('bReal'))$('bReal').onclick=e=>{Homes.setReal(!Homes.real);say(Homes.real?'Oslo as it is, without the houses players have built':'Oslo with the houses players have built',2600);e.currentTarget.blur()};$('bMap').onclick=$('bMini').onclick=e=>{act.map(true);e.currentTarget.blur()};$('bClose').onclick=()=>act.map(false);
 addEventListener('keydown',e=>{if(e.target?.tagName==='INPUT')return;
   if(e.ctrlKey||e.metaKey||e.altKey||!pl)return;const k=e.code;
-  if(st.playing&&/^(Arrow|Space)/.test(k))e.preventDefault();if(e.repeat)return;if(hooks.key?.(e))return;
+  if(st.playing&&/^(Arrow|Space)/.test(k))e.preventDefault();if(e.repeat)return;if(hooks.key?.(e)){if(k==='Enter'||k==='Space')e.preventDefault();return}
   if(k==='Escape'){if(st.map)act.map(false);return}
   if(k==='KeyM')return act.map();if(k==='KeyT')return act.time();if(k==='KeyN')return act.snow();if(k==='KeyC')return act.view();if(k==='KeyV')return act.sound();
   if(!st.playing||st.map)return;if(k==='KeyE'||k==='Enter'||k==='KeyF')return act.use();

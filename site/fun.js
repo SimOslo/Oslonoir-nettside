@@ -18,6 +18,8 @@ const BOATS=[
   {id:'rb2',n:'Rådhusbryggene',kind:'kayak',x:-1028,y:12,a:-1.55,c:[.18,.78,.86],vx:0,vy:0,om:0,wake:0},
   {id:'li1',n:'Lindøya',kind:'kayak',x:-2150,y:-1850,a:1.1,c:[.96,.72,.12],vx:0,vy:0,om:0,wake:0},
   {id:'gr1',n:'Gressholmen',kind:'boat',x:-1560,y:-2580,a:1.4,c:[.22,.46,.82],vx:0,vy:0,om:0,wake:0}];
+const BOAT_HOME=BOATS.map(b=>({x:b.x,y:b.y,a:b.a}));
+function resetBoats(){BOATS.forEach((b,i)=>Object.assign(b,BOAT_HOME[i],{vx:0,vy:0,om:0,wake:0}))}
 // The fjord race starts where the first boat is moored. A boat can only move on water (world.mat 9), so every mooring and buoy must lie there
 const FLOAT=.55; // the surface lies this far above the bottom that heights are measured from
 const START=[BOATS[0].x,BOATS[0].y,BOATS[0].a];
@@ -356,6 +358,6 @@ function raceMap(c,X,Y){
     const w=c.measureText(t).width+16;c.fillStyle='#16181c';c.beginPath();c.roundRect(x+14,y-12,w,24,5);c.fill();
     c.fillStyle='#fff';c.fillText(t,x+22,y+1.5)}}
 
-function stop(){boat=null;sled=null;race.on=false;HK.on=false;
+function stop(){boat=null;sled=null;race.on=false;HK.on=false;resetBoats();
   if(prevWx!==null){st.wx=prevWx;st.snow=st.wx===3;st.sn=st.snow?1:0;world.snow=st.sn;prevWx=null;O.showLayer?.()}}
-return{BOATS,SLEDS,BOTTLES,foundB,BUOYS,FJORD_SHORT,FJORD_LONG,SLED_GATES,RINK,HK,inRink,on,word,hint,use,step,frame,stop,race,pickFjordRoute,startRace,startSledRace,raceTick,raceHud,raceMini,raceMap,get boat(){return boat},get sled(){return sled}}}
+return{BOATS,SLEDS,BOTTLES,foundB,BUOYS,FJORD_SHORT,FJORD_LONG,SLED_GATES,RINK,HK,inRink,on,word,hint,use,step,frame,stop,resetBoats,race,pickFjordRoute,startRace,startSledRace,raceTick,raceHud,raceMini,raceMap,get boat(){return boat},get sled(){return sled}}}
