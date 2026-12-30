@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="oslo-ver" content="54d4efd1">
+<meta name="oslo-ver" content="a67bcc55">
 <title>Oslo Noir</title>
 <link rel="icon" href="icons/192.png"><link rel="apple-touch-icon" href="icons/apple.png"><link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#070a10"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Oslo Noir"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -78,7 +78,10 @@ body.carded :is(#mini,#speed,#hint){opacity:0;pointer-events:none}
 kbd{font:700 13px Overpass,sans-serif;border:1px solid rgba(255,255,255,.5);border-radius:4px;padding:3px 7px 1px;margin-right:8px;display:inline-block;min-width:24px;text-align:center}
 #count{left:50%;top:36%;transform:translate(-50%,-50%);font-weight:900;font-size:clamp(54px,11vw,136px);white-space:nowrap;line-height:1;color:var(--hot);opacity:0;text-shadow:0 6px 40px rgba(0,0,0,.8)}body:not(.play) #count{opacity:0!important;transition:none}
 #flash{position:fixed;inset:0;z-index:3;background:#ff3b30;opacity:0;pointer-events:none}#flash.on{animation:fl .55s ease-out}@keyframes fl{0%{opacity:.45}100%{opacity:0}}
-#card{position:fixed;z-index:4;left:50%;bottom:calc(34px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(740px,calc(100vw - 28px));max-height:calc(100vh - 120px);overflow-y:auto;background:rgba(7,10,16,.95);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:22px 24px 20px;display:none;box-shadow:0 16px 50px rgba(0,0,0,.75)}
+#sirenEdge{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .35s}
+body.play.hotchase:not(.carded) #sirenEdge{opacity:1;animation:sir .68s infinite alternate ease-in-out}
+@keyframes sir{0%{box-shadow:inset 58px 0 98px rgba(32,122,255,.34),inset -58px 0 98px rgba(255,44,36,.14)}100%{box-shadow:inset 58px 0 98px rgba(255,44,36,.34),inset -58px 0 98px rgba(32,122,255,.30)}}
+#card{position:fixed;z-index:7;left:50%;bottom:calc(34px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(740px,calc(100vw - 28px));max-height:calc(100vh - 120px);overflow-y:auto;background:rgba(7,10,16,.95);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:22px 24px 20px;display:none;box-shadow:0 16px 50px rgba(0,0,0,.75)}
 #card h2{font-weight:900;font-size:clamp(28px,4.6vw,42px);line-height:1.05;margin:2px 0 8px;letter-spacing:-.015em}#card p{margin:0 0 8px}.over{color:var(--hot);font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:13px}#card .ask{margin:12px 0 6px;font-weight:700;color:var(--gold)}
 .rules{max-width:62ch}#card .dim{color:#aeb9c6;font-size:15px}.btns kbd{border-color:currentColor;opacity:.75}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
@@ -123,11 +126,14 @@ body.car #pads #pB{order:-1;width:152px;height:68px;font-size:18px;font-weight:9
 #aliasRow label{font-weight:800;font-size:14px;color:#aeb9c6;text-transform:uppercase;letter-spacing:.05em}
 #aliasIn{flex:1 1 170px;min-width:0;min-height:44px;font:inherit;font-weight:700;font-size:16px;color:#fff;background:rgba(14,20,30,.9);border:1.5px solid rgba(255,255,255,.32);border-radius:7px;padding:5px 12px 3px}
 #aliasIn:focus{outline:2px solid var(--gold);border-color:var(--gold)}
-.root{display:flex;flex-direction:column;gap:10px;max-width:440px;margin:0 0 16px}
+.root{display:flex;flex-direction:column;gap:8px;max-width:440px;margin:0 0 14px}
+.submodes{display:grid;grid-template-columns:1fr auto;gap:8px}
 #go{background:var(--hot);color:#fff;font-weight:900;font-size:20px;border-radius:8px;min-height:56px;padding:6px 26px 3px;position:relative;overflow:hidden;text-align:center;box-shadow:0 6px 24px rgba(255,68,56,.3)}
 #go[disabled]{background:#2a3240;color:#cbd5e1;cursor:progress;box-shadow:none}
 #go i{position:absolute;left:0;bottom:0;height:5px;background:var(--gold);width:0}
-#bShift{min-height:52px;font-size:18px;font-weight:900;border-color:rgba(245,184,46,.55);color:var(--gold)}
+#bShift{min-height:48px;font-size:17px;font-weight:900;border-color:rgba(245,184,46,.55);color:var(--gold)}
+#bSpaner{min-height:46px;font-size:15px;font-weight:900;border-color:rgba(56,182,255,.58);color:#7cc4ff;padding:5px 12px 2px}
+#bPaper{min-height:46px;font-size:14.5px;font-weight:900;border-color:rgba(253,224,71,.5);color:#fde047;padding:5px 13px 2px;white-space:nowrap}
 #spawns,#garage{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;max-width:480px;align-items:center}
 #spawns span,#garage>span{font-size:13px;font-weight:700;color:#9fb2c8;margin-right:4px}
 #spawns button,#garage button{min-height:36px;padding:3px 11px 1px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(10,15,24,.8);font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:6px}
@@ -146,7 +152,7 @@ body.car #pads #pB{order:-1;width:152px;height:68px;font-size:18px;font-weight:9
 .ptabs button.on{background:var(--hot);border-color:var(--hot);color:#fff}
 .ptabs button.on b{color:#ffe4e1}
 .phead em{font-style:normal;font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums;font-size:17px;white-space:nowrap}
-#heists{display:flex;flex-direction:column;gap:7px;margin-top:10px;max-height:min(44vh,390px);overflow-y:auto;padding-right:3px}
+#heists{display:flex;flex-direction:column;gap:7px;margin-top:10px;max-height:min(38vh,340px);overflow-y:auto;padding-right:3px}
 .wireIntro{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;background:rgba(245,184,46,.10);border:1px solid rgba(245,184,46,.38)}
 .wireIntro strong{display:block;font-size:14.5px;font-weight:900;color:var(--gold)}
 .wireIntro small{display:block;font-size:12px;color:#cbd5e1}
@@ -168,15 +174,15 @@ body.car #pads #pB{order:-1;width:152px;height:68px;font-size:18px;font-weight:9
 .heist .done{display:block;font-size:12px;color:#37d67a;font-weight:700}
 .heist .lock{display:block;font-size:11.5px;color:#94a3b8;font-weight:700}
 #card.boardCard{width:min(880px,calc(100vw - 24px))}
-.cork{position:relative;height:clamp(225px,33vh,290px);background:radial-gradient(circle at 50% 45%,#182230 0%,#090d14 100%);border:1px solid rgba(255,255,255,.18);border-radius:10px;margin:10px 0;overflow:hidden}
+.cork{position:relative;height:clamp(230px,34vh,295px);background:radial-gradient(circle at 50% 45%,#182230 0%,#090d14 100%);border:1px solid rgba(255,255,255,.18);border-radius:10px;margin:10px 0;overflow:hidden}
 .cork svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.pinNode{position:absolute;transform:translate(-50%,-50%);background:rgba(8,12,20,.93);border:1.5px solid var(--nc,#f5b82e);border-radius:7px;padding:5px 8px 4px;text-align:center;min-width:84px;max-width:144px;box-shadow:0 5px 14px rgba(0,0,0,.65)}
+.pinNode{position:absolute;transform:translate(-50%,-50%);background:rgba(8,12,20,.93);border:1.5px solid var(--nc,#f5b82e);border-radius:7px;padding:4px 7px 3px;text-align:center;min-width:78px;max-width:132px;box-shadow:0 5px 14px rgba(0,0,0,.65)}
 .pinNode:hover:not(.locked){filter:brightness(1.12)}
 .pinNode.on{background:rgba(245,184,46,.18);box-shadow:0 0 0 2px var(--nc,#f5b82e),0 6px 18px rgba(0,0,0,.75)}
 .pinNode.locked{opacity:.45;cursor:default}
 .pinNode i{display:block;width:7px;height:7px;border-radius:50%;background:var(--nc,#ff4438);margin:0 auto 3px;box-shadow:0 0 6px var(--nc,#ff4438)}
-.pinNode strong{display:block;font-size:12px;font-weight:900;line-height:1.15;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pinNode small{display:block;font-size:10px;color:#aeb9c6;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pinNode strong{display:block;font-size:11.5px;font-weight:900;line-height:1.15;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pinNode small{display:block;font-size:9.5px;color:#aeb9c6;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tapDossier{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.14);border-radius:9px;padding:10px 12px;margin-top:8px}
 .tapHead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:4px}
 .tapHead strong{font-size:16px;font-weight:900;color:var(--gold)}
@@ -184,16 +190,21 @@ body.car #pads #pB{order:-1;width:152px;height:68px;font-size:18px;font-weight:9
 .tapDossier p{font-size:14px;margin:0 0 6px;color:#dce3ec}
 .tapLogs{display:flex;flex-direction:column;gap:5px;margin-top:6px}
 .tapLine{font-size:13px;font-weight:700;color:#fde68a;background:rgba(15,23,36,.9);border-left:3px solid var(--hot);padding:6px 10px 5px;border-radius:4px;margin-top:6px}
-#noirStats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);text-align:center}
+#noirStats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);text-align:center}
 #noirStats div{background:rgba(255,255,255,.03);border-radius:7px;padding:6px 4px}
 #noirStats b{display:block;font-size:16px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums}
 #noirStats span{font-size:12px;color:#9fb2c8}
-#gearShop{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+#gearShop,#frontsShop{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+#frontsShop{margin-top:5px;padding-top:0;border-top:none}
+.fhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:10px;padding:8px 2px 0;border-top:1px solid var(--line);font-size:12.5px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:#9fb2c8}
+.fhead em{font-style:normal;color:#37d67a;font-variant-numeric:tabular-nums}
 .gbtn{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:7px 10px 5px;border-radius:7px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.16);font-size:13px;font-weight:700;text-align:left;min-height:40px}
+.gbtn small{display:block;font-size:11px;font-weight:600;color:#94a3b8;line-height:1.15}
 .gbtn:hover:not(:disabled){background:rgba(245,184,46,.16);border-color:var(--gold)}
 .gbtn:disabled{opacity:.48;cursor:default}
 .gbtn em{font-style:normal;color:var(--gold);font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}
 .gbtn.own{border-color:rgba(55,214,122,.55);background:rgba(55,214,122,.10)}.gbtn.own em{color:#37d67a}
+.paperWrap{display:flex;justify-content:center;margin:10px 0}.paperCv{width:min(100%,390px);height:auto;border-radius:6px;box-shadow:0 10px 32px rgba(0,0,0,.78);border:1px solid rgba(255,255,255,.22)}
 
 /* In-car getaway gadgets & workshop tuning UI */
 #noirGear{left:max(18px,env(safe-area-inset-left));bottom:calc(232px + env(safe-area-inset-bottom));display:none;gap:7px}
@@ -252,8 +263,8 @@ body:not(.play) #noirGear,body.carded #noirGear{opacity:0;pointer-events:none}
   #tools{width:108px;gap:5px}#tools button{min-height:38px;padding:3px 9px 1px;font-size:13px;line-height:1.1;text-align:left}#tools kbd{display:none}#street{font-size:17px}
   #hint{bottom:calc(284px + env(safe-area-inset-bottom));max-width:90vw;white-space:normal;text-align:center}#hint kbd{display:none}
   #look{bottom:calc(280px + env(safe-area-inset-bottom))}
-  #card{padding:16px 14px}#gearShop,.tunes{grid-template-columns:1fr}
-  .cork{height:245px}.pinNode{min-width:62px;max-width:104px;padding:3px 5px 2px}.pinNode strong{font-size:10.5px}.pinNode small{display:none}
+  #card{padding:16px 14px}#gearShop,#frontsShop,.tunes,.submodes{grid-template-columns:1fr}
+  .cork{height:252px}.pinNode{min-width:44px;max-width:61px;padding:3px 4px 2px}.pinNode strong{font-size:9px}.pinNode small{display:none}
 }
 @media(max-width:600px){#credit{white-space:normal;font-size:10px;line-height:13px;padding:3px max(8px,env(safe-area-inset-right)) calc(3px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}}
 @media(pointer:coarse){
@@ -320,6 +331,7 @@ body:not(.play) #noirGear,body.carded #noirGear{opacity:0;pointer-events:none}
 <div class="hud" id="hint"></div>
 <div class="hud" id="count"></div>
 <div id="flash"></div>
+<div id="sirenEdge"></div>
 <div id="ptp"></div>
 <div id="card"></div>
 <div id="look"><button id="bHeli" type="button" style="display:none">Fly the helicopter</button><button id="bBackMe" type="button" style="display:none">Back to me</button></div>
@@ -347,12 +359,16 @@ body:not(.play) #noirGear,body.carded #noirGear{opacity:0;pointer-events:none}
   <div class="root">
     <button id="go" disabled><span>Loading the city</span><i></i></button>
     <button class="sec" id="bShift" type="button" disabled>Night Shift · 10 min getaway driver</button>
+    <div class="submodes">
+      <button class="sec" id="bSpaner" type="button" disabled>Undercover Shift · Project Cross</button>
+      <button class="sec" id="bPaper" type="button">Akersgata Press</button>
+    </div>
   </div>
-  <div class="keys"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>drive / move</span><span><kbd>Space</kbd>handbrake</span><span><kbd>E</kbd>jack car or boat</span><span><kbd>L</kbd>stealth lights</span><span><kbd>Shift</kbd>turbo</span><span><kbd>G</kbd>vigilante</span><span><kbd>Q</kbd>spikes</span><span><kbd>X</kbd>smoke</span><span><kbd>B</kbd>night radio</span><span><kbd>R</kbd>board metro / tram</span><span><kbd>M</kbd>city map &amp; workshops</span></div>
+  <div class="keys"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>drive / move</span><span><kbd>Space</kbd>handbrake</span><span><kbd>E</kbd>jack car or boat</span><span><kbd>L</kbd>stealth lights</span><span><kbd>Shift</kbd>turbo</span><span><kbd>H</kbd>call lawyer</span><span><kbd>G</kbd>vigilante</span><span><kbd>Q</kbd>spikes</span><span><kbd>X</kbd>smoke</span><span><kbd>B</kbd>night radio</span><span><kbd>R</kbd>board metro / tram</span><span><kbd>M</kbd>city map &amp; workshops</span></div>
   <p class="note">Saved locally in this browser · <a href="privacy.html" style="color:inherit">Privacy</a> · <button type="button" id="bLang" style="text-decoration:underline;padding:0">Norsk</button></p>
 </div>
 <div id="panel">
-  <div class="phead"><div class="ptabs"><button type="button" id="tabWire" class="on"><span>Line 0</span><b id="nWireProg">0/27</b></button><button type="button" id="tabHeists"><span>Oslo Heists</span><b id="nHeistProg">0/10</b></button></div><em id="stashTot">0 kr</em></div>
+  <div class="phead"><div class="ptabs"><button type="button" id="tabWire" class="on"><span>Line 0</span><b id="nWireProg">0/33</b></button><button type="button" id="tabHeists"><span>Oslo Heists</span><b id="nHeistProg">0/10</b></button></div><em id="stashTot">0 kr</em></div>
   <div id="heists"></div>
   <div id="noirStats">
     <div><b id="stHeists">0 / 10</b><span>Heists cleared</span></div>
@@ -363,22 +379,24 @@ body:not(.play) #noirGear,body.carded #noirGear{opacity:0;pointer-events:none}
     <div><b id="stVig">0</b><span>Vigilante arrests</span></div>
   </div>
   <div id="gearShop"></div>
+  <div class="fhead"><span>Oslo Fronts · Money Laundering</span><em id="fYield">+0 kr/min</em></div>
+  <div id="frontsShop"></div>
 </div>
 </div></div>
-<script src="suncalc.js?v=54d4efd1"></script>
-<script src="flatqueue.js?v=54d4efd1"></script>
-<script src="common.js?v=54d4efd1"></script>
-<script src="gfx.js?v=54d4efd1"></script>
-<script src="sim.js?v=54d4efd1"></script>
-<script src="transit.js?v=54d4efd1"></script>
-<script src="rounds.js?v=54d4efd1"></script>
-<script src="fun.js?v=54d4efd1"></script>
-<script src="heli.js?v=54d4efd1"></script>
-<script src="sound.js?v=54d4efd1"></script>
-<script src="noir_wire.js?v=54d4efd1"></script>
-<script src="noir.js?v=54d4efd1"></script>
-<script src="citymap.js?v=54d4efd1"></script>
-<script src="main.js?v=54d4efd1"></script>
-<script src="lang.js?v=54d4efd1"></script>
+<script src="suncalc.js?v=a67bcc55"></script>
+<script src="flatqueue.js?v=a67bcc55"></script>
+<script src="common.js?v=a67bcc55"></script>
+<script src="gfx.js?v=a67bcc55"></script>
+<script src="sim.js?v=a67bcc55"></script>
+<script src="transit.js?v=a67bcc55"></script>
+<script src="rounds.js?v=a67bcc55"></script>
+<script src="fun.js?v=a67bcc55"></script>
+<script src="heli.js?v=a67bcc55"></script>
+<script src="sound.js?v=a67bcc55"></script>
+<script src="noir_wire.js?v=a67bcc55"></script>
+<script src="noir.js?v=a67bcc55"></script>
+<script src="citymap.js?v=a67bcc55"></script>
+<script src="main.js?v=a67bcc55"></script>
+<script src="lang.js?v=a67bcc55"></script>
 </body>
 </html>
