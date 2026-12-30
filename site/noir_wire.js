@@ -1,5 +1,5 @@
-// Oslo Noir — "Line 0" ("Linje 0"): 5-act Oslo crime & wiretap campaign + dedicated 3-chapter Omar «Ulven» Lovløs arc + interactive corkboard ("Tavla").
-// Inspired by The Wire: burner phones, fjord containers, Tjuvholmen real-estate money, Omar’s street code and the 05:00 Akersgata press deadline.
+// Oslo Noir — "Line 0" ("Linje 0"): 5-act Oslo crime & wiretap campaign + dedicated 3-chapter KingSkurkOne ("501 G") Omar-code arc + interactive corkboard ("Tavla").
+// Inspired by The Wire: burner phones, fjord containers, Tjuvholmen real-estate money, KingSkurkOne’s street code and the 05:00 Akersgata press deadline.
 
 function NoirWire(C){
 const{O,st,city,pl,world,say,He,Fn,S,G,mem,keep,el,$,tr,fmt,km,kr,card,panel,enter,clearPursuit,armPlayerHooks,setRadio,addHeat,snapRoad,streetNear,stepAICar,stashSpec,toMenu}=C;
@@ -12,10 +12,10 @@ if(!mem.tab)mem.tab='wire';
 
 const SPANER_TROPHY={id:'under_9_12_18',n:'Spaner Unmarked',ty:0,c:[.09,.12,.18],police:true,under:true,grip:1.25,turbo:false,kind:'under'};
 const RING_TROPHY={id:'ringgt_88_60_10',n:'Ring Gold GT',ty:0,c:[.88,.60,.10],police:false,grip:1.25,turbo:true,kind:'ringgt'};
-const OMAR_TROPHY={id:'omargt_6_16_12',n:'Omar Wolf Coupé',ty:0,c:[.06,.16,.12],police:false,dark:true,grip:1.25,turbo:true,kind:'omargt'};
+const OMAR_TROPHY={id:'omargt_6_16_12',n:'501 G Wolf Coupé',ty:0,c:[.06,.16,.12],police:false,dark:true,grip:1.25,turbo:true,kind:'omargt'};
 
 const ACTS=[
-  {id:0,n:'The Street Code · Omar «Ulven» Lovløs',place:'Vaterland · Oslo Courthouse · St. Hanshaugen'},
+  {id:0,n:'The Street Code · KingSkurkOne',place:'Grønland 10 · Oslo Courthouse · Bjerkebanen · St. Hanshaugen'},
   {id:1,n:'Act I · The Street & The Burners',place:'Grønland · Tøyen · Operatunnelen'},
   {id:2,n:'Act II · The Pier & The Fjord',place:'Filipstad · Hovedøya · Sørenga'},
   {id:3,n:'Act III · Follow the Money',place:'Tjuvholmen · City Hall · Stortinget'},
@@ -37,9 +37,9 @@ const NODES=[
   {id:'lasse',n:'Lasse Bestikk',org:'City Hall Zoning Committee',role:'Committee Chair',x:50,y:50,col:'#c084fc',at:6,
     bio:'Chairs the waterfront zoning committee with an undeclared cabin in Holmenkollen and an ever-open ear for Kjell T. Ring’s fast-track permits.'},
   {id:'sindre',n:'Sindre Snusk',org:'Ring 2 Scooter & Coupe Crew',role:'Ruthless Challenger',x:19,y:84,col:'#fb7185',at:8,
-    bio:'Ice-cold upstart who scorns Børre’s suit meetings at Tjuvholmen, puts a bounty on Omar, and moves to seize Ring 2 by force.'},
-  {id:'omar',n:'Omar «Ulven» Lovløs',org:'The Street Code · Akerselva & Grønland',role:'The Whistler',x:50,y:84,col:'#37d67a',at:0,
-    bio:'Scar across his cheek, long dark duster coat and an unbreakable code: never touches working folks — only robs Kjell T. Ring and Sindre Snusk. When his whistle echoes down Akerselva, the alleys empty in seconds.'},
+    bio:'Ice-cold upstart who scorns Børre’s suit meetings at Tjuvholmen, puts a bounty on KingSkurkOne, and moves to seize Ring 2 by force.'},
+  {id:'omar',n:'KingSkurkOne',org:'501 G · Rap, Tags & The Street Code',role:'The Whistler · 501 G',x:50,y:84,col:'#37d67a',at:0,
+    bio:'Oslo rapper, old-school graffiti writer and lone wolf of the night streets. Spray can in one pocket, microphone in the other, and an unbreakable code: never touches working folks — only tags and strips Kjell T. Ring’s and Sindre Snusk’s stashes. When KingSkurkOne whistles outside Dattera til Hagen or down by Akerselva, the couriers run.'},
   {id:'mona',n:'Mona Lekkasje',org:'Aftenblikk · Akersgata Night Desk',role:'Investigative Reporter',x:82,y:84,col:'#fde047',at:12,
     bio:'Night-shift investigative journalist in Akersgata holding the rotary presses open until 05:00 for hard proof on Fjordvask Utvikling.'}];
 
@@ -49,33 +49,33 @@ const EDGES=[
   ['aslak','lasse','Budget pact'],['kari','ring','Shell audit'],['sindre','borre','Turf war'],
   ['omar','ring','Robbed stashes'],['omar','sindre','Vendetta'],['omar','kari','Court witness'],['kari','mona','05:00 leak']];
 
-// ---------- 3 Omar "Street Code" chapters (unlocked from Day 1) + 15 sequential Line 0 story chapters
+// ---------- 3 KingSkurkOne "Street Code" chapters (unlocked from Day 1) + 15 sequential Line 0 story chapters
 const CHAPTERS=[
-  // THE STREET CODE: OMAR «ULVEN» LOVLØS (act 0 — playable immediately!)
-  {id:'o1',num:'O1',seq:-1,act:0,n:'Omar Is Coming!',pay:115000,stars:3,kind:'omar_hunt',omarCode:true,lim:210,start:[565,305],car:'omar',
-    npc:{x:558,y:309,n:'Omar «Ulven» Lovløs'},
-    node:'omar',tap:'[CODE #01] Omar «Ulven» Lovløs: You come at the king of Tjuvholmen, you best not miss.',
-    sub:'Omar’s whistle sends three of Sindre Snusk’s stash cars bolting across Grønland and Sentrum — hunt down all three without harming a single civilian',
-    brief:'Rain drums on Vaterlands bru as Omar «Ulven» Lovløs steps out of the shadows in his long dark coat and whistles into the alley. Shutters slam and runners shout "OMAR IS COMING!" Three of Sindre Snusk’s stash cars panic and scatter across Sentrum, Grønland and Tøyen. With Omar riding shotgun, ram and strip all three stash cars — and remember Omar’s code: never hit an innocent pedestrian.',
+  // THE STREET CODE: KINGSKURKONE (act 0 — playable immediately!)
+  {id:'o1',num:'O1',seq:-1,act:0,n:'KingSkurkOne Is Coming!',pay:115000,stars:3,kind:'omar_hunt',omarCode:true,lim:210,start:[565,348],car:'omar',
+    npc:{x:561,y:354,n:'KingSkurkOne'},
+    node:'omar',tap:'[CODE #01] KingSkurkOne: You come at the king of Tjuvholmen, you best not miss. 501 style — rap, tags and the code.',
+    sub:'KingSkurkOne’s whistle outside Dattera til Hagen sends three of Sindre Snusk’s stash cars bolting — hunt down all three without harming a single civilian',
+    brief:'Rain drums on Grønland 10 outside Dattera til Hagen as KingSkurkOne steps out in his dark coat, tags "501 G" on the brick wall and whistles into the alley. Shutters slam and runners shout "KINGSKURKONE IS COMING!" Three of Sindre Snusk’s stash cars panic and scatter across Grønland, Revolver in Møllergata and Grünerløkka. With KingSkurkOne riding shotgun and 501 G on the stereo, ram and strip all three stash cars — and keep the code: never hit an innocent pedestrian.',
     foes:[
-      {ty:0,col:[.88,.14,.18],hp:75,v:16.2,spawn:[685,220],wps:[[920,240],[1282,982],[546,1468]],n:'Stash Coupé 1 · Grønland'},
-      {ty:0,col:[.90,.62,.10],hp:75,v:16.5,spawn:[225,215],wps:[[-182,260],[-810,395],[-655,-60]],n:'Stash Coupé 2 · Sentrum'},
+      {ty:0,col:[.88,.14,.18],hp:75,v:16.2,spawn:[685,220],wps:[[920,240],[1865,-280],[1282,982]],n:'Stash Coupé 1 · Grønland'},
+      {ty:0,col:[.90,.62,.10],hp:75,v:16.5,spawn:[225,215],wps:[[-20,745],[-760,509],[-655,-60]],n:'Stash Coupé 2 · Sentrum'},
       {ty:1,col:[.12,.16,.24],hp:85,v:15.5,spawn:[495,880],wps:[[546,1468],[-180,2200],[54,552]],n:'Stash SUV 3 · Løkka'}]},
-  {id:'o2',num:'O2',prev:'o1',seq:-1,act:0,n:'The Witness in a Tie',pay:140000,stars:4,kind:'stops',omarCode:true,lim:215,start:[-182,260],car:'omar',
-    npc:{x:-342,y:432,n:'Omar «Ulven» Lovløs (in necktie)',pickStep:0},
-    node:'omar',tap:'[CODE #02] Omar «Ulven» Lovløs (at Oslo Courthouse): I got the shotgun, you got the briefcase, Peder Paragraf. It’s all in the game though, right?',
-    sub:'Pick up Omar in his silk necktie outside Oslo Courthouse after he testifies against Kjell T. Ring’s lawyer Peder Paragraf, and break Sindre Snusk’s ambush',
-    brief:'Sindre Snusk framed an innocent Filipstad crane worker for a pier shooting — violating the code. Detective Kari Spaner subpoenaed Omar into Oslo Courthouse, where he wore a silk tie like a scarf and dismantled star defence lawyer Peder Paragraf on the stand. Now Sindre’s hit squad and 4-star patrols surround Tinghuset. Pull up to the courthouse steps to pick Omar up, draw the pursuers past Carl Berner, break line-of-sight and drop him safely by Akerselva.',
+  {id:'o2',num:'O2',prev:'o1',seq:-1,act:0,n:'Keeg in the Courthouse',pay:140000,stars:4,kind:'stops',omarCode:true,lim:240,start:[-182,260],car:'omar',
+    npc:{x:-342,y:432,n:'KingSkurkOne (in necktie)',pickStep:0},
+    node:'omar',tap:'[CODE #02] KingSkurkOne (at Oslo Courthouse): I got the spray can and the truth, you got the briefcase, Peder Paragraf. It’s all in the game though, right?',
+    sub:'Pick up KingSkurkOne in his silk necktie outside Oslo Courthouse after he testifies against Kjell T. Ring’s lawyer Peder Paragraf, and break Sindre Snusk’s ambush via Bjerkebanen',
+    brief:'Sindre Snusk framed an innocent Filipstad crane worker for a pier shooting — violating the code. Detective Kari Spaner subpoenaed KingSkurkOne into Oslo Courthouse, where he wore a silk tie like a scarf, sipped a cold Keeg soda and dismantled star defence lawyer Peder Paragraf on the stand. Now Sindre’s hit squad and 4-star patrols surround Tinghuset. Pick KingSkurkOne up on the courthouse steps, lure the ambush up past Bjerkebanen, break line-of-sight and drop him safely by Akerselva.',
     pts:[
-      {x:-345,y:435,n:'Omar · Oslo Courthouse Steps',r:22,stars:3,msg:'Omar aboard! Sindre Snusk’s ambush & patrol cars closing in!'},
-      {x:1260,y:1760,n:'Decoy Pass · Carl Berner',r:24,stars:4,msg:'Ambush split! Lose police line-of-sight and get Omar to Sagene!'},
-      {x:-180,y:2860,n:'Omar’s Hideout · Akerselva Bridge',r:24,needClearLos:true}]},
+      {x:-345,y:435,n:'KingSkurkOne · Oslo Courthouse Steps',r:22,stars:3,msg:'KingSkurkOne aboard! Sindre Snusk’s ambush & patrol cars closing in!'},
+      {x:3283,y:3418,n:'Decoy Pass · Bjerkebanen',r:26,stars:4,msg:'Bjerkebanen cleared — ambush split! Lose line-of-sight and get KingSkurkOne to Sagene!'},
+      {x:-180,y:2860,n:'501 Hideout · Akerselva Bridge',r:24,needClearLos:true}]},
   {id:'o3',num:'O3',prev:'o2',seq:-1,act:0,n:'The Jump at St. Hanshaugen',pay:195000,stars:5,kind:'omar_revenge',omarCode:true,trophy:'omar',lim:255,start:[-210,1320],car:'omar',
-    npc:{x:-555,y:1758,n:'Omar «Ulven» Lovløs'},
-    node:'omar',tap:'[CODE #03] Omar «Ulven» Lovløs: Money ain’t got no owners — only spenders. Tell Kjell T. Ring that Omar burned his cut on the pier.',
-    sub:'Rescue a limping Omar after his 4th-floor balcony jump at St. Hanshaugen, hijack Kjell T. Ring’s armoured vault van and torch the stash at Filipstad',
-    brief:'Sindre Snusk and Kjell T. Ring’s mercenaries cornered Omar on a fourth-floor balcony at St. Hanshaugen. Omar jumped straight off the balcony into the rain — "that defies physics right there" — and vanished into the courtyard. Pick up a limping, ice-cold Omar at St. Hanshaugen, intercept and hijack (E) Kjell T. Ring’s armoured vault transport heading for Tjuvholmen, and smash through a 5-star cordon to Filipstad so Omar can burn Kjell’s cash on the quay.',
-    pickup:{x:-558,y:1762,n:'Omar · St. Hanshaugen Courtyard',r:22},
+    npc:{x:-555,y:1758,n:'KingSkurkOne'},
+    node:'omar',tap:'[CODE #03] KingSkurkOne: Money ain’t got no owners — only spenders. Tell Kjell T. Ring that SkurkOne tagged his vault van and burned his cut on Filipstad pier.',
+    sub:'Rescue a limping KingSkurkOne after his 4th-floor balcony jump at St. Hanshaugen, hijack Kjell T. Ring’s armoured vault van and torch the stash at Filipstad',
+    brief:'Sindre Snusk and Kjell T. Ring’s mercenaries cornered KingSkurkOne on a fourth-floor balcony at St. Hanshaugen. He jumped straight off the balcony into the rain — "that defies physics right there" — and vanished into the courtyard. Pick up a limping, ice-cold KingSkurkOne at St. Hanshaugen, intercept and hijack (E) Kjell T. Ring’s armoured vault transport heading for Tjuvholmen, tag "501 G" across the doors and smash through a 5-star cordon to Filipstad to burn Kjell’s cash on the quay.',
+    pickup:{x:-558,y:1762,n:'KingSkurkOne · St. Hanshaugen Courtyard',r:22},
     foe:{ty:2,col:[.08,.18,.34],hp:115,v:14.2,spawn:[-1145,638],wps:[[-1486,878],[-1590,-345],[-1218,105],[-675,-95]]},
     dropShop:'filipstad'},
 
@@ -157,10 +157,10 @@ const CHAPTERS=[
       {x:-558,y:1762,n:'Stashed Phone · St. Hanshaugen',r:22,stars:3,msg:'Video secured! Lose line-of-sight and reach Majorstuen!'},
       {x:-1944,y:2235,n:'Safe Transit · Majorstuen',r:24,needClearLos:true}]},
   {id:'w11',num:'11',seq:10,act:4,n:'Whistling Along Akerselva',pay:140000,stars:4,kind:'intercept',hijack:true,omarCode:true,start:[-180,2860],car:'suv',
-    npc:{x:-175,y:2854,n:'Omar «Ulven» Lovløs'},
-    node:'omar',tap:'[TAP #11] Omar «Ulven» Lovløs: A man has got to have a code. I never rob working folks — only Kjell T. Ring.',
-    sub:'Team up with Omar «Ulven» Lovløs to ram Kjell T. Ring’s armoured weekly haul, hijack the van (E) and park it at Filipstad',
-    brief:'Whistling in the rain outside Sagene, Omar «Ulven» Lovløs offers a 50/50 split: Kjell T. Ring and Sindre Snusk are moving a full armoured van down from Ring 2 tonight. Ram the van until the guards bail out, jump in (E) to take the wheel yourself, smash past 4-star roadblocks and park it inside Filipstad Dockyard.',
+    npc:{x:-175,y:2854,n:'KingSkurkOne'},
+    node:'omar',tap:'[TAP #11] KingSkurkOne: A man has got to have a code. I never rob working folks — only Kjell T. Ring.',
+    sub:'Team up with KingSkurkOne to ram Kjell T. Ring’s armoured weekly haul, hijack the van (E) and park it at Filipstad',
+    brief:'Whistling in the rain outside Sagene, KingSkurkOne offers a 50/50 split: Kjell T. Ring and Sindre Snusk are moving a full armoured van down from Ring 2 tonight. Ram the van until the guards bail out, jump in (E) to take the wheel yourself, smash past 4-star roadblocks and park it inside Filipstad Dockyard.',
     foe:{ty:2,col:[.08,.16,.32],hp:110,v:14,spawn:[-220,1850],wps:[[-558,1762],[-880,488],[172,112],[-655,-60]]},
     dropShop:'filipstad'},
   {id:'w12',num:'12',seq:11,act:4,n:'Dismissed for Lack of Evidence',pay:150000,stars:4,kind:'stops',lim:230,start:[904,156],car:'under',trophy:'spaner',
@@ -212,7 +212,7 @@ function reset(){W=null}
 
 // ---------- Spawn helper for chapter starting vehicles
 function makeChapterCar(kind){
-  if(kind==='omar')return{ty:0,c:[.06,.16,.12],br:0,dark:true,grip:1.25,turbo:true,q:C.PROTO_Q,label:'prototype GT',noirBody:100,gName:'Omar Wolf Coupé'};
+  if(kind==='omar')return{ty:0,c:[.06,.16,.12],br:0,dark:true,grip:1.25,turbo:true,q:C.PROTO_Q,label:'prototype GT',noirBody:100,gName:'501 G Wolf Coupé'};
   if(kind==='under')return{ty:0,c:[.09,.12,.18],br:0,police:true,under:true,grip:1.25,q:C.UNDER_Q,label:'undercover sedan',noirBody:100,gName:'Spaner Unmarked'};
   if(kind==='ringgt')return{ty:0,c:[.88,.60,.10],br:0,grip:1.25,turbo:true,q:C.PROTO_Q,label:'prototype GT',noirBody:100,gName:'Ring Gold GT'};
   if(kind==='stealth')return{ty:0,c:[.08,.10,.14],br:0,dark:true,grip:1.25,q:C.SPORTS_Q,label:'night sedan',noirBody:100};
@@ -228,7 +228,7 @@ function renderList(box){
   const bar=el('div','wireIntro');
   const doneN=clearedCount(),nxt=nextChapter();
   const txt=el('div','');
-  txt.append(el('strong','','Line 0 · Kjell T. Ring & Omar’s Code'),el('small','',`${doneN} / ${CHAPTERS.length} ${tr('chapters cleared')}`));
+  txt.append(el('strong','','Line 0 · Kjell T. Ring & KingSkurkOne’s Code'),el('small','',`${doneN} / ${CHAPTERS.length} ${tr('chapters cleared')}`));
   const bBtn=el('button','boardBtn','The Wire Board');bBtn.type='button';
   bBtn.onclick=()=>openBoard();
   bar.append(txt,bBtn);box.append(bar);
@@ -799,9 +799,9 @@ function goals(){
 
 function frame({add,who,beams,li,see,cx,cy,nt,tag}){
   if(!W||S.mode!=='wire')return;
-  // Render 3D story character (Omar «Ulven» Lovløs in dark coat, Svein Smuge, Jonas, Mona Lekkasje)
+  // Render 3D story character (KingSkurkOne in dark coat, Svein Smuge, Jonas, Mona Lekkasje)
   if(W.npc&&!W.npc.aboard&&!pl.tun){
-    const N=W.npc,isOmar=/Omar/.test(N.n);
+    const N=W.npc,isOmar=/KingSkurkOne|Omar/.test(N.n);
     if(see(N.x,N.y)&&who){
       who(0,N.x,N.y,0,Math.atan2(pl.y-N.y,pl.x-N.x),isOmar?[.07,.14,.11]:[.24,.28,.36],isOmar?Math.sin(S.t*1.8)*.25:0,null,0,0);
       li.push(N.x-cx,N.y-cy,12,0,(isOmar?.20:.85)*nt,(isOmar?1.15:.75)*nt,(isOmar?.62:.35)*nt,0);
@@ -831,7 +831,7 @@ function frame({add,who,beams,li,see,cx,cy,nt,tag}){
 function hud(){
   if(!W||S.mode!=='wire')return;
   const ch=W.ch;
-  $('rhLeg').textContent=ch.act===0?`Omar · ${ch.num}`:`${tr('Line 0')} · ${ch.num}/15`;
+  $('rhLeg').textContent=ch.act===0?`501 G · ${ch.num}`:`${tr('Line 0')} · ${ch.num}/15`;
   $('rhT').textContent=fmt(W.lim>0?Math.max(0,W.lim-W.t):W.t);
   if(ch.kind==='tail'){
     const stealth=!!(pl.car&&pl.car.dark);
@@ -839,9 +839,9 @@ function hud(){
   }else if(ch.peil){
     $('rhS').textContent=tr('IMSI lock')+': '+Math.round(W.peil)+'%';
   }else if(ch.kind==='omar_hunt'){
-    $('rhS').textContent=W.foes.filter(x=>x.done).length+' / '+W.foes.length+' · '+tr('Omar’s Code');
+    $('rhS').textContent=W.foes.filter(x=>x.done).length+' / '+W.foes.length+' · '+tr('501 Code');
   }else if(ch.omarCode){
-    $('rhS').textContent=tr('Omar’s Code')+' · '+kr(ch.pay);
+    $('rhS').textContent=tr('501 Code')+' · '+kr(ch.pay);
   }else{
     $('rhS').textContent=tr('Payout')+': '+kr(ch.pay);
   }
