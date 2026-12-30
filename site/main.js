@@ -237,7 +237,7 @@ function tick(dt){
     const ev=bus.update(pl,hooks.exit?.());if(ev)hooks.ride?.(ev);if(pl.busy>0)pl.busy=Math.max(0,pl.busy-dt*f);
     // effort: sprinting on foot, bike or board (or Noir car turbo) drains, resting refills
     const turbo=!!(self.OSLO_NOIR&&pl.car&&pl.car.turbo&&!light(pl.car)),can=!pl.car||pl.car.ty===8||turbo;pl.boost=can&&inp.boost&&pl.puff>.02&&(turbo?inp.up>.05||touch.f:(inp.up||inp.down||inp.left||inp.right))?1:0;pl.puff=clamp(pl.puff+(pl.boost?-dt/(turbo?4.5:11):dt/(turbo?9:16)),0,1);if(pl.puff<=.02)inp.boost=0;
-    if(pl.fresh&&here)pl.settle(dt);pl.noSwim=!!hooks.racing?.();
+    if(pl.fresh&&here)pl.settle(dt);pl.noSwim=!!hooks.racing?.()&&!self.OSLO_RACE?.Ow?.active();
     if(hooks.flying?.());else if(self.OSLO_RACE?.Fn?.on()&&here&&!st.hold)self.OSLO_RACE.Fn.step(dt);else if(here&&!st.hold&&!pl.fresh&&!pl.wait&&!pl.ride&&!(pl.busy>0)){pl.step(dt,inp);self.OSLO_RACE?.Fn?.step(dt)}else if(!pl.ride)pl.vx=pl.vy=0;
     docks();hooks.tick?.(dt*f,dt)}else bus.step(st.playing?0:dt,cam,!!here);
   const v=Math.hypot(pl.vx,pl.vy),base=pl.tun?48:st.playing?(pl.ride?105:pl.wait?60:pl.car?(light(pl.car)?50+v*1.7:(pl.car.amb?74:62)+v*1.5):44):118;
