@@ -40,15 +40,15 @@ const PAINTS=[
   {id:'arctic',n:'Arctic Silver',c:[.74,.78,.84]}];
 
 function carSpec(c){
-  const kind=c.gName==='Ring Gold GT'?'ringgt':c.gName==='Midnight GT'?'midgt':c.q===PROTO_Q?'proto':c.under||c.q===UNDER_Q?'under':c.q===SPORTS_Q?'sports':c.q===VAN_Q?'van':c.q===LORRY_Q?'lorry':c.q===DELTA_Q||c.label==='Delta SUV'?'delta':c.police?'police':'std';
+  const kind=c.gName==='Omar Wolf Coupé'?'omargt':c.gName==='Ring Gold GT'?'ringgt':c.gName==='Midnight GT'?'midgt':c.q===PROTO_Q?'proto':c.under||c.q===UNDER_Q?'under':c.q===SPORTS_Q?'sports':c.q===VAN_Q?'van':c.q===LORRY_Q?'lorry':c.q===DELTA_Q||c.label==='Delta SUV'?'delta':c.police?'police':'std';
   const n=c.gName||(kind==='proto'?'Prototype GT':kind==='under'?'Undercover Sedan':kind==='sports'?'Sports Coupé':kind==='van'?'Armoured Van':kind==='lorry'?'Gold Lorry':kind==='delta'?'Delta SUV':kind==='police'?'Patrol Car':CAR[c.ty]?.n||'Sedan');
   const rgb=(c.c||[.14,.18,.26]).slice(0,3);
-  return{id:kind+'_'+Math.round(rgb[0]*99)+'_'+Math.round(rgb[1]*99)+'_'+Math.round(rgb[2]*99),n,ty:c.ty||0,c:rgb,police:!!c.police,under:!!c.under,grip:c.grip||0,turbo:!!c.turbo,kind};
+  return{id:kind+'_'+Math.round(rgb[0]*99)+'_'+Math.round(rgb[1]*99)+'_'+Math.round(rgb[2]*99),n,ty:c.ty||0,c:rgb,police:!!c.police,under:!!c.under,dark:!!c.dark,grip:c.grip||0,turbo:!!c.turbo,kind};
 }
 function spawnFromSpec(g){
-  const q=g.kind==='proto'||g.kind==='midgt'||g.kind==='ringgt'?PROTO_Q:g.kind==='under'?UNDER_Q:g.kind==='sports'?SPORTS_Q:g.kind==='van'?VAN_Q:g.kind==='lorry'?LORRY_Q:g.kind==='delta'?DELTA_Q:undefined;
-  const label=g.kind==='proto'||g.kind==='midgt'||g.kind==='ringgt'?'prototype GT':g.kind==='under'?'undercover sedan':g.kind==='sports'?'luxury sports car':g.kind==='van'?'armoured van':g.kind==='lorry'?'gold lorry':g.kind==='delta'?'Delta SUV':g.kind==='police'?'police car':'night sedan';
-  return{ty:g.ty||0,c:g.c.slice(),br:0,police:!!g.police,...(g.under&&{under:true}),...(g.grip&&{grip:g.grip}),...(g.turbo&&{turbo:true}),...(q&&{q}),label,noirBody:100,garageId:g.id,gName:g.n};
+  const q=g.kind==='proto'||g.kind==='midgt'||g.kind==='ringgt'||g.kind==='omargt'?PROTO_Q:g.kind==='under'?UNDER_Q:g.kind==='sports'?SPORTS_Q:g.kind==='van'?VAN_Q:g.kind==='lorry'?LORRY_Q:g.kind==='delta'?DELTA_Q:undefined;
+  const label=g.kind==='proto'||g.kind==='midgt'||g.kind==='ringgt'||g.kind==='omargt'?'prototype GT':g.kind==='under'?'undercover sedan':g.kind==='sports'?'luxury sports car':g.kind==='van'?'armoured van':g.kind==='lorry'?'gold lorry':g.kind==='delta'?'Delta SUV':g.kind==='police'?'police car':'night sedan';
+  return{ty:g.ty||0,c:g.c.slice(),br:0,police:!!g.police,...(g.under&&{under:true}),...(g.dark&&{dark:true}),...(g.grip&&{grip:g.grip}),...(g.turbo&&{turbo:true}),...(q&&{q}),label,noirBody:100,garageId:g.id,gName:g.n};
 }
 function stashSpec(sp){
   const L=(mem.garage||[]).filter(x=>x.id!==sp.id&&(sp.kind==='std'||x.kind!==sp.kind));
@@ -193,7 +193,7 @@ function streetNear(x,y){
 function clearPursuit(){
   G.stars=0;G.cool=0;G.los=false;G.bust=0;G.fiveT=0;G.autoBoat=false;G.autoHeli=false;G.smokeT=0;G.gadgetCd=0;G.underCallT=0;
   G.cops=[];G.blocks=[];G.pboats=[];G.heli=null;G.puffs=[];G.spikes=[];
-  G.van=null;G.yacht=null;G.metroOrigin=null;G.rodeTransit=false;G.targets=[];
+  G.van=null;G.yacht=null;G.omar=null;G.metroOrigin=null;G.rodeTransit=false;G.targets=[];
   S.heistHeli=false;He.away.delete('noir_heli');
   O.noirAudio=null;city.siren=!!(pl.car?.police&&!pl.car?.dark);
 }
@@ -201,7 +201,7 @@ function clearPursuit(){
 function toMenu(){
   if(He.on)He.stop();if(Fn.on())Fn.stop();
   clearPursuit();Wire?.reset();G.turboT=0;O.touch.f=0;city.siren=false;
-  G.heist=null;G.shift=null;G.vig=null;G.event=null;G.jump=null;S.mode='menu';S.gps=null;gpsRt=null;
+  G.heist=null;G.shift=null;G.vig=null;G.event=null;G.omar=null;G.jump=null;S.mode='menu';S.gps=null;gpsRt=null;
   card(null);panel(null);st.hold=false;st.playing=false;st.ff=false;
   syncSkravle();
   if(st.map)O.act.map(false);
@@ -297,7 +297,7 @@ function armPlayerHooks(){
 function startFreeNight(){
   if(!st.ready)return;ensurePlaces();
   if(He.on)He.stop();if(Fn.on())Fn.stop();
-  clearPursuit();Wire?.reset();G.heist=null;G.shift=null;G.vig=null;G.event=null;G.jump=null;G.evWait=28;G.body=100;
+  clearPursuit();Wire?.reset();G.heist=null;G.shift=null;G.vig=null;G.event=null;G.omar=null;G.jump=null;G.evWait=28;G.omarWait=22;G.body=100;
   S.mode='free';card(null);panel(null);
   const sp=SPAWN_RAW[mem.spawn]||SPAWN_RAW.gronland,q=snapRoad(sp[0],sp[1],140),gc=pickedGarageCar();
   st.hold=false;st.free=null;st.zoom=1;
@@ -314,7 +314,7 @@ function startFreeNight(){
   say(tr('Free Night')+' · '+sp[2]+(gc?' · '+tr(gc.n):''),2600);
 }
 $('go').onclick=startFreeNight;
-hooks.free=()=>{if(He.on)He.stop();if(Fn.on())Fn.stop();clearPursuit();Wire?.reset();G.heist=null;G.shift=null;G.vig=null;G.event=null;G.jump=null;G.body=100;S.mode='free';armPlayerHooks()};
+hooks.free=()=>{if(He.on)He.stop();if(Fn.on())Fn.stop();clearPursuit();Wire?.reset();G.heist=null;G.shift=null;G.vig=null;G.event=null;G.omar=null;G.jump=null;G.body=100;S.mode='free';armPlayerHooks()};
 
 // ---------- 4-channel Night FM + Skravleklassen podcast streamer & episode picker
 const coolNeed=()=>(16+G.stars*6)*(mem.jammer?.7:1);
@@ -565,7 +565,9 @@ function onCarJack(c,live){
 }
 
 function onHitPed(sp){
-  if(G.pedCd>0||!st.playing)return;
+  if(!st.playing)return;
+  if(S.mode==='wire'&&Wire?.onHitPed?.())return;
+  if(G.pedCd>0)return;
   G.pedCd=2.2;
   addHeat(1,sp>11?'High-speed hit-and-run':'Pedestrian knocked down',2);
 }
@@ -900,7 +902,7 @@ function toggleVigilante(){
     if(S.mode==='free')say(tr('Hijack a police, undercover or Delta vehicle first!'),2400);
     return false;
   }
-  clearPursuit();G.event=null;
+  clearPursuit();G.event=null;G.omar=null;
   S.mode='vig';G.vig={lvl:0,t:47,done:0,earned:0};
   pl.car.dark=false;city.siren=true;
   if(typeof Sound!=='undefined')Sound.radio?.();
@@ -964,7 +966,7 @@ function stepNightEvents(dt){
   if(S.mode!=='free'){G.event=null;return}
   if(!G.event){
     G.evWait=(G.evWait??35)-dt;
-    if(G.evWait<=0){G.evWait=52+Math.random()*28;if(G.stars<4)spawnNightEvent()}
+    if(G.evWait<=0){G.evWait=52+Math.random()*28;if(G.stars<4&&!G.omar?.foe)spawnNightEvent()}
     return;
   }
   const ev=G.event,F=ev.foe;ev.t-=dt;
@@ -993,6 +995,109 @@ function stepNightEvents(dt){
     if(typeof Sound!=='undefined')Sound.noirWin?.();
     say(tr('Night Event cleared!')+' +'+kr(ev.pay),3200);
     G.event=null;G.evWait=58;
+  }
+}
+
+// ---------- Omar «Ulven» Lovløs in Free Night: 3D street whistler, syndicate raids & code vendetta
+const OMAR_SPOTS=[
+  [558,309,'Vaterlands bru'],[845,205,'Grønland'],[540,1455,'Olaf Ryes plass'],
+  [-175,2854,'Sagene'],[1268,968,'Tøyen'],[-1710,88,'Filipstad']];
+
+function spawnOmar(spotIdx){
+  if(S.mode!=='free')return null;
+  ensurePlaces();
+  let sp=typeof spotIdx==='number'?OMAR_SPOTS[clamp(spotIdx|0,0,OMAR_SPOTS.length-1)]:null;
+  if(!sp){
+    const near=OMAR_SPOTS.filter(p=>hyp(p[0]-pl.x,p[1]-pl.y)<1250);
+    const pool=near.length?near:OMAR_SPOTS;
+    sp=pool[Math.random()*pool.length|0];
+  }
+  const q=snapRoad(sp[0],sp[1],140),ox=q.x+Math.sin(q.a)*2.4,oy=q.y-Math.cos(q.a)*2.4;
+  G.omar={x:ox,y:oy,x0:ox,y0:oy,a:q.a,dir:1,ph:0,place:sp[2],state:'walk',whistleT:.3,t:140,pay:115000,foe:null};
+  setRadio(`Street word: Omar «Ulven» Lovløs whistling near ${sp[2]} — syndicate couriers panicking!`,true);
+  if(hyp(ox-pl.x,oy-pl.y)<190&&typeof Sound!=='undefined')Sound.omar?.(.8);
+  return G.omar;
+}
+
+function stepOmar(dt){
+  if(S.mode!=='free'){G.omar=null;return}
+  if(!G.omar){
+    G.omarWait=(G.omarWait??38)-dt;
+    if(G.omarWait<=0){G.omarWait=68+Math.random()*30;if(G.stars<4&&!G.event)spawnOmar()}
+    return;
+  }
+  const om=G.omar;om.t-=dt;
+  if(om.t<=0){G.omar=null;return}
+  if(om.state==='walk'){
+    om.ph+=dt*2.4;
+    om.x+=Math.cos(om.a)*om.dir*.72*dt;om.y+=Math.sin(om.a)*om.dir*.72*dt;
+    if(hyp(om.x-om.x0,om.y-om.y0)>11){om.dir*=-1;om.a=wrap(om.a+Math.PI)}
+    const d=hyp(om.x-pl.x,om.y-pl.y);
+    if((om.whistleT-=dt)<=0){
+      om.whistleT=9.2;
+      if(d<135&&!pl.tun&&typeof Sound!=='undefined')Sound.omar?.(clamp(1-d/145,.25,1));
+    }
+    if(!pl.tun&&!pl.ride&&!He.on){
+      const sp=hyp(pl.vx,pl.vy);
+      if(d<3.8&&pl.car&&!light(pl.car)&&sp>=8){
+        // Player tried to run Omar down — Omar sidesteps and hunts your stash!
+        om.state='vendetta';om.t=46;
+        om.foe=spawnAIStreetCar(55,115,0,[.06,.16,.12],130,24.5);
+        if(typeof Sound!=='undefined')Sound.omar?.(1);
+        setRadio('You crossed Omar «Ulven» Lovløs — the Whistler is hunting your stash!',true);
+        say(tr('You broke the Code! Omar «Ulven» Lovløs is coming for you!'),3400);
+      }else if(d<9.2&&sp<7){
+        // Join Omar for a 50/50 stickup against Kjell T. Ring’s fleeing gold courier
+        om.state='raid';om.t=105;G.event=null;
+        om.foe=spawnAIStreetCar(125,245,0,[.88,.60,.10],85,18.2);
+        if(typeof Sound!=='undefined')Sound.omar?.(1);
+        setRadio('Omar «Ulven» Lovløs: Kjell T. Ring’s gold courier just bolted — ram him and we split 50/50!',true);
+        say(tr('Omar raid: Ram Kjell T. Ring’s gold courier!')+' · '+kr(om.pay),3400);
+      }
+    }
+  }else if(om.state==='raid'&&om.foe){
+    const F=om.foe;
+    if(hyp(F.x-pl.x,F.y-pl.y)>680){G.omar=null;return}
+    stepAICar(F,dt);
+    if(pl.car&&!light(pl.car)&&!!pl.tun===!!F.tun&&hyp(pl.x-F.x,pl.y-F.y)<9.5){
+      const me={x:pl.x,y:pl.y,a:pl.a,vx:pl.vx,vy:pl.vy,om:pl.om,ty:pl.car.ty};
+      const h2=touch2(me,F);
+      if(h2){
+        const j=collide(me,F,{...h2},false,.22);
+        pl.x=me.x;pl.y=me.y;pl.vx=me.vx;pl.vy=me.vy;pl.om=me.om;
+        pl.shake=Math.max(pl.shake,Math.min(1,j/9));
+        F.hp=Math.max(0,F.hp-Math.max(14,j*6.8));
+        onCarKnock(j*.32,'the courier car');
+      }
+    }
+    if(F.hp<=0){
+      mem.cash=(mem.cash||0)+om.pay;keep();
+      city.idle.push({ty:0,c:F.c,x:F.x,y:F.y,z:F.z,a:F.a,v:0,vx:0,vy:0,om:0,dyn:.4,tun:F.tun,roll:0,pitch:0,locked:true});
+      if(typeof Sound!=='undefined')Sound.omar?.(1);
+      say(tr('Omar raid cleared!')+' +'+kr(om.pay),3400);
+      G.omar=null;G.omarWait=72;
+    }
+  }else if(om.state==='vendetta'&&om.foe){
+    const F=om.foe;
+    F.wps=[{x:pl.x,y:pl.y}];F.wi=0;
+    stepAICar(F,dt);
+    if(pl.car&&!light(pl.car)&&!!pl.tun===!!F.tun&&hyp(pl.x-F.x,pl.y-F.y)<9.5){
+      const me={x:pl.x,y:pl.y,a:pl.a,vx:pl.vx,vy:pl.vy,om:pl.om,ty:pl.car.ty};
+      const h2=touch2(me,F);
+      if(h2){
+        const j=collide(me,F,{...h2},false,.24);
+        pl.x=me.x;pl.y=me.y;pl.vx=me.vx;pl.vy=me.vy;pl.om=me.om;
+        pl.shake=Math.max(pl.shake,Math.min(1,j/8));
+        onCarKnock(j*.55,'Omar’s car');
+        if(j>2.5){
+          const take=Math.min(mem.cash||0,15000);
+          mem.cash=Math.max(0,(mem.cash||0)-take);keep();
+          if(typeof Sound!=='undefined')Sound.omar?.(1);
+          say(tr('Omar took his cut — never cross the man with the code!')+(take?' (−'+kr(take)+')':''),3600);
+          G.omar=null;G.omarWait=85;
+        }
+      }
+    }
   }
 }
 
@@ -1289,7 +1394,7 @@ function onWrecked(why){
 function briefHeist(h){
   if(!st.ready)return;ensurePlaces();
   if(He.on)He.stop();if(Fn.on())Fn.stop();
-  clearPursuit();Wire?.reset();G.heist=h;G.shift=null;G.vig=null;G.event=null;G.jump=null;S.mode='hbrief';
+  clearPursuit();Wire?.reset();G.heist=h;G.shift=null;G.vig=null;G.event=null;G.omar=null;G.jump=null;S.mode='hbrief';
   enter();st.hold=true;panel(null);
   const rec=mem.heists[h.id],t0=performance.now();
   card(c=>{
@@ -1310,7 +1415,7 @@ function startHeist(h){
   ensurePlaces();
   if(He.on)He.stop();if(Fn.on())Fn.stop();
   clearPursuit();Wire?.reset();card(null);panel(null);
-  G.heist=h;G.shift=null;G.vig=null;G.event=null;G.jump=null;G.hStep=0;G.hT=0;G.hLim=0;G.hPay=h.pay;G.body=100;
+  G.heist=h;G.shift=null;G.vig=null;G.event=null;G.omar=null;G.jump=null;G.hStep=0;G.hT=0;G.hLim=0;G.hPay=h.pay;G.body=100;
   S.mode='heist';st.hold=false;st.free=null;st.zoom=1;
   enter();
   pl.reset();city.clear();O.restock();
@@ -1677,7 +1782,7 @@ function startNightShift(){
   loadAddr().then(A=>{
     if(He.on)He.stop();if(Fn.on())Fn.stop();
     clearPursuit();Wire?.reset();card(null);panel(null);
-    G.heist=null;G.vig=null;G.event=null;G.jump=null;G.body=100;
+    G.heist=null;G.vig=null;G.event=null;G.omar=null;G.jump=null;G.body=100;
     const s=snapRoad(168,109,130),gc=pickedGarageCar();
     st.light=2;st.wx=1;st.snow=false;O.showLayer?.();
     st.hold=false;st.free=null;st.zoom=1;
@@ -1849,6 +1954,9 @@ function activeGoals(){
   }else if(S.mode==='vig'&&G.vig?.foe){
     const F=G.vig.foe;
     L.push({x:F.x,y:F.y,col:'#ff4438',lbl:`Intercept Suspect (${Math.max(1,Math.ceil(F.hp/F.maxHp*100))}%)`});
+  }else if(S.mode==='free'&&G.omar?.state==='raid'&&G.omar.foe){
+    const F=G.omar.foe;
+    L.push({x:F.x,y:F.y,col:'#37d67a',lbl:`Omar Raid: Kjell T. Ring Courier (${Math.max(1,Math.ceil(F.hp/F.maxHp*100))}%)`});
   }else if(S.mode==='free'&&G.event?.foe){
     const F=G.event.foe;
     L.push({x:F.x,y:F.y,col:'#f5b82e',lbl:G.event.lbl});
@@ -1878,7 +1986,7 @@ hooks.tick=(dt,real)=>{
   else if(S.mode==='shift')stepShift(dt);
   else if(S.mode==='vig')stepVigilante(dt);
   else if(S.mode==='wire'&&Wire)Wire.step(dt);
-  if(S.mode==='free')stepNightEvents(dt);
+  if(S.mode==='free'){stepNightEvents(dt);stepOmar(dt)}
   stepCollectibles(dt);
   syncSkravle();
 
@@ -1959,10 +2067,20 @@ hooks.frame=({add,who,beams,li,see,cx,cy,dt})=>{
     beams(G.van.x,G.van.y,G.van.a,2,0);
     li.push(G.van.x-cx,G.van.y-cy,12,0,.9*nt,.65*nt,.12*nt,0);
   }
-  if(S.mode==='wire'&&Wire)Wire.frame({add,beams,li,see,cx,cy,nt});
+  if(S.mode==='wire'&&Wire)Wire.frame({add,who,beams,li,see,cx,cy,nt,tag});
 
-  // Vigilante suspect vehicle & Free Night dynamic event vehicle
-  for(const[on,F,cr,cg]of[[S.mode==='vig',G.vig?.foe,1.25,.18],[S.mode==='free',G.event?.foe,1.15,.78]]){
+  // Omar «Ulven» Lovløs walking & whistling on the street in Free Night
+  if(S.mode==='free'&&G.omar&&G.omar.state==='walk'&&!pl.tun){
+    const om=G.omar;
+    if(see(om.x,om.y)){
+      who(0,om.x,om.y,0,om.a,[.07,.14,.11],om.ph,null,0,0);
+      li.push(om.x-cx,om.y-cy,12,0,.20*nt,1.15*nt,.62*nt,0);
+    }
+    if(hyp(om.x-pl.x,om.y-pl.y)<180)tag('omar_fn','Omar «Ulven» Lovløs · '+kr(om.pay),om.x,om.y,2.6,'fin','#37d67a');
+  }
+
+  // Vigilante suspect vehicle, Free Night dynamic event vehicle & Omar raid/vendetta vehicle
+  for(const[on,F,cr,cg]of[[S.mode==='vig',G.vig?.foe,1.25,.18],[S.mode==='free',G.event?.foe,1.15,.78],[S.mode==='free',G.omar?.foe,G.omar?.state==='vendetta'?1.35:.22,G.omar?.state==='vendetta'?.14:1.15]]){
     if(on&&F&&!!F.tun===!!pl.tun&&see(F.x,F.y)){
       add(F.ty,F.x,F.y,F.z,F.a,F.c,F.br,F.roll,F.pitch);
       beams(F.x,F.y,F.a,F.ty,F.br);
@@ -2239,6 +2357,7 @@ function pin(c,x,y,txt,bg){
 hooks.mini=(c,X,Y)=>{
   if(S.gps){drawGps(c,X,Y,5);pin(c,X(S.gps.x),Y(S.gps.y),'•','#38b6ff')}
   if(SHOPS)for(const w of SHOPS)if(Math.abs(w.x-cam.x)<340&&Math.abs(w.y-cam.y)<340)pin(c,X(w.x),Y(w.y),'W','#1b6ec2');
+  if(S.mode==='free'&&G.omar?.state==='walk'&&Math.abs(G.omar.x-cam.x)<340&&Math.abs(G.omar.y-cam.y)<340)pin(c,X(G.omar.x),Y(G.omar.y),'O','#37d67a');
   for(const s of bus.signs(cam.x,cam.y,260)){c.fillStyle=MODE[s.m].c;c.strokeStyle='#fff';c.lineWidth=1.8;c.beginPath();c.arc(X(s.x),Y(s.y),UNDER(s.m)?7:4.5,0,7);c.fill();c.stroke()}
   if(S.mode==='free'||S.mode==='vig'){
     if(CASES)for(const cs of CASES)if(!mem.cases.includes(cs.id)&&Math.abs(cs.x-cam.x)<270&&Math.abs(cs.y-cam.y)<270){
@@ -2292,6 +2411,7 @@ hooks.map=(c,X,Y,s,used)=>{
       c.fillStyle='#ff8c24';c.strokeStyle='#070a10';c.lineWidth=1.4;c.fillRect(X(r.x)-4,Y(r.y)-4,8,8);c.strokeRect(X(r.x)-4,Y(r.y)-4,8,8);
     }
   }
+  if(S.mode==='free'&&G.omar?.state==='walk')pin(c,X(G.omar.x),Y(G.omar.y),'O','#37d67a');
   if(SHOPS)for(const w of SHOPS){
     const x=X(w.x),y=Y(w.y);pin(c,x,y,'W','#1b6ec2');
     if(s>.13){const t=tr(w.n),tw=c.measureText(t).width+14;c.fillStyle='rgba(8,14,24,.88)';c.beginPath();c.roundRect(x+13,y-11,tw,22,5);c.fill();c.fillStyle='#7cc4ff';c.fillText(t,x+20,y+1)}
@@ -2324,5 +2444,5 @@ if(typeof NoirWire==='function'){
 if(location.protocol==='https:'&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 renderDossier();
 self.OSLO_RACE={Fn,He,S,G,mem,keep,toMenu};
-self.OSLO_NOIR_API={G,S,mem,HEISTS,PAINTS,CASES:()=>CASES,RAMPS:()=>RAMPS,SKR,wire:Wire,startFreeNight,startHeist,startNightShift,addHeat,spawnCop,deploySpike,deploySmoke,toggleFm,nextSkravle,openSkravleList,toggleLights,triggerTurbo,toggleVigilante,spawnNightEvent,openWorkshop,stashCar,toMenu};
+self.OSLO_NOIR_API={G,S,mem,HEISTS,PAINTS,CASES:()=>CASES,RAMPS:()=>RAMPS,SKR,wire:Wire,startFreeNight,startHeist,startNightShift,addHeat,spawnCop,deploySpike,deploySmoke,toggleFm,nextSkravle,openSkravleList,toggleLights,triggerTurbo,toggleVigilante,spawnNightEvent,spawnOmar,openWorkshop,stashCar,toMenu};
 }

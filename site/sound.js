@@ -63,6 +63,7 @@ const indy=()=>{wake();for(const[f,w,d]of[[329.63,0,.14],[349.23,.16,.10],[392,.
 const radio=()=>{wake();burst(.05,2150,2.4,.07,'bandpass');tone(1220,.045,.045,'square',.018);tone(1620,.055,.045,'square',.07);burst(.035,1900,2,.045,'bandpass',.13)};
 const busted=()=>{wake();for(const[f,w,d]of[[220,0,.26],[207.65,.22,.28],[174.61,.46,.55]]){tone(f,d,.11,'sawtooth',w,-6);tone(f*.5,d,.09,'triangle',w)}};
 const noirWin=()=>{wake();for(const[f,w,d]of[[220,0,.16],[261.63,.14,.16],[329.63,.28,.18],[440,.44,.48]]){tone(f,d,.09,'triangle',w);tone(f*.5,d,.065,'sawtooth',w)}};
+const omar=(m=1)=>{wake();const v=clamp(m,.2,1);for(const[f,w,d,s]of[[783.99,0,.26,18],[1046.5,.30,.24,0],[1046.5,.58,.24,0],[1046.5,.86,.28,-12],[1174.66,1.20,.26,14],[1318.51,1.50,.52,-22]]){tone(f,d,.058*v,'sine',w,s);burst(d*.75,f,15,.011*v,'bandpass',w+.01);tone(f,d*.85,.017*v,'sine',w+.19,s)}};
 
 let stepN=0,swimN=0,clickT=0,varT=0,chopT=0,nChopT=0,nBassT=0,nBassI=0,nFmT=0,nFmI=0,bellT=0,gullT=5,chT=14,animT=7,sirT=0,sirHi=false,lastCnt='',lastMode='',lastRide=null,lastDone=0,lastJobs=0,lastFires=0,lastPen=0,wasWet=false,wasSwim=false,lastSh=0;
 const FM_B=[55,55,55,82.41,43.65,43.65,43.65,65.41,73.42,73.42,73.42,55,41.2,41.2,49,52],
@@ -149,4 +150,4 @@ function tick(dt,O){
   if(pl.shake>lastSh+.22){burst(.14,140,.8,Math.min(.18,pl.shake*.16),'lowpass');tone(85,.12,.1,'triangle',0,-35)}lastSh=pl.shake;
   if((!!pl.wet&&!wasWet)||(pl.swim&&!wasSwim)){burst(.32,720,1.1,.14);burst(.45,280,.8,.12,'lowpass',.05)}wasWet=!!pl.wet;wasSwim=!!pl.swim;
 }
-const api={tick,toggle,hush,ui,bell,horn,gull,bark,moose,church,tap,plop,boing,magic,nope,cheer,paddle,whoosh,crack,safe,buzz,slap,gun,boom,swish,grind,whistle,fanfare,mg,siren40,indy,radio,busted,noirWin,get on(){return on}};if(typeof self!=='undefined')self.Sound=api;return api})();
+const api={tick,toggle,hush,ui,bell,horn,gull,bark,moose,church,tap,plop,boing,magic,nope,cheer,paddle,whoosh,crack,safe,buzz,slap,gun,boom,swish,grind,whistle,fanfare,mg,siren40,indy,radio,busted,noirWin,omar,get on(){return on}};if(typeof self!=='undefined')self.Sound=api;return api})();
