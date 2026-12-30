@@ -21,6 +21,7 @@ const DISTRICTS=[
   {id:'havna',n:'Bjørvika & Havna',short:'Havna',x:180,y:-520,r:1200,front:'',east:false}];
 const DEF_DIST={gronland:0,lokka:0,vestkant:0,ensjo:0,havna:0};
 const DEF_CHOICES={press_leak:'',street_code:'',law_angle:''};
+const GARAGE_MAX=16;
 let mem={alias:'',cash:25000,heists:{},shiftBest:0,survBest:0,vigBest:0,spanerBest:0,spawn:'gronland',spikes:2,smoke:2,lawyer:0,fronts:[],jammer:false,armor:false,fm:1,skrIdx:0,skrT:0,ks1Idx:0,ariIdx:0,cases:[],jumps:[],ride:'',lastStory:null,distHeat:{...DEF_DIST},choices:{...DEF_CHOICES},garage:[STARTER_CAR]};
 try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'{}');if(s&&typeof s==='object'){
   const fm=typeof s.fm==='number'?clamp(s.fm|0,0,6):s.fm===false?0:1;
@@ -33,7 +34,7 @@ try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'{}');if(s&&typeof s==='o
     distHeat:dh,choices:ch,
     cases:Array.isArray(s.cases)?[...new Set(s.cases.filter(i=>Number.isInteger(i)&&i>=0&&i<25))]:[],
     jumps:Array.isArray(s.jumps)?[...new Set(s.jumps.filter(i=>Number.isInteger(i)&&i>=0&&i<12))]:[],
-    ride:s.ride||'',garage:Array.isArray(s.garage)&&s.garage.length?s.garage.slice(0,4):[STARTER_CAR],heists:{...(s.heists||{})}};
+    ride:s.ride||'',garage:Array.isArray(s.garage)&&s.garage.length?s.garage.slice(0,GARAGE_MAX):[STARTER_CAR],heists:{...(s.heists||{})}};
 }}catch(e){}
 const keep=()=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify(mem))}catch(e){}};
 
@@ -67,7 +68,7 @@ function spawnFromSpec(g){
 function stashSpec(sp){
   const L=(mem.garage||[]).filter(x=>x.id!==sp.id&&(sp.kind==='std'||x.kind!==sp.kind));
   L.unshift(sp);
-  mem.garage=L.slice(0,4);
+  mem.garage=L.slice(0,GARAGE_MAX);
   if(mem.ride&&!mem.garage.some(x=>x.id===mem.ride))mem.ride=sp.id;
   keep();
 }
@@ -76,8 +77,8 @@ function syncGarageCar(c){
   const prev=c.garageId,sp=carSpec(c),L=(mem.garage||[]).slice();
   const idx=L.findIndex(x=>x.id===prev||x.id===sp.id);
   if(idx>=0)L[idx]=sp;
-  else{const F=L.filter(x=>sp.kind==='std'||x.kind!==sp.kind);F.unshift(sp);L.length=0;L.push(...F.slice(0,4))}
-  mem.garage=L.slice(0,4);
+  else{const F=L.filter(x=>sp.kind==='std'||x.kind!==sp.kind);F.unshift(sp);L.length=0;L.push(...F.slice(0,GARAGE_MAX))}
+  mem.garage=L.slice(0,GARAGE_MAX);
   if(!mem.ride||mem.ride===prev||!mem.garage.some(x=>x.id===mem.ride))mem.ride=sp.id;
   c.garageId=sp.id;c.gName=sp.n;
   keep();
@@ -890,8 +891,8 @@ function openAkersgataHub(){
         for(const ch of chs){
           const rec=mem.wire?.done?.[ch.id],open=Wire.isUnlocked(ch);
           const b=el('button','heist'+(ch.id===nxt?.id?' next':''));b.type='button';b.disabled=!open;
-          const info=el('div','');info.append(el('strong','',ch.n),el('small','',ch.sub));
-          const meta=el('div','meta');meta.append(el('span','pay',kr(ch.pay)),...(rec?[el('span','done',tr('Cleared')+' · '+fmt(rec.t))]:[]));
+          const info=el('div','');info.append(el('strong','',open?ch.n:'Classified Lead'),el('small','',open?ch.sub:'Clear the previous chapter first.'));
+          const meta=el('div','meta');meta.append(el('span','pay',kr(ch.pay)));if(rec)meta.append(el('span','done',tr('Cleared')+' · '+fmt(rec.t)));else if(!open)meta.append(el('span','lock',tr('Locked')));
           b.append(el('b','',ch.num),info,meta);
           b.onclick=()=>Wire.briefChapter(ch);
           list.append(b);
@@ -935,7 +936,7 @@ function openTinghusetHub(){
         buildChoiceBox('law_angle',draw));
       const ret=el('button','gbtn'+((mem.lawyer||0)>=3?' own':''));ret.type='button';ret.style.width='100%';ret.style.margin='6px 0';
       ret.disabled=(mem.lawyer||0)>=3||(mem.cash||0)<lCost;
-      ret.append(el('span','',`Lawyer Retainer (×${mem.lawyer||0})`),el('em','',(mem.lawyer||0)>=3?'Full':kr(lCost)));
+      ret.append(el('span','',`Lawyer Retainer (×${mem.lawyer||0})`),el('em','',(mem.lawyer||0)>=3?'Max':kr(lCost)));
       ret.onclick=()=>{
         const pr=lawyerPrice();
         if((mem.lawyer||0)>=3||(mem.cash||0)<pr)return;
@@ -1976,7 +1977,7 @@ function spawnAIStreetCar(minD,maxD,ty,c,hp,topV){
 
 function stepAICar(V,dt){
   const wp=V.wps[V.wi];
-  if(wp&&hyp(wp.x-V.x,wp.y-V.y)<26)V.wi=(V.wi+1)%V.wps.length;
+  if(wp&&hyp(wp.x-V.x,wp.y-V.y)<26&&(!V.noWrap||V.wi<V.wps.length-1))V.wi=(V.wi+1)%V.wps.length;
   if((V.rtT-=dt)<=0&&V.wps[V.wi]){
     V.rtT=1.05;const r=city.route(V.x,V.y,V.wps[V.wi].x,V.wps[V.wi].y,'car');
     if(r&&r.p.length>1){V.rt=r.p;V.ri=1}
@@ -1991,9 +1992,13 @@ function stepAICar(V,dt){
   const want=V.topV*(Math.abs(da)>.7?.58:1);
   V.v+=(want-V.v)*Math.min(1,dt*3.4);
   V.vx=Math.cos(V.a)*V.v;V.vy=Math.sin(V.a)*V.v;
+  const ox=V.x,oy=V.y;
   V.x+=V.vx*dt;V.y+=V.vy*dt;
-  const nr=city.near(V.x,V.y,14,e=>e.k<=7);if(nr){V.tun=!!(nr.e.f&4);V.z=V.tun?0:nr.z}
+  const nr=city.near(V.x,V.y,14,e=>e.k<=7&&!!(e.f&4)===!!V.tun);if(nr)V.z=V.tun?0:nr.z;
   if(!V.tun)world.hitWalls(V);
+  if(!V.tun&&world.mat(V.x,V.y)===9){const q=snapRoad(ox,oy,90);V.x=q.x;V.y=q.y;V.a=q.a;V.rtT=0}
+  V.stuckT=hyp(V.x-ox,V.y-oy)<Math.max(.02,V.topV*dt*.12)?(V.stuckT||0)+dt:0;
+  if(V.stuckT>2.8){const q=snapRoad(V.x,V.y,90);V.x=q.x;V.y=q.y;V.a=V.wps[V.wi]?Math.atan2(V.wps[V.wi].y-q.y,V.wps[V.wi].x-q.x):q.a;V.stuckT=0;V.rtT=0}
 }
 
 function nextVigWave(){
@@ -2621,7 +2626,7 @@ function openWorkshop(s){
       for(const m of mods){
         const b=el('button','gbtn'+(m.own?' own':''));b.type='button';
         b.disabled=m.own||m.max||(mem.cash||0)<m.cost;
-        b.append(el('span','',m.n),el('em','',m.own?'Installed':m.max?'Full':kr(m.cost)));
+        b.append(el('span','',m.n),el('em','',m.own?'Installed':m.max?'Max':kr(m.cost)));
         b.onclick=()=>{
           if(m.own||m.max||(mem.cash||0)<m.cost)return;
           mem.cash-=m.cost;m.buy();
@@ -3082,7 +3087,7 @@ function stepHeist(dt){
   }
   else if(h.id==='metro'){
     if(G.hStep===0){
-      if(pl.ride)G.rodeTransit=true;
+      if(pl.ride)G.rodeTransit=true;else if(pl.car)G.rodeTransit=false;
       if(G.rodeTransit&&G.metroOrigin&&hyp(pl.x-G.metroOrigin.x,pl.y-G.metroOrigin.y)>=750){
         G.hStep=1;
         if(typeof Sound!=='undefined')Sound.safe?.();
@@ -3479,7 +3484,7 @@ function renderFrontPageCanvas(opts){
   const pay=o.pay??mem.cash??25000;
   const stars=clamp(o.stars||(G.stars||4),1,5);
   const area=o.area||(st.playing?streetNear(pl.x,pl.y):(SPAWN_RAW[mem.spawn]?.[2]||'Grønland'));
-  const head=(o.headKey?tr(o.headKey):o.head||(en?(isVg?'FJORDVASK SCANDAL BREAKS AT TJUVHOLMEN':'MIDNIGHT GETAWAY CAR SHOOK CENTRAL OSLO'):(isVg?'FJORDVASK-SKANDALEN SPREKKER PÅ TJUVHOLMEN':'NATTENS FLUKTBIL RYSTET OSLO SENTRUM'))).toUpperCase();
+  const head=(o.headKey?(o.headPre||'')+tr(o.headKey):o.head||(en?(isVg?'FJORDVASK SCANDAL BREAKS AT TJUVHOLMEN':'MIDNIGHT GETAWAY CAR SHOOK CENTRAL OSLO'):(isVg?'FJORDVASK-SKANDALEN SPREKKER PÅ TJUVHOLMEN':'NATTENS FLUKTBIL RYSTET OSLO SENTRUM'))).toUpperCase();
   const sub=o.subKey?tr(o.subKey):(o.sub||tr('Flashing blue lights, helicopter searchlights and wiretaps from Grønland to Tjuvholmen as Akersgata 55 went to press at 05:00.'));
 
   const cv=document.createElement('canvas');
@@ -4204,7 +4209,7 @@ hooks.hud=()=>{
   if(obj){
     if(goals.length){
       obj.style.display='block';
-      obj.textContent=tr(goals[0].lbl)+' ('+km(hyp(goals[0].x-pl.x,goals[0].y-pl.y))+')';
+      obj.textContent=tr(goals[0].lbl)+(goals[0].noDist?'':' ('+km(hyp(goals[0].x-pl.x,goals[0].y-pl.y))+')');
     }else obj.style.display='none';
   }
   if($('nRadio'))$('nRadio').textContent=tr(G.radio);

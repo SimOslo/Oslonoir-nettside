@@ -395,6 +395,8 @@ function nextOstliChapter(){return CHAPTERS.find(c=>c.act===-3&&!mem.wire.done[c
 function nextPederChapter(){return CHAPTERS.find(c=>c.act===-4&&!mem.wire.done[c.id])||CHAPTERS.find(c=>c.act===-4)||CHAPTERS[0]}
 function nextJorgenChapter(){return CHAPTERS.find(c=>c.act===-5&&!mem.wire.done[c.id])||CHAPTERS.find(c=>c.act===-5)||CHAPTERS[0]}
 function reset(){W=null}
+const findWireCar=id=>city.idle.find(c=>c.wireId===id);
+const isWireCarSunk=id=>!!city.sunk?.some(c=>c.wireId===id);
 
 // ---------- Spawn helper for chapter starting vehicles
 function makeChapterCar(kind){
@@ -405,7 +407,7 @@ function makeChapterCar(kind){
   if(kind==='peder')return{ty:0,c:[.12,.22,.38],br:0,grip:1.25,turbo:true,q:C.PROTO_Q,label:'prototype GT',noirBody:100,gName:'Paragraf Executive GT'};
   if(kind==='jordal')return{ty:0,c:[.14,.36,.22],br:0,grip:1.25,turbo:true,q:C.SPORTS_Q,label:'tuned getaway car',noirBody:100,gName:'Jordal Cutty Classic'};
   if(kind==='sturla')return{ty:1,c:[.42,.16,.12],br:0,grip:1.25,turbo:true,q:C.SPORTS_Q,label:'heavy SUV',noirBody:100,gName:'Blindern Field Wagon'};
-  if(kind==='under')return{ty:0,c:[.09,.12,.18],br:0,police:true,under:true,grip:1.25,q:C.UNDER_Q,label:'undercover sedan',noirBody:100,gName:'Spaner Unmarked'};
+  if(kind==='under')return{ty:0,c:[.09,.12,.18],br:0,police:true,under:true,grip:1.25,q:C.UNDER_Q,label:'undercover sedan',noirBody:100,gName:'Spaner Unmarked',wireId:'spanercar'};
   if(kind==='ringgt')return{ty:0,c:[.88,.60,.10],br:0,grip:1.25,turbo:true,q:C.PROTO_Q,label:'prototype GT',noirBody:100,gName:'Ring Gold GT'};
   if(kind==='stealth')return{ty:0,c:[.08,.10,.14],br:0,dark:true,grip:1.25,q:C.SPORTS_Q,label:'night sedan',noirBody:100};
   if(kind==='decoy')return{ty:0,c:[.90,.08,.14],br:0,q:C.SPORTS_Q,label:'getaway car',noirBody:100,wireId:'decoy'};
@@ -630,7 +632,7 @@ function startChapter(ch){
   let rival=null;
   if(ch.rival){
     const rs=snapRoad(ch.rival.spawn[0],ch.rival.spawn[1],160),rwps=ch.rival.wps.map(p=>snapRoad(p[0],p[1],180));
-    rival={x:rs.x,y:rs.y,z:0,a:rs.a,vx:0,vy:0,v:11,om:0,br:0,roll:0,pitch:0,tun:false,ty:ch.rival.ty,c:ch.rival.col.slice(),hp:120,maxHp:120,topV:ch.rival.v,wps:rwps,wi:0,rt:null,ri:0,rtT:.05,n:ch.rival.n,done:false};
+    rival={x:rs.x,y:rs.y,z:0,a:rs.a,vx:0,vy:0,v:11,om:0,br:0,roll:0,pitch:0,tun:false,ty:ch.rival.ty,c:ch.rival.col.slice(),hp:120,maxHp:120,topV:ch.rival.v,wps:rwps,wi:0,rt:null,ri:0,rtT:.05,n:ch.rival.n,noWrap:true,done:false};
   }
   W={ch,t:0,lim:ch.lim||0,step:0,spook:0,lostT:0,peil:0,warnT:0,whistleT:1.2,foe:null,foes:[],pts:[],crates:[],rodeTransit:false,origin:null,npc,npc2,rival};
 
@@ -681,11 +683,12 @@ function startChapter(ch){
     const s=snapRoad(ch.start[0],ch.start[1],150),fs=snapRoad(ch.foeStart[0],ch.foeStart[1],150);
     Object.assign(pl,{x:s.x,y:s.y,z:0,a:Math.atan2(fs.y-s.y,fs.x-s.x),vx:0,vy:0,om:0,jump:true,puff:1,car:makeChapterCar('stealth')});
     const wps=ch.wps.map(p=>snapRoad(p[0],p[1],160));
-    W.foe={x:fs.x,y:fs.y,z:0,a:fs.a,vx:0,vy:0,v:9,om:0,br:0,roll:0,pitch:0,tun:false,ty:0,c:ch.foeCol.slice(),hp:120,maxHp:120,topV:ch.foeV||13.4,wps,wi:0,rt:null,ri:0,rtT:.05,done:false};
+    W.foe={x:fs.x,y:fs.y,z:0,a:fs.a,vx:0,vy:0,v:9,om:0,br:0,roll:0,pitch:0,tun:false,ty:0,c:ch.foeCol.slice(),hp:120,maxHp:120,topV:ch.foeV||13.4,wps,wi:0,rt:null,ri:0,rtT:.05,noWrap:true,done:false};
     setRadio('Keep headlights OFF (L) and stay 35–175 m behind target vehicle',true);
   }
   else if(ch.kind==='fjord'){
-    pl.place(ch.start[0],ch.start[1]);pl.jump=true;G.autoBoat=true;
+    Fn.resetBoats?.();
+    if(!Fn.boardBoat?.('tj1')){pl.place(ch.start[0],ch.start[1]);pl.jump=true;G.autoBoat=true}else{pl.jump=true;G.autoBoat=false}
     W.crates=ch.crates.map(c=>({...c,done:false}));
     W.drop={...ch.drop};
     addHeat(3,'Unlit boat off Filipstad in the fog — Harbour Police alerted',3);
@@ -721,6 +724,7 @@ function failChapter(why){
   if(!W)return;
   const ch=W.ch;
   if(typeof Sound!=='undefined')Sound.busted?.();
+  G.wasAirOrWater=!!(He.on||Fn.on()||ch.kind==='airlift'||ch.kind==='fjord');
   if(He.on)He.stop();if(Fn.on())Fn.stop();
   clearPursuit();S.mode='wfail';st.hold=true;
   if(st.map)O.act.map(false);
@@ -735,7 +739,10 @@ function failChapter(why){
     const B=el('div','btns'),r=el('button','pri','Retry chapter'),bk=el('button','sec','Back to the street'),m=el('button','sec','Menu');
     r.onclick=()=>startChapter(ch);bk.onclick=()=>C.backToStreet?C.backToStreet():toMenu();m.onclick=toMenu;
     B.append(r,bk,m);c.append(B);
-    return k=>{if((k==='Enter'||k==='Space')&&performance.now()-t0>500){startChapter(ch);return true}};
+    return k=>{
+      if((k==='Enter'||k==='Space')&&document.activeElement?.tagName==='BUTTON'&&!document.activeElement.classList.contains('pri'))return false;
+      if((k==='Enter'||k==='Space')&&performance.now()-t0>500){startChapter(ch);return true}
+    };
   });
 }
 
@@ -749,6 +756,8 @@ function finishChapter(){
   if(!W)return;
   const ch=W.ch;
   if(typeof Sound!=='undefined')(ch.omarCode?Sound.omar:Sound.noirWin)?.(1);
+  const endCar=He.on||ch.kind==='airlift'?'Getaway Helicopter':Fn.on()||ch.kind==='fjord'?'Speedboat':pl.car?.wireId==='wirevan'?'Armoured Van':pl.car?.gName||'';
+  G.wasAirOrWater=!!(He.on||Fn.on()||ch.kind==='airlift'||ch.kind==='fjord');
   if(He.on)He.stop();if(Fn.on())Fn.stop();
   const t=Math.max(1,Math.round(W.t)),prev=mem.wire.done[ch.id];
   const best=!prev||t<prev.t;
@@ -764,13 +773,13 @@ function finishChapter(){
   if(ch.trophy==='ostli'&&!(mem.garage||[]).some(x=>x.id===OSTLI_TROPHY.id)){stashSpec(OSTLI_TROPHY);unlocked=OSTLI_TROPHY.n}
   if(ch.trophy==='peder'&&!(mem.garage||[]).some(x=>x.id===PEDER_TROPHY.id)){stashSpec(PEDER_TROPHY);unlocked=PEDER_TROPHY.n}
   if(ch.trophy==='jordal'&&!(mem.garage||[]).some(x=>x.id===JORGEN_TROPHY.id)){stashSpec(JORGEN_TROPHY);unlocked=JORGEN_TROPHY.n}
-  const story={paper:ch.node==='nore'||ch.node==='peder'||ch.node==='ring'?'vg':'aften',head:`${ch.num}: ${tr(ch.n)}`.toUpperCase(),sub:tr(ch.sub),pay:ch.pay,stars:ch.stars,time:fmt(t),area:streetNear(pl.x,pl.y),car:pl.car?.gName||unlocked||'Night Coupé',mode:'Line 0'};
+  const story={paper:ch.node==='nore'||ch.node==='peder'||ch.node==='ring'?'vg':'aften',head:`${ch.num}: ${tr(ch.n)}`.toUpperCase(),sub:tr(ch.sub),headPre:ch.num+': ',headKey:ch.n,subKey:ch.sub,pay:ch.pay,stars:ch.stars,time:fmt(t),area:streetNear(pl.x,pl.y),car:endCar||unlocked||'Night Coupé',mode:'Line 0'};
   mem.lastStory=story;
   keep();
   clearPursuit();S.mode='wdone';st.hold=true;
   document.body.classList.remove('hotchase');
   if(st.map)O.act.map(false);
-  const nxt=CHAPTERS.find(x=>x.act===ch.act&&x.order>ch.order&&!mem.wire.done[x.id])||CHAPTERS[ch.order+1]||null;
+  const nxt=ch.act<=0?(CHAPTERS.find(x=>x.act===ch.act&&x.order>ch.order&&!mem.wire.done[x.id])||null):(CHAPTERS.find(x=>x.seq>=0&&x.order>ch.order&&!mem.wire.done[x.id])||null);
   const showWin=()=>{
     const t0=performance.now();
     card(c=>{
@@ -793,7 +802,10 @@ function finishChapter(){
       const bk=el('button',nxt?'sec':'pri','Back to the street'),bd=el('button','sec','The Wire Board'),fp=el('button','sec','Print Akersgata Front Page');
       bk.onclick=()=>C.backToStreet?C.backToStreet():toMenu();bd.onclick=()=>openBoard(ch.node,showWin);fp.onclick=()=>C.openFrontPage?.(story,showWin);
       B.append(bk,bd,fp);c.append(B);
-      return k=>{if((k==='Enter'||k==='Space')&&performance.now()-t0>550){if(nxt)briefChapter(nxt);else if(C.backToStreet)C.backToStreet();else openBoard(ch.node);return true}};
+      return k=>{
+        if((k==='Enter'||k==='Space')&&document.activeElement?.tagName==='BUTTON'&&!document.activeElement.classList.contains('pri'))return false;
+        if((k==='Enter'||k==='Space')&&performance.now()-t0>550){if(nxt)briefChapter(nxt);else if(C.backToStreet)C.backToStreet();else openBoard(ch.node);return true}
+      };
     });
   };
   showWin();
@@ -815,19 +827,20 @@ function atWorkshop(s){
   if(ch.kind==='stops'){
     const p=W.pts[W.step];
     if(p&&p.shopId===s.id){
-      if(ch.id==='w12'&&!pl.car?.under){say(tr('Bring Kari Spaner’s unmarked police car to load the drives!'),2400);return true}
+      if(ch.id==='w12'&&!pl.car?.under){G.shopCd=2.4;say(tr('Bring Kari Spaner’s unmarked police car to load the drives!'),2400);return true}
       finishChapter();return true;
     }
   }else if(ch.kind==='intercept'&&W.step===1&&W.drop?.shopId===s.id){
-    if(ch.hijack&&pl.car?.wireId!=='wirevan'){say(tr('You need the hijacked armoured van to finish!'),2400);return true}
+    if(ch.hijack&&pl.car?.wireId!=='wirevan'){G.shopCd=2.4;say(tr('You need the hijacked armoured van to finish!'),2400);return true}
     finishChapter();return true;
   }else if(ch.kind==='omar_revenge'&&W.step===2&&W.drop?.shopId===s.id){
-    if(pl.car?.wireId!=='wirevan'){say(tr('You need the hijacked armoured van to finish!'),2400);return true}
+    if(pl.car?.wireId!=='wirevan'){G.shopCd=2.4;say(tr('You need the hijacked armoured van to finish!'),2400);return true}
     finishChapter();return true;
   }else if(ch.kind==='transit'&&W.step===1&&W.drop?.shopId===s.id){
-    if(G.los&&G.cops.some(c=>hyp(c.x-pl.x,c.y-pl.y)<55)){say(tr('Too hot! Shake the patrol car right behind you first'),2400);return true}
+    if(G.los&&G.cops.some(c=>hyp(c.x-pl.x,c.y-pl.y)<55)){G.shopCd=2.4;say(tr('Too hot! Shake the patrol car right behind you first'),2400);return true}
     finishChapter();return true;
   }
+  if(ch.id==='w15'){G.shopCd=2.5;say(tr('Too hot! All units have Kjell T. Ring’s Gold GT flagged — push on to Akersgata!'),2400);return true}
   return false;
 }
 
@@ -901,6 +914,7 @@ function step(dt){
     if(left===0)finishChapter();
   }
   else if(ch.kind==='omar_revenge'){
+    if(((W.step===1&&W.foe?.stopped)||W.step===2)&&pl.car?.wireId!=='wirevan'&&(!findWireCar('wirevan')||isWireCarSunk('wirevan'))){C.onWrecked('The heist vehicle was lost before delivery');return}
     if(W.step===0){
       if(hyp(W.pickup.x-pl.x,W.pickup.y-pl.y)<W.pickup.r&&pl.car&&!light(pl.car)){
         W.step=1;if(W.npc)W.npc.aboard=true;
@@ -916,25 +930,27 @@ function step(dt){
       ramTargetCar(F,4);
       if(F.hp<=0){
         F.stopped=true;F.v=0;F.vx=F.vy=0;
-        city.idle.push({ty:2,c:F.c.slice(),x:F.x,y:F.y,z:F.z,a:F.a,v:0,vx:0,vy:0,om:0,dyn:0,tun:F.tun,roll:0,pitch:0,br:1,q:C.VAN_Q,label:'armoured van',wireId:'wirevan',noirBody:100});
+        const vp=world.mat(F.x,F.y)===9?snapRoad(F.x,F.y,140):F;
+        city.idle.push({ty:2,c:F.c.slice(),x:vp.x,y:vp.y,z:vp.z||0,a:vp.a,v:0,vx:0,vy:0,om:0,dyn:0,tun:!!vp.tun,roll:0,pitch:0,br:1,q:C.VAN_Q,label:'armoured van',wireId:'wirevan',noirBody:100});
         if(typeof Sound!=='undefined')Sound.safe?.();
         say(tr('Guards bailed out! Get out (E) and hijack the armoured van!'),3400);
       }
     }else if(W.step===2&&W.drop){
       if(hyp(W.drop.x-pl.x,W.drop.y-pl.y)<W.drop.r&&hyp(pl.vx,pl.vy)<5){
-        if(pl.car?.wireId!=='wirevan'){say(tr('You need the hijacked armoured van to finish!'),2400);return}
+        if(pl.car?.wireId!=='wirevan'){if(W.warnT<=0){W.warnT=2.4;say(tr('You need the hijacked armoured van to finish!'),2400)}return}
         finishChapter();
       }
     }
   }
   else if(ch.kind==='stops'){
+    if(ch.id==='w12'&&!pl.car?.under&&!findWireCar('spanercar')&&isWireCarSunk('spanercar')){C.onWrecked('The heist vehicle was lost before delivery');return}
     if(ch.peil){
       const sp=hyp(pl.vx,pl.vy);
       W.peil=clamp(W.peil+dt*(pl.tun?-18:sp<4?9:3.2),0,100);
       if(W.peil>=100){failChapter('Police IMSI-catcher triangulated your burner signal!');return}
     }
     const p=W.pts[W.step];if(!p)return;
-    const hit=p.needTun?(pl.tun||hyp(p.x-pl.x,p.y-pl.y)<p.r):hyp(p.x-pl.x,p.y-pl.y)<p.r&&(!p.shopId||hyp(pl.vx,pl.vy)<5.5);
+    const hit=!pl.ride&&(p.needTun?(pl.tun||hyp(p.x-pl.x,p.y-pl.y)<p.r):!pl.tun&&hyp(p.x-pl.x,p.y-pl.y)<p.r&&(!p.shopId||hyp(pl.vx,pl.vy)<5.5));
     if(hit){
       if(p.needClearLos&&G.stars>0&&G.los){
         if(W.warnT<=0){W.warnT=2.4;say(tr('Break police line-of-sight before making the drop!'),2200)}
@@ -942,6 +958,14 @@ function step(dt){
       }
       if(ch.id==='w12'&&!pl.car?.under){
         if(W.warnT<=0){W.warnT=2.4;say(tr('Bring Kari Spaner’s unmarked police car to load the drives!'),2400)}
+        return;
+      }
+      if(((W.npc&&W.npc.pickStep===W.step)||(W.npc2&&W.npc2.pickStep===W.step))&&(!pl.car||light(pl.car))){
+        if(W.warnT<=0){W.warnT=2.4;say(tr('Get a car to pick up your contact!'),2400)}
+        return;
+      }
+      if(p.shopId&&(!pl.car||light(pl.car))){
+        if(W.warnT<=0){W.warnT=2.4;say(tr('Boost a car to make the delivery!'),2400)}
         return;
       }
       if(W.npc&&W.npc.pickStep===W.step){
@@ -993,6 +1017,7 @@ function step(dt){
     }
   }
   else if(ch.kind==='intercept'){
+    if(ch.hijack&&((W.step===0&&W.foe?.stopped)||W.step===1)&&pl.car?.wireId!=='wirevan'&&(!findWireCar('wirevan')||isWireCarSunk('wirevan'))){C.onWrecked('The heist vehicle was lost before delivery');return}
     if(W.step===0&&W.foe){
       const F=W.foe;
       if(!F.stopped){
@@ -1001,7 +1026,8 @@ function step(dt){
         if(F.hp<=0){
           F.stopped=true;F.v=0;F.vx=F.vy=0;
           if(ch.hijack){
-            city.idle.push({ty:2,c:F.c.slice(),x:F.x,y:F.y,z:F.z,a:F.a,v:0,vx:0,vy:0,om:0,dyn:0,tun:F.tun,roll:0,pitch:0,br:1,q:C.VAN_Q,label:'armoured van',wireId:'wirevan',noirBody:100});
+            const vp=world.mat(F.x,F.y)===9?snapRoad(F.x,F.y,140):F;
+            city.idle.push({ty:2,c:F.c.slice(),x:vp.x,y:vp.y,z:vp.z||0,a:vp.a,v:0,vx:0,vy:0,om:0,dyn:0,tun:!!vp.tun,roll:0,pitch:0,br:1,q:C.VAN_Q,label:'armoured van',wireId:'wirevan',noirBody:100});
             if(typeof Sound!=='undefined')Sound.safe?.();
             say(tr('Guards bailed out! Get out (E) and hijack the armoured van!'),3400);
           }else{
@@ -1015,14 +1041,15 @@ function step(dt){
       }
     }else if(W.step===1&&W.drop){
       if(hyp(W.drop.x-pl.x,W.drop.y-pl.y)<W.drop.r&&hyp(pl.vx,pl.vy)<5){
-        if(ch.hijack&&pl.car?.wireId!=='wirevan'){say(tr('You need the hijacked armoured van to finish!'),2400);return}
+        if(ch.hijack&&pl.car?.wireId!=='wirevan'){if(W.warnT<=0){W.warnT=2.4;say(tr('You need the hijacked armoured van to finish!'),2400)}return}
+        if(W.drop.shopId&&(!pl.car||light(pl.car))){if(W.warnT<=0){W.warnT=2.4;say(tr('Boost a car to make the delivery!'),2400)}return}
         finishChapter();
       }
     }
   }
   else if(ch.kind==='transit'){
     if(W.step===0){
-      if(pl.ride)W.rodeTransit=true;
+      if(pl.ride)W.rodeTransit=true;else if(pl.car)W.rodeTransit=false;
       if(W.rodeTransit&&W.origin&&hyp(pl.x-W.origin.x,pl.y-W.origin.y)>=750){
         W.step=1;
         if(typeof Sound!=='undefined')Sound.safe?.();
@@ -1030,7 +1057,8 @@ function step(dt){
         say(tr('Out of the ring! Hop off at the next stop, boost a car and reach Ensjø Body Shop!'),3400);
       }
     }else if(W.drop&&!pl.ride&&hyp(W.drop.x-pl.x,W.drop.y-pl.y)<W.drop.r&&hyp(pl.vx,pl.vy)<5){
-      if(G.los&&G.cops.some(c=>hyp(c.x-pl.x,c.y-pl.y)<55))say(tr('Too hot! Shake the patrol car right behind you first'),2400);
+      if(!pl.car||light(pl.car)){if(W.warnT<=0){W.warnT=2.4;say(tr('Boost a car to make the delivery!'),2400)}return}
+      if(G.los&&G.cops.some(c=>hyp(c.x-pl.x,c.y-pl.y)<55)){if(W.warnT<=0){W.warnT=2.4;say(tr('Too hot! Shake the patrol car right behind you first'),2400)}}
       else finishChapter();
     }
   }
@@ -1044,7 +1072,7 @@ function step(dt){
       const minZ=world.hg(134,-282)+14;
       if(He.G.z<minZ)He.G.z=minZ;
     }
-    if(He.on&&He.G.end>1.35){const w=He.G.why||'The getaway helicopter crashed';He.stop();C.onWrecked(w);return}
+    if(He.on&&He.G.end>1.35){C.onWrecked(He.G.why||'The getaway helicopter crashed');return}
     if(W.step===0){
       const g=W.pick;
       if(g&&hyp(g.x-pl.x,g.y-pl.y)<g.r&&(!He.on||He.G.down||He.G.z-world.top(He.G.x,He.G.y)<9&&Math.abs(He.G.v)<7)){
@@ -1070,22 +1098,35 @@ function goals(){
     for(const F of W.foes)if(!F.done)L.push({x:F.x,y:F.y,col,lbl:`${tr(F.n)} (${Math.max(1,Math.ceil(F.hp/F.maxHp*100))}%)`});
   }else if(ch.kind==='omar_revenge'){
     if(W.step===0&&W.pickup)L.push({x:W.pickup.x,y:W.pickup.y,col:'#37d67a',lbl:W.pickup.n});
-    else if(W.step===1&&W.foe)L.push({x:W.foe.x,y:W.foe.y,col:'#ff4438',lbl:W.foe.stopped?'Hijack Armoured Van (E)':`Intercept Target (${Math.max(1,Math.ceil(W.foe.hp/W.foe.maxHp*100))}%)`});
-    else if(W.drop)L.push({x:W.drop.x,y:W.drop.y,col:'#f5b82e',lbl:W.drop.n});
+    else if(W.step===1&&W.foe){
+      if(W.foe.stopped){const vc=findWireCar('wirevan')||W.foe;L.push({x:vc.x,y:vc.y,col:'#ff4438',lbl:'Hijack Armoured Van (E)'})}
+      else L.push({x:W.foe.x,y:W.foe.y,col:'#ff4438',lbl:`Intercept Target (${Math.max(1,Math.ceil(W.foe.hp/W.foe.maxHp*100))}%)`});
+    }else if(W.step===2){
+      const vc=pl.car?.wireId!=='wirevan'&&findWireCar('wirevan');
+      if(vc)L.push({x:vc.x,y:vc.y,col:'#ff4438',lbl:'Hijack Armoured Van (E)'});
+      else if(W.drop)L.push({x:W.drop.x,y:W.drop.y,col:'#f5b82e',lbl:W.drop.n});
+    }
   }else if(ch.kind==='stops'){
+    if(ch.id==='w12'&&!pl.car?.under){const sc=findWireCar('spanercar');if(sc)L.push({x:sc.x,y:sc.y,col:'#38b6ff',lbl:sc.gName||'Spaner Unmarked'})}
     const p=W.pts[W.step];
     if(p)L.push({x:p.x,y:p.y,col:W.step===W.pts.length-1?'#f5b82e':'#ff4438',lbl:p.n});
     if(W.rival&&!W.rival.done)L.push({x:W.rival.x,y:W.rival.y,col:'#a3e635',lbl:W.rival.n});
   }else if(ch.kind==='tail'&&W.foe){
     const d=Math.round(hyp(W.foe.x-pl.x,W.foe.y-pl.y));
-    L.push({x:W.foe.x,y:W.foe.y,col:'#38b6ff',lbl:`Tail discretely (${d} m)`});
+    L.push({x:W.foe.x,y:W.foe.y,col:'#38b6ff',lbl:`Tail discretely (${d} m)`,noDist:true});
   }else if(ch.kind==='fjord'){
     const rem=W.crates.filter(c=>!c.done);
     if(rem.length)for(const c of rem)L.push({x:c.x,y:c.y,col:'#ff4438',lbl:c.n});
     else if(W.drop)L.push({x:W.drop.x,y:W.drop.y,col:'#f5b82e',lbl:W.drop.n});
   }else if(ch.kind==='intercept'){
-    if(W.step===0&&W.foe)L.push({x:W.foe.x,y:W.foe.y,col:'#ff4438',lbl:W.foe.stopped?'Hijack Armoured Van (E)':`Intercept Target (${Math.max(1,Math.ceil(W.foe.hp/W.foe.maxHp*100))}%)`});
-    else if(W.drop)L.push({x:W.drop.x,y:W.drop.y,col:'#f5b82e',lbl:W.drop.n});
+    if(W.step===0&&W.foe){
+      if(W.foe.stopped){const vc=ch.hijack&&findWireCar('wirevan')||W.foe;L.push({x:vc.x,y:vc.y,col:'#ff4438',lbl:'Hijack Armoured Van (E)'})}
+      else L.push({x:W.foe.x,y:W.foe.y,col:'#ff4438',lbl:`Intercept Target (${Math.max(1,Math.ceil(W.foe.hp/W.foe.maxHp*100))}%)`});
+    }else if(W.step===1){
+      const vc=ch.hijack&&pl.car?.wireId!=='wirevan'&&findWireCar('wirevan');
+      if(vc)L.push({x:vc.x,y:vc.y,col:'#ff4438',lbl:'Hijack Armoured Van (E)'});
+      else if(W.drop)L.push({x:W.drop.x,y:W.drop.y,col:'#f5b82e',lbl:W.drop.n});
+    }
   }else if(ch.kind==='transit'){
     if(W.step===0){
       const left=W.origin?Math.max(0,750-hyp(pl.x-W.origin.x,pl.y-W.origin.y)):750;
@@ -1166,6 +1207,7 @@ function hud(){
 return{
   ACTS,NODES,EDGES,CHAPTERS,
   activeChapter:()=>W?.ch||null,
+  state:()=>W,
   retry:()=>{if(W?.ch)startChapter(W.ch)},
   isUnlocked,nodeCoords,clearedCount,nextChapter,nextOmarChapter,nextSturlaChapter,nextAriChapter,nextOstliChapter,nextPederChapter,nextJorgenChapter,renderList,openBoard,briefChapter,startChapter,onVehicleEntered,onHitPed,atWorkshop,step,goals,frame,hud,reset};
 }

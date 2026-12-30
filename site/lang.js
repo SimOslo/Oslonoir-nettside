@@ -982,7 +982,10 @@ const D={
   'Boost a car to deliver the diamond case into Filipstad Dockyard!':'Stjel en bil for å levere diamantkofferten inn på Filipstad slipp!',
   'aboard — heading toward':'om bord — på vei mot',
   'Getaway Helicopter':'Flukthelikopter','Speedboat':'Hurtigbåt','Getaway car':'Fluktbil','Luxury sports car':'Sportsbil','Heavy SUV':'Tung SUV','Tuned getaway car':'Trimmet fluktbil',
-  'Extraction':'Uthenting'
+  'Extraction':'Uthenting','Max':'Maks',
+  'Boost a car to make the delivery!':'Stjel en bil for å levere pakka!',
+  'Get a car to pick up your contact!':'Skaff en bil for å hente kontakten din!',
+  'Too hot! All units have Kjell T. Ring’s Gold GT flagged — push on to Akersgata!':'For hett! Alle enheter har Kjell T. Rings Gull-GT etterlyst — kjør rett til Akersgata!'
 };
 const WHAT={'a wall':'en vegg','the tunnel wall':'tunnelveggen','the railing':'rekkverket','a bus':'en buss','a tram':'en trikk','a train':'et tog','a lorry':'en lastebil','a car':'en bil','a bike':'en sykkel','a scooter':'en sparkesykkel','the courier car':'kurerbilen','the extortion SUV':'utpresser-SUV-en'};
 const ptsNb=s=>s.replace(/([\d,]+) points?/,(_,n)=>`${n.replace(/,/g,' ')} poeng`);
