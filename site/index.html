@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="oslo-ver" content="71f70f9b">
+<meta name="oslo-ver" content="e5677600">
 <title>Oslo Noir</title>
 <link rel="icon" href="icons/192.png"><link rel="apple-touch-icon" href="icons/apple.png"><link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#070a10"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Oslo Noir"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -137,13 +137,26 @@ body.car #pads #pB{order:-1;width:152px;height:68px;font-size:18px;font-weight:9
 .keys{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0 0 14px;font-size:14px;max-width:620px;color:#c8d2de;text-shadow:0 1px 4px #000}
 .note{font-size:13.5px;color:#9fb2c8;margin:6px 0 0}
 
-/* Heist dossier panel */
+/* Heist & Line 0 dossier panel */
 #panel{background:rgba(7,10,16,.9);border:1px solid rgba(255,255,255,.18);border-radius:13px;padding:16px 16px 14px;box-shadow:0 12px 40px rgba(0,0,0,.6)}
-.phead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:0 6px 10px;border-bottom:1px solid var(--line)}
-.phead h2{margin:0;font-size:20px;font-weight:900;letter-spacing:-.01em}
-.phead em{font-style:normal;font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums;font-size:17px}
+.phead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 4px 10px;border-bottom:1px solid var(--line)}
+.ptabs{display:flex;gap:6px;flex-wrap:wrap}
+.ptabs button{min-height:36px;padding:4px 12px 2px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.16);font-weight:900;font-size:14px;display:inline-flex;align-items:center;gap:6px;color:#cbd5e1}
+.ptabs button b{font-size:12px;color:#9fb2c8;font-variant-numeric:tabular-nums}
+.ptabs button.on{background:var(--hot);border-color:var(--hot);color:#fff}
+.ptabs button.on b{color:#ffe4e1}
+.phead em{font-style:normal;font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums;font-size:17px;white-space:nowrap}
 #heists{display:flex;flex-direction:column;gap:7px;margin-top:10px;max-height:min(44vh,390px);overflow-y:auto;padding-right:3px}
+.wireIntro{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;background:rgba(245,184,46,.10);border:1px solid rgba(245,184,46,.38)}
+.wireIntro strong{display:block;font-size:14.5px;font-weight:900;color:var(--gold)}
+.wireIntro small{display:block;font-size:12px;color:#cbd5e1}
+.boardBtn{min-height:36px;padding:4px 12px 2px;border-radius:7px;background:rgba(245,184,46,.95);color:#111318;font-weight:900;font-size:13px;white-space:nowrap}
+.boardBtn:hover{filter:brightness(1.07)}
+.actHdr{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:8px 4px 2px;border-bottom:1px solid rgba(255,255,255,.1);margin-top:4px}
+.actHdr b{font-size:12.5px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:var(--gold)}
+.actHdr span{font-size:11.5px;color:#94a3b8}
 .heist{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;padding:10px 10px 8px;border-radius:8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1)}
+.heist.next{border-color:rgba(245,184,46,.55);background:rgba(245,184,46,.07)}
 .heist:hover:not(:disabled){background:rgba(255,68,56,.15);border-color:rgba(255,68,56,.65)}
 .heist:disabled{opacity:.48;cursor:default}
 .heist b{font-weight:900;color:var(--hot);font-size:17px;text-align:center}
@@ -153,6 +166,24 @@ body.car #pads #pB{order:-1;width:152px;height:68px;font-size:18px;font-weight:9
 .heist .pay{display:block;font-weight:900;color:var(--gold);font-size:15px;font-variant-numeric:tabular-nums}
 .heist .heat{display:block;font-size:12.5px;color:#ff8078;letter-spacing:1px}
 .heist .done{display:block;font-size:12px;color:#37d67a;font-weight:700}
+.heist .lock{display:block;font-size:11.5px;color:#94a3b8;font-weight:700}
+#card.boardCard{width:min(880px,calc(100vw - 24px))}
+.cork{position:relative;height:clamp(225px,33vh,290px);background:radial-gradient(circle at 50% 45%,#182230 0%,#090d14 100%);border:1px solid rgba(255,255,255,.18);border-radius:10px;margin:10px 0;overflow:hidden}
+.cork svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pinNode{position:absolute;transform:translate(-50%,-50%);background:rgba(8,12,20,.93);border:1.5px solid var(--nc,#f5b82e);border-radius:7px;padding:5px 8px 4px;text-align:center;min-width:84px;max-width:144px;box-shadow:0 5px 14px rgba(0,0,0,.65)}
+.pinNode:hover:not(.locked){filter:brightness(1.12)}
+.pinNode.on{background:rgba(245,184,46,.18);box-shadow:0 0 0 2px var(--nc,#f5b82e),0 6px 18px rgba(0,0,0,.75)}
+.pinNode.locked{opacity:.45;cursor:default}
+.pinNode i{display:block;width:7px;height:7px;border-radius:50%;background:var(--nc,#ff4438);margin:0 auto 3px;box-shadow:0 0 6px var(--nc,#ff4438)}
+.pinNode strong{display:block;font-size:12px;font-weight:900;line-height:1.15;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pinNode small{display:block;font-size:10px;color:#aeb9c6;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tapDossier{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.14);border-radius:9px;padding:10px 12px;margin-top:8px}
+.tapHead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.tapHead strong{font-size:16px;font-weight:900;color:var(--gold)}
+.tapHead span{font-size:12.5px;color:#9fb2c8;font-weight:700}
+.tapDossier p{font-size:14px;margin:0 0 6px;color:#dce3ec}
+.tapLogs{display:flex;flex-direction:column;gap:5px;margin-top:6px}
+.tapLine{font-size:13px;font-weight:700;color:#fde68a;background:rgba(15,23,36,.9);border-left:3px solid var(--hot);padding:6px 10px 5px;border-radius:4px;margin-top:6px}
 #noirStats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);text-align:center}
 #noirStats div{background:rgba(255,255,255,.03);border-radius:7px;padding:6px 4px}
 #noirStats b{display:block;font-size:16px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums}
@@ -222,6 +253,7 @@ body:not(.play) #noirGear,body.carded #noirGear{opacity:0;pointer-events:none}
   #hint{bottom:calc(284px + env(safe-area-inset-bottom));max-width:90vw;white-space:normal;text-align:center}#hint kbd{display:none}
   #look{bottom:calc(280px + env(safe-area-inset-bottom))}
   #card{padding:16px 14px}#gearShop,.tunes{grid-template-columns:1fr}
+  .cork{height:245px}.pinNode{min-width:62px;max-width:104px;padding:3px 5px 2px}.pinNode strong{font-size:10.5px}.pinNode small{display:none}
 }
 @media(max-width:600px){#credit{white-space:normal;font-size:10px;line-height:13px;padding:3px max(8px,env(safe-area-inset-right)) calc(3px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}}
 @media(pointer:coarse){
@@ -320,7 +352,7 @@ body:not(.play) #noirGear,body.carded #noirGear{opacity:0;pointer-events:none}
   <p class="note">Saved locally in this browser · <a href="privacy.html" style="color:inherit">Privacy</a> · <button type="button" id="bLang" style="text-decoration:underline;padding:0">Norsk</button></p>
 </div>
 <div id="panel">
-  <div class="phead"><h2>Oslo Heists</h2><em id="stashTot">0 kr</em></div>
+  <div class="phead"><div class="ptabs"><button type="button" id="tabWire" class="on"><span>Line 0</span><b id="nWireProg">0/15</b></button><button type="button" id="tabHeists"><span>Oslo Heists</span><b id="nHeistProg">0/10</b></button></div><em id="stashTot">0 kr</em></div>
   <div id="heists"></div>
   <div id="noirStats">
     <div><b id="stHeists">0 / 10</b><span>Heists cleared</span></div>
@@ -333,19 +365,20 @@ body:not(.play) #noirGear,body.carded #noirGear{opacity:0;pointer-events:none}
   <div id="gearShop"></div>
 </div>
 </div></div>
-<script src="suncalc.js?v=71f70f9b"></script>
-<script src="flatqueue.js?v=71f70f9b"></script>
-<script src="common.js?v=71f70f9b"></script>
-<script src="gfx.js?v=71f70f9b"></script>
-<script src="sim.js?v=71f70f9b"></script>
-<script src="transit.js?v=71f70f9b"></script>
-<script src="rounds.js?v=71f70f9b"></script>
-<script src="fun.js?v=71f70f9b"></script>
-<script src="heli.js?v=71f70f9b"></script>
-<script src="sound.js?v=71f70f9b"></script>
-<script src="noir.js?v=71f70f9b"></script>
-<script src="citymap.js?v=71f70f9b"></script>
-<script src="main.js?v=71f70f9b"></script>
-<script src="lang.js?v=71f70f9b"></script>
+<script src="suncalc.js?v=e5677600"></script>
+<script src="flatqueue.js?v=e5677600"></script>
+<script src="common.js?v=e5677600"></script>
+<script src="gfx.js?v=e5677600"></script>
+<script src="sim.js?v=e5677600"></script>
+<script src="transit.js?v=e5677600"></script>
+<script src="rounds.js?v=e5677600"></script>
+<script src="fun.js?v=e5677600"></script>
+<script src="heli.js?v=e5677600"></script>
+<script src="sound.js?v=e5677600"></script>
+<script src="noir_wire.js?v=e5677600"></script>
+<script src="noir.js?v=e5677600"></script>
+<script src="citymap.js?v=e5677600"></script>
+<script src="main.js?v=e5677600"></script>
+<script src="lang.js?v=e5677600"></script>
 </body>
 </html>

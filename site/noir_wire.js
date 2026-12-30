@@ -1,0 +1,685 @@
+// Oslo Noir — "Line 0" ("Linje 0"): 5-act, 15-chapter systemic Oslo crime & wiretap campaign + interactive corkboard ("Tavla").
+// Inspired by The Wire: follow the burner phones, the fjord containers, the Tjuvholmen real-estate money, the metro runners and the press deadline.
+
+function NoirWire(C){
+const{O,st,city,pl,world,say,He,Fn,S,G,mem,keep,el,$,tr,fmt,km,kr,card,panel,enter,clearPursuit,armPlayerHooks,setRadio,addHeat,snapRoad,streetNear,stepAICar,stashSpec,toMenu,renderDossier}=C;
+const hyp=Math.hypot,clamp=(v,a,b)=>v<a?a:v>b?b:v,light=c=>c.ty>=8;
+
+if(!mem.wire||typeof mem.wire!=='object')mem.wire={done:{},sel:'ring'};
+if(!mem.wire.done||typeof mem.wire.done!=='object')mem.wire.done={};
+if(!mem.tab)mem.tab='wire';
+
+const SPANER_TROPHY={id:'under_9_12_18',n:'Spaner Unmarked',ty:0,c:[.09,.12,.18],police:true,under:true,grip:1.25,turbo:false,kind:'under'};
+const RING_TROPHY={id:'ringgt_88_60_10',n:'Ring Gold GT',ty:0,c:[.88,.60,.10],police:false,grip:1.25,turbo:true,kind:'ringgt'};
+
+const ACTS=[
+  {id:1,n:'Act I · The Street & The Burners',place:'Grønland · Tøyen · Operatunnelen'},
+  {id:2,n:'Act II · The Pier & The Fjord',place:'Filipstad · Hovedøya · Sørenga'},
+  {id:3,n:'Act III · Follow the Money',place:'Tjuvholmen · City Hall · Stortinget'},
+  {id:4,n:'Act IV · The Rails & The Lone Wolf',place:'T-bane Line 5 · Sagene · Akerselva'},
+  {id:5,n:'Act V · Akersgata & Endgame',place:'Holmenkollen · Tjuvholmen · Akersgata'}];
+
+// ---------- "Tavla": 9 cast nodes & red-thread connections on the Prosjekt Kryss wiretap corkboard
+const NODES=[
+  {id:'ring',n:'Kjell T. Ring',org:'Fjordvask Utvikling AS · Tjuvholmen',role:'Real-Estate Baron',x:50,y:17,col:'#f5b82e',at:0,
+    bio:'Chairman of Fjordvask Utvikling AS at Tjuvholmen. Talks about holistic urban renewal at champagne breakfasts while unmarked cash bags roll in from the container pier.'},
+  {id:'borre',n:'Børre Brekk',org:'Grønland & Tøyen Cash Network',role:'Street Logistics Boss',x:18,y:24,col:'#ff4438',at:0,
+    bio:'Runs the east-side courier kiosks with twelve prepaid burner phones in his puffer jacket. Starting to suspect Kjell T. Ring is fleecing him upstairs.'},
+  {id:'kari',n:'Kari Spaner',org:'Project Cross · Grønland Basement',role:'Wiretap Investigator',x:82,y:24,col:'#38b6ff',at:0,
+    bio:'Stubborn detective working out of a windowless broom closet at Grønland Police Station with borrowed frequency scanners and a thermos of black coffee.'},
+  {id:'aslak',n:'Aslak Henlegg',org:'Oslo Police Command',role:'Deputy Chief of Statistics',x:84,y:54,col:'#94a3b8',at:2,
+    bio:'Loves tidy clearance charts and quiet donors. Wants Project Cross dismissed for lack of evidence before Thursday’s City Hall budget vote.'},
+  {id:'svein',n:'Svein Smuge',org:'Filipstad Crane & Pier Union',role:'Dock Foreman',x:18,y:55,col:'#2dd4bf',at:3,
+    bio:'Veteran crane foreman squeezed by waterfront gentrification. Waves one unregistered container too many through the night fog to keep the dockworkers paid.'},
+  {id:'lasse',n:'Lasse Bestikk',org:'City Hall Zoning Committee',role:'Committee Chair',x:50,y:50,col:'#c084fc',at:6,
+    bio:'Chairs the waterfront zoning committee with an undeclared cabin in Holmenkollen and an ever-open ear for Kjell T. Ring’s fast-track permits.'},
+  {id:'sindre',n:'Sindre Snusk',org:'Ring 2 Scooter & Coupe Crew',role:'Ruthless Challenger',x:19,y:84,col:'#fb7185',at:8,
+    bio:'Ice-cold upstart who scorns Børre’s suit meetings at Tjuvholmen and moves to seize the Ring 2 cash routes by force.'},
+  {id:'ola',n:'Ola Lovløs',org:'Akerselva Shadows · Sagene',role:'Code Robber',x:50,y:84,col:'#37d67a',at:10,
+    bio:'Lone wolf who whistles Grieg in the rain along Akerselva. Never touches working people — only robs couriers working for Kjell T. Ring and Sindre Snusk.'},
+  {id:'mona',n:'Mona Lekkasje',org:'Aftenblikk · Akersgata Night Desk',role:'Investigative Reporter',x:82,y:84,col:'#fde047',at:12,
+    bio:'Night-shift investigative journalist in Akersgata holding the rotary presses open until 05:00 for hard proof on Fjordvask Utvikling.'}];
+
+const EDGES=[
+  ['borre','ring','Cash bags'],['kari','borre','IMSI tap'],['aslak','kari','Gag order'],
+  ['svein','ring','Containers'],['borre','svein','Harbour couriers'],['lasse','ring','Zoning permits'],
+  ['aslak','lasse','Budget pact'],['kari','ring','Shell audit'],['sindre','borre','Turf war'],
+  ['ola','ring','Robbed vans'],['ola','sindre','Ambush'],['kari','mona','05:00 leak']];
+
+// ---------- 15 story chapters across 5 acts
+const CHAPTERS=[
+  // ACT I
+  {id:'w1',idx:0,act:1,n:'Twelve Burners',pay:45000,stars:2,kind:'stops',lim:165,peil:true,start:[835,190],car:'std',
+    node:'borre',tap:'[TAP #01] Børre Brekk: Toss the phone in Akerselva at the bridge. Never dial Tjuvholmen directly.',
+    sub:'Collect three hot burner drops across Grønland, Tøyen and Grünerløkka before Kari Spaner’s scanner van triangulates the signal',
+    brief:'Børre Brekk swaps prepaid SIM cards every forty-eight hours. An unmarked frequency van out of Grønland is sweeping the east-side towers tonight. Sweep the three kiosk drops at Grønland, Tøyen and Olaf Ryes plass, then dump the master handset by Akerselva before the signal lock hits 100%.',
+    pts:[
+      {x:920,y:240,n:'Burner Kiosk 1 · Grønland',r:20,stars:1,msg:'IMSI-catcher ping detected on Grønland tower!'},
+      {x:1282,y:982,n:'Burner Kiosk 2 · Tøyen',r:20,stars:2,msg:'Second handset cleared — scanner van closing in!'},
+      {x:546,y:1468,n:'Burner Kiosk 3 · Olaf Ryes plass',r:20,stars:2,msg:'All SIM cards pulled! Dump the phone by Akerselva!'},
+      {x:355,y:1060,n:'Akerselva Bridge Drop',r:22}]},
+  {id:'w2',idx:1,act:1,n:'The Broom Closet at Grønland',pay:55000,stars:1,kind:'tail',start:[860,170],car:'stealth',
+    node:'kari',tap:'[TAP #02] Kari Spaner: Six sports bags onto Filipstad pier, zero customs forms. And Henlegg tells me to write parking tickets?',
+    sub:'Switch off your headlights (L) and tail the dark unmarked sedan from Grønland to Filipstad without spooking the driver',
+    brief:'Someone sat outside Børre Brekk’s counting house for three hours with binoculars. Kill your headlights with L, keep a clean 35–170 m tail behind the dark sedan leaving Grønland, and see where it goes when the shift ends.',
+    foeStart:[775,145],foeCol:[.10,.13,.19],foeV:13.2,
+    wps:[[172,112],[-470,190],[-810,-65],[-1640,65]]},
+  {id:'w3',idx:2,act:1,n:'Decoy in Operatunnelen',pay:65000,stars:3,kind:'stops',lim:195,start:[54,552],car:'decoy',
+    node:'aslak',tap:'[TAP #03] Aslak Henlegg: Put blue lights on the evening news at Grønland, and keep your hands off the west-side developers.',
+    sub:'Draw Deputy Chief Aslak Henlegg’s PR sweep onto a red decoy car, break the helicopter lock in Operatunnelen and respray at Filipstad',
+    brief:'Deputy Chief Aslak Henlegg ordered a flashy street sweep for the TV cameras while freezing Kari Spaner’s financial warrants. Pull every patrol unit onto your bright red decoy coupé at Youngstorget, dive into Operatunnelen to blind the chopper, and vanish into Filipstad Dockyard.',
+    pts:[
+      {x:210,y:-265,n:'Operatunnelen Portal',r:42,needTun:true,stars:3,msg:'Inside Operatunnelen — helicopter searchlight blinded!'},
+      {x:-1760,y:95,n:'Filipstad Dockyard',r:16,shopId:'filipstad'}]},
+
+  // ACT II
+  {id:'w4',idx:3,act:2,n:'Svein Smuge’s Fog Shift',pay:75000,stars:3,kind:'fjord',start:[-1636,-420],
+    node:'svein',tap:'[TAP #04] Svein Smuge: Last container I wave through, Kjell. My crane crew loses everything if they shut the pier down.',
+    sub:'Pilot a speedboat from Tjuvholmen through thick fjord fog to Hovedøya and Lindøya, swap container manifests and dock at Aker Brygge',
+    brief:'Dock foreman Svein Smuge is in too deep: to save the crane union fund, he agreed to wave an unlogged feeder container past Filipstad gate. Take the moored speedboat at Tjuvholmen into the fog, collect the two waterproof manifest tubes off Hovedøya and Lindøya past Harbour Police, and slip into Aker Brygge Marina.',
+    crates:[
+      {x:-955,y:-1475,n:'Manifest Buoy 1 · Hovedøya',r:34},
+      {x:-2160,y:-1910,n:'Manifest Buoy 2 · Lindøya',r:34}],
+    drop:{x:-1193,y:-24,n:'Aker Brygge Marina',r:34}},
+  {id:'w5',idx:4,act:2,n:'The Missing Manifest',pay:85000,stars:3,kind:'intercept',start:[355,-760],car:'suv',
+    node:'ring',tap:'[TAP #05] Kjell T. Ring: Svein is getting sentimental. We build glass facades at Tjuvholmen, not charity shelters.',
+    sub:'Ram and stop the panicked shipping clerk’s van fleeing Sørenga before he hands Svein Smuge’s manifest to Police Command, then reach Loenga',
+    brief:'A nervous freight clerk copied Svein Smuge’s container log and bolted from Sørenga toward Grønland Police Station. Intercept and ram his van until he ditches the folder, snatch the manifest and get off the streets at Loenga Autolakk.',
+    foe:{ty:2,col:[.18,.24,.34],hp:90,v:14.5,spawn:[240,-390],wps:[[170,105],[680,165],[880,160],[460,820]]},
+    dropShop:'loenga'},
+  {id:'w6',idx:5,act:2,n:'Last Crane at Filipstad',pay:100000,stars:4,kind:'stops',lim:220,start:[-675,-95],car:'sports',
+    node:'svein',tap:'[TAP #06] Svein Smuge: Every krone went straight into Fjordvask Utvikling AS at Tjuvholmen! Ask Lasse Bestikk at City Hall!',
+    sub:'Race to Filipstad to extract dock foreman Svein Smuge before Kjell T. Ring’s cleaners silence him, and hide him at Sagene Garage',
+    brief:'Kjell T. Ring decided Svein Smuge knows too much and tipped off both his own cleaners and a 4-star tactical unit. Floor it to Filipstad Pier to pull Svein into the passenger seat, survive the 4-star roadblocks, and get him behind closed doors at Sagene Garage.',
+    pts:[
+      {x:-1715,y:85,n:'Svein Smuge · Filipstad Pier',r:22,stars:4,msg:'Svein Smuge aboard! All units converging on Filipstad!'},
+      {x:-180,y:2860,n:'Sagene Garage',r:16,shopId:'sagene'}]},
+
+  // ACT III
+  {id:'w7',idx:6,act:3,n:'Champagne Breakfast at Tjuvholmen',pay:95000,stars:2,kind:'tail',start:[-1565,-310],car:'stealth',
+    node:'lasse',tap:'[TAP #07] Lasse Bestikk: The rezoning passes Thursday, Kjell — provided my Holmenkollen renovation invoice gets settled in cash.',
+    sub:'Kill your lights (L) at Tjuvholmen and tail Kjell T. Ring’s Oslo Gold coupé to his clandestine midnight meeting with Lasse Bestikk',
+    brief:'Svein Smuge’s tip connects the dock cash straight to City Hall. Wait outside Fjordvask Utvikling AS at Tjuvholmen with headlights OFF (L), tail Kjell T. Ring’s gold sports coupé at 35–170 m past City Hall up to Solli plass, and record who climbs into his car.',
+    foeStart:[-1475,-235],foeCol:[.88,.60,.10],foeV:13.6,
+    wps:[[-1180,85],[-675,-95],[-980,460],[-1486,878]]},
+  {id:'w8',idx:7,act:3,n:'Briefcase Swap at Stortinget T',pay:110000,stars:4,kind:'transit',start:[-455,325],
+    node:'kari',tap:'[TAP #08] Kari Spaner: Thirty-eight million from east-side kiosks washed straight into Fjordvask concrete. Now we have paper.',
+    sub:'Snatch Fjordvask Utvikling’s shell-company ledger at Stortinget, ride the metro or tram 750 m underground, and deliver to Ensjø Body Shop',
+    brief:'Kari Spaner cannot subpoena Tjuvholmen without Aslak Henlegg tipping off City Hall — so you snatch Fjordvask Utvikling’s courier briefcase outside Stortinget yourself. Duck into Stortinget station (R), ride Ruter transit at least 750 m out of the cordon, boost a car and drop the ledger for Spaner at Ensjø Body Shop.',
+    dropShop:'ensjo'},
+  {id:'w9',idx:8,act:3,n:'Sindre Snusk Takes Ring 2',pay:125000,stars:4,kind:'intercept',start:[546,1468],car:'sports',
+    node:'sindre',tap:'[TAP #09] Sindre Snusk: Børre wears Italian loafers at Tjuvholmen now. The street belongs to whoever holds the asphalt.',
+    sub:'Chase down Sindre Snusk’s matte-black coupé after his raid on Børre Brekk at Grünerløkka, ram it off the road and reach Sagene Garage',
+    brief:'While Børre Brekk argues percentages with Kjell T. Ring, ruthless newcomer Sindre Snusk hits Børre’s counting room at Olaf Ryes plass and speeds off along Ring 2. Ram Sindre’s matte-black coupé until the boot pops open, grab the ledger and cash, and stash them at Sagene Garage.',
+    foe:{ty:0,col:[.06,.07,.09],hp:105,v:18.5,spawn:[490,1220],wps:[[-180,2200],[-1580,2150],[-1944,2235],[-558,1762]]},
+    dropShop:'sagene'},
+
+  // ACT IV
+  {id:'w10',idx:9,act:4,n:'Line 5 Between East and West',pay:120000,stars:3,kind:'stops',lim:215,start:[1282,982],car:'sports',
+    node:'borre',tap:'[TAP #10] Jonas (16): Same suits cheering police sweeps at Tøyen clink glasses with Kjell T. Ring on Aker Brygge.',
+    sub:'Pick up 16-year-old lookout Jonas at Tøyen, recover his camera phone at St. Hanshaugen and get him clear of the sweep at Majorstuen',
+    brief:'Sixteen-year-old scooter runner Jonas filmed Sindre Snusk meeting Kjell T. Ring’s security chief on the pier — and now both Sindre’s crew and Henlegg’s zero-tolerance raid are hunting him. Pick Jonas up at Tøyen, grab his stashed phone at St. Hanshaugen, break police line-of-sight and drop him safely at Majorstuen.',
+    pts:[
+      {x:1195,y:930,n:'Jonas · Tøyen Station',r:22,stars:2,msg:'Jonas in the car — fetch his stashed phone at St. Hanshaugen!'},
+      {x:-558,y:1762,n:'Stashed Phone · St. Hanshaugen',r:22,stars:3,msg:'Video secured! Lose line-of-sight and reach Majorstuen!'},
+      {x:-1944,y:2235,n:'Safe Transit · Majorstuen',r:24,needClearLos:true}]},
+  {id:'w11',idx:10,act:4,n:'Whistling Along Akerselva',pay:140000,stars:4,kind:'intercept',hijack:true,start:[-180,2860],car:'suv',
+    node:'ola',tap:'[TAP #11] Ola Lovløs: A man has got to have a code. I never rob working folks — only Kjell T. Ring.',
+    sub:'Team up with lone-wolf robber Ola Lovløs to ram Kjell T. Ring’s armoured weekly haul, hijack the van (E) and park it at Filipstad',
+    brief:'Whistling Grieg in the rain outside Sagene, lone-wolf stickup man Ola Lovløs offers a 50/50 split: Kjell T. Ring and Sindre Snusk are moving a full armoured van down from Ring 2 tonight. Ram the van until the guards bail out, jump in (E) to take the wheel yourself, smash past 4-star roadblocks and park it inside Filipstad Dockyard.',
+    foe:{ty:2,col:[.08,.16,.32],hp:110,v:14,spawn:[-220,1850],wps:[[-558,1762],[-880,488],[172,112],[-655,-60]]},
+    dropShop:'filipstad'},
+  {id:'w12',idx:11,act:4,n:'Dismissed for Lack of Evidence',pay:150000,stars:4,kind:'stops',lim:230,start:[904,156],car:'under',trophy:'spaner',
+    node:'aslak',tap:'[TAP #12] Aslak Henlegg: Detective Spaner’s unmarked car is unauthorized! Impound those wiretap drives before dawn!',
+    sub:'Drive Kari Spaner’s unmarked police car to Sentrum and Majorstuen stations to rescue the wiretap drives before Henlegg shreds them',
+    brief:'Aslak Henlegg just shut down Project Cross and ordered every Fjordvask wiretap drive shredded before tomorrow’s City Hall vote. Kari Spaner tosses you the keys to her unmarked police interceptor outside Grønland station. Hit Sentrum and Majorstuen stations to pull the backup drives, survive the 4-star APB Henlegg calls on you, and stash the car at Loenga Autolakk.',
+    pts:[
+      {x:-315,y:360,n:'Evidence Locker 1 · Sentrum Police',r:22,stars:3,msg:'Aslak Henlegg flagged Spaner’s unmarked sedan — 3-star APB!'},
+      {x:-1830,y:1790,n:'Evidence Locker 2 · Majorstuen Police',r:22,stars:4,msg:'Both master drives aboard! Get to Loenga Autolakk!'},
+      {x:740,y:-590,n:'Loenga Autolakk',r:16,shopId:'loenga'}]},
+
+  // ACT V
+  {id:'w13',idx:12,act:5,n:'The Villa in Holmenkollen',pay:175000,stars:4,kind:'intercept',start:[-1944,2235],car:'under',
+    node:'lasse',tap:'[TAP #13] Lasse Bestikk: Kjell?! Someone pulled the Fjordvask bank transfers! Where is the chopper you promised me?!',
+    sub:'In Spaner’s unmarked police car, intercept Zoning Chair Lasse Bestikk’s black SUV climbing toward Holmenkollen with the signed bribe ledger',
+    brief:'Tipped off from inside Police Command, Committee Chair Lasse Bestikk is racing up toward his Holmenkollen villa to burn the signed Fjordvask kickback agreements. Push Kari Spaner’s unmarked interceptor uphill from Majorstuen, ram Bestikk’s black SUV to a standstill, seize the folder and deliver it to Spaner at Frogner Park.',
+    foe:{ty:1,col:[.05,.06,.08],hp:115,v:17.2,spawn:[-2350,2750],wps:[[-3100,3700],[-3920,4860],[-4672,6055]]},
+    dropPt:{x:-2490,y:1528,n:'Kari Spaner · Frogner Park',r:24}},
+  {id:'w14',idx:13,act:5,n:'Rooftop at Tjuvholmen',pay:200000,stars:5,kind:'airlift',start:[134,-282],
+    node:'ring',tap:'[TAP #14] Kjell T. Ring: What do you mean a blackout chopper took my bond case?! I am a waterfront visionary!',
+    sub:'Lift off by helicopter from the Opera House roof, snatch Kjell T. Ring’s bearer-bond briefcase at Tjuvholmen and land in Frogner Park',
+    brief:'With Lasse Bestikk flipped, Kjell T. Ring is clearing out his Tjuvholmen penthouse safe before boarding a private boat out of the fjord. Lift off from the Opera House roof in the blackout chopper, drop onto Tjuvholmen quay to snatch Kjell’s bearer-bond briefcase under a 5-star helicopter scramble, and land in Frogner Park.',
+    pick:{x:-1590,y:-345,n:'Kjell T. Ring’s Penthouse Quay · Tjuvholmen',r:42},
+    land:{x:-2496,y:1532,n:'Kari Spaner · Frogner Park',r:48}},
+  {id:'w15',idx:14,act:5,n:'Press Deadline 05:00',pay:350000,stars:5,kind:'stops',lim:280,start:[-4675,6060],car:'ringgt',trophy:'ring',epilogue:true,
+    node:'mona',tap:'[TAP #15] Mona Lekkasje: Front page locked: "FJORDFRONT & CITY HALL WIRETAPS". Let the rotary presses roll!',
+    sub:'Race Kjell T. Ring’s seized Gold GT from Holmenkollen through a 5-star Delta blockade to Mona Lekkasje in Akersgata before 05:00, then escape at Bygdøynes',
+    brief:'04:55 AM. Aslak Henlegg threw every 5-star Delta SUV, roadblock unit and searchlight chopper across Oslo to stop the files reaching the morning paper. Tear down from Holmenkollen in Kjell T. Ring’s seized Gold GT, deliver the full Fjordvask dossier to reporter Mona Lekkasje in Akersgata before the 05:00 rotary press deadline, then vanish out the fjord from Bygdøynes Pier.',
+    pts:[
+      {x:-245,y:485,n:'Mona Lekkasje · Akersgata Press Desk',r:24,stars:5,msg:'Dossier delivered to Akersgata! Presses rolling — escape to Bygdøynes Pier!'},
+      {x:-2745,y:-685,n:'Dawn Boat · Bygdøynes Pier',r:24}]}];
+
+let W=null;
+
+function clearedCount(){return CHAPTERS.filter(c=>mem.wire.done[c.id]).length}
+function isUnlocked(ch){return ch.idx===0||!!mem.wire.done[CHAPTERS[ch.idx-1].id]}
+function nextChapter(){return CHAPTERS.find(c=>!mem.wire.done[c.id])||CHAPTERS[CHAPTERS.length-1]}
+function reset(){W=null}
+
+// ---------- Spawn helper for chapter starting vehicles
+function makeChapterCar(kind){
+  if(kind==='under')return{ty:0,c:[.09,.12,.18],br:0,police:true,under:true,grip:1.25,q:C.UNDER_Q,label:'undercover sedan',noirBody:100,gName:'Spaner Unmarked'};
+  if(kind==='ringgt')return{ty:0,c:[.88,.60,.10],br:0,grip:1.25,turbo:true,q:C.PROTO_Q,label:'prototype GT',noirBody:100,gName:'Ring Gold GT'};
+  if(kind==='stealth')return{ty:0,c:[.08,.10,.14],br:0,dark:true,grip:1.25,q:C.SPORTS_Q,label:'night sedan',noirBody:100};
+  if(kind==='decoy')return{ty:0,c:[.90,.08,.14],br:0,q:C.SPORTS_Q,label:'getaway car',noirBody:100,wireId:'decoy'};
+  if(kind==='sports')return{ty:0,c:[.10,.14,.24],br:0,q:C.SPORTS_Q,label:'tuned getaway car',noirBody:100};
+  if(kind==='suv')return{ty:1,c:[.08,.09,.12],br:0,label:'heavy SUV',noirBody:100};
+  return{ty:0,c:[.14,.18,.26],br:0,q:C.SPORTS_Q,label:'night sedan',noirBody:100};
+}
+
+// ---------- Start menu: Campaign list & Interactive Corkboard ("Tavla")
+function renderList(box){
+  box.textContent='';
+  const bar=el('div','wireIntro');
+  const doneN=clearedCount(),nxt=nextChapter();
+  const txt=el('div','');
+  txt.append(el('strong','','Line 0 · The Kjell T. Ring Case'),el('small','',`${doneN} / ${CHAPTERS.length} ${tr('chapters cleared')}`));
+  const bBtn=el('button','boardBtn','The Wire Board');bBtn.type='button';
+  bBtn.onclick=()=>openBoard();
+  bar.append(txt,bBtn);box.append(bar);
+
+  for(const act of ACTS){
+    const hdr=el('div','actHdr');
+    hdr.append(el('b','',tr(act.n)),el('span','',act.place));
+    box.append(hdr);
+    for(const ch of CHAPTERS.filter(x=>x.act===act.id)){
+      const rec=mem.wire.done[ch.id],open=isUnlocked(ch);
+      const b=el('button','heist'+(ch.id===nxt.id&&!rec?' next':''));b.type='button';
+      b.disabled=!st.ready||!open;
+      const info=el('div','');
+      info.append(el('strong','',open?ch.n:'Classified Lead'),el('small','',open?ch.sub:'Clear the previous chapter on Line 0 to unlock this wiretap.'));
+      const meta=el('div','meta');
+      meta.append(el('span','pay',kr(ch.pay)),el('span','heat','★'.repeat(ch.stars)+'☆'.repeat(5-ch.stars)));
+      if(rec)meta.append(el('span','done',tr('Cleared')+' · '+fmt(rec.t)));
+      else if(!open)meta.append(el('span','lock',tr('Locked')));
+      b.append(el('b','',ch.idx+1),info,meta);
+      b.onclick=()=>briefChapter(ch);
+      box.append(b);
+    }
+  }
+}
+
+function openBoard(focusId){
+  const wasPlaying=st.playing;if(wasPlaying)st.hold=true;
+  if(focusId)mem.wire.sel=focusId;
+  const maxIdx=Math.max(0,...CHAPTERS.map(c=>mem.wire.done[c.id]?c.idx+1:0));
+  const closeBoard=()=>{
+    $('card')?.classList.remove('boardCard');
+    card(null);if(wasPlaying)st.hold=false;
+  };
+  const draw=()=>{
+    const t0=performance.now();
+    card(c=>{
+      c.classList.add('boardCard');
+      c.append(
+        el('p','over','Project Cross · Grønland Basement Wiretap'),
+        el('h2','','The Wire Board · Line 0'),
+        el('p','dim',`${clearedCount()} / ${CHAPTERS.length} ${tr('chapters cleared')} · ${tr('Click any suspect or official to inspect intercepted wiretaps.')}`));
+
+      const wrap=el('div','cork');
+      const svgNS='http://www.w3.org/2000/svg',svg=document.createElementNS(svgNS,'svg');
+      svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('preserveAspectRatio','none');
+      const byId=Object.fromEntries(NODES.map(n=>[n.id,n]));
+      for(const[aId,bId]of EDGES){
+        const a=byId[aId],b=byId[bId];if(!a||!b)continue;
+        const rev=maxIdx>=Math.max(a.at,b.at);
+        const ln=document.createElementNS(svgNS,'line');
+        ln.setAttribute('x1',a.x);ln.setAttribute('y1',a.y);ln.setAttribute('x2',b.x);ln.setAttribute('y2',b.y);
+        ln.setAttribute('stroke',rev?'rgba(255,68,56,.72)':'rgba(148,163,184,.18)');
+        ln.setAttribute('stroke-width',rev?'0.65':'0.35');
+        if(!rev)ln.setAttribute('stroke-dasharray','1.4 1.4');
+        svg.append(ln);
+      }
+      wrap.append(svg);
+
+      for(const nd of NODES){
+        const open=maxIdx>=nd.at;
+        const p=el('button','pinNode'+(mem.wire.sel===nd.id?' on':'')+(!open?' locked':''));p.type='button';
+        p.style.left=nd.x+'%';p.style.top=nd.y+'%';
+        p.style.setProperty('--nc',open?nd.col:'#475569');
+        const dot=el('i',''),nm=el('strong','',open?nd.n:'???'),rl=el('small','',open?tr(nd.role):tr('Classified'));
+        if(open)nm.setAttribute('data-notr','1');
+        p.append(dot,nm,rl);
+        p.onclick=()=>{if(!open)return;mem.wire.sel=nd.id;keep();draw()};
+        wrap.append(p);
+      }
+      c.append(wrap);
+
+      const sel=byId[mem.wire.sel]||NODES[0],selOpen=maxIdx>=sel.at;
+      const box=el('div','tapDossier');
+      const hd=el('div','tapHead');
+      const titleEl=el('strong','',selOpen?sel.n:tr('Classified'));
+      if(selOpen)titleEl.setAttribute('data-notr','1');
+      hd.append(titleEl,el('span','',selOpen?tr(sel.org):''));
+      box.append(hd,el('p','',selOpen?tr(sel.bio):tr('Clear more chapters on Line 0 to identify this link.')));
+
+      const taps=CHAPTERS.filter(ch=>ch.node===sel.id&&(mem.wire.done[ch.id]||ch.idx===0&&sel.at===0));
+      if(selOpen&&taps.length){
+        const ul=el('div','tapLogs');
+        for(const t of taps)ul.append(el('div','tapLine',tr(t.tap)));
+        box.append(ul);
+      }
+      c.append(box);
+
+      const B=el('div','btns');
+      const nxt=nextChapter();
+      if(st.ready&&!wasPlaying&&nxt){
+        const go=el('button','pri');
+        go.append(el('kbd','','Enter'),el('span','',`${tr('Play Chapter')} ${nxt.idx+1}: ${tr(nxt.n)}`));
+        go.onclick=()=>{closeBoard();briefChapter(nxt)};
+        B.append(go);
+      }
+      const cl=el('button','sec','Close');cl.onclick=closeBoard;B.append(cl);c.append(B);
+      return k=>{
+        if(k==='Escape'&&performance.now()-t0>180){closeBoard();return true}
+        if((k==='Enter'||k==='Space')&&!wasPlaying&&st.ready&&nxt&&performance.now()-t0>220){closeBoard();briefChapter(nxt);return true}
+      };
+    });
+  };
+  draw();
+  return true;
+}
+
+// ---------- Briefing, Launch, Step, Rendering & Finale Epilogue
+function briefChapter(ch){
+  if(!st.ready)return;C.ensurePlaces();
+  if(He.on)He.stop();if(Fn.on())Fn.stop();
+  clearPursuit();G.heist=null;G.shift=null;G.vig=null;G.event=null;G.jump=null;
+  W={ch};S.mode='wbrief';
+  enter();st.hold=true;panel(null);
+  const rec=mem.wire.done[ch.id],act=ACTS.find(a=>a.id===ch.act),t0=performance.now();
+  card(c=>{
+    c.classList.remove('boardCard');
+    c.append(
+      el('p','over',`${tr(act?.n||'Line 0')} · ${tr('Chapter')} ${ch.idx+1}/${CHAPTERS.length} · `+'★'.repeat(ch.stars)),
+      el('h2','',ch.n),
+      el('p','ask',tr('Payout')+': '+kr(ch.pay)+(rec?' · '+tr('Best time')+': '+fmt(rec.t):'')),
+      el('p','rules',ch.brief),
+      el('div','tapLine',ch.tap));
+    const B=el('div','btns'),go=el('button','pri'),bd=el('button','sec','The Wire Board'),m=el('button','sec','Menu');
+    go.append(el('kbd','','Enter'),el('span','','Start chapter'));
+    go.onclick=()=>startChapter(ch);bd.onclick=()=>openBoard(ch.node);m.onclick=toMenu;
+    B.append(go,bd,m);c.append(B);
+    return k=>{if((k==='Enter'||k==='Space')&&performance.now()-t0>250){startChapter(ch);return true}};
+  });
+}
+
+function startChapter(ch){
+  C.ensurePlaces();
+  if(He.on)He.stop();if(Fn.on())Fn.stop();
+  $('card')?.classList.remove('boardCard');
+  clearPursuit();card(null);panel(null);
+  G.heist=null;G.shift=null;G.vig=null;G.event=null;G.jump=null;G.body=100;
+  S.mode='wire';st.hold=false;st.free=null;st.zoom=1;
+  enter();
+  pl.reset();city.clear();O.restock();
+  st.light=2;st.wx=ch.kind==='fjord'?2:1;st.snow=false;O.showLayer?.();
+  armPlayerHooks();
+
+  const shops=C.SHOPS();
+  W={ch,t:0,lim:ch.lim||0,step:0,spook:0,lostT:0,peil:0,warnT:0,foe:null,pts:[],crates:[],rodeTransit:false,origin:null};
+
+  if(ch.kind==='stops'){
+    const s=snapRoad(ch.start[0],ch.start[1],160);
+    Object.assign(pl,{x:s.x,y:s.y,z:0,a:s.a,vx:0,vy:0,om:0,jump:true,puff:1,car:makeChapterCar(ch.car)});
+    city.siren=!!(pl.car.police&&!pl.car.dark);
+    W.pts=ch.pts.map(p=>{
+      if(p.shopId){const sh=shops.find(w=>w.id===p.shopId)||shops[0];return{...p,x:sh.x,y:sh.y,n:sh.n}}
+      if(p.needTun)return{...p};
+      const q=snapRoad(p.x,p.y,150);return{...p,x:q.x,y:q.y};
+    });
+    if(ch.id==='w3')addHeat(3,'Decoy coupé speeding from Youngstorget — all units pursue!',3);
+    else if(ch.id==='w15'){
+      mem.spikes=Math.max(mem.spikes||0,3);mem.smoke=Math.max(mem.smoke||0,3);keep();
+      addHeat(5,'Code Red from Deputy Chief Henlegg! Stop that Gold GT before it reaches Akersgata!',5);
+    }else setRadio(ch.tap,true);
+  }
+  else if(ch.kind==='tail'){
+    const s=snapRoad(ch.start[0],ch.start[1],150),fs=snapRoad(ch.foeStart[0],ch.foeStart[1],150);
+    Object.assign(pl,{x:s.x,y:s.y,z:0,a:Math.atan2(fs.y-s.y,fs.x-s.x),vx:0,vy:0,om:0,jump:true,puff:1,car:makeChapterCar('stealth')});
+    const wps=ch.wps.map(p=>snapRoad(p[0],p[1],160));
+    W.foe={x:fs.x,y:fs.y,z:0,a:fs.a,vx:0,vy:0,v:9,om:0,br:0,roll:0,pitch:0,tun:false,ty:0,c:ch.foeCol.slice(),hp:120,maxHp:120,topV:ch.foeV||13.4,wps,wi:0,rt:null,ri:0,rtT:.05,done:false};
+    setRadio('Keep headlights OFF (L) and stay 35–175 m behind target vehicle',true);
+  }
+  else if(ch.kind==='fjord'){
+    pl.place(ch.start[0],ch.start[1]);pl.jump=true;G.autoBoat=true;
+    W.crates=ch.crates.map(c=>({...c,done:false}));
+    W.drop={...ch.drop};
+    addHeat(3,'Unlit boat off Filipstad in the fog — Harbour Police alerted',3);
+  }
+  else if(ch.kind==='intercept'){
+    const s=snapRoad(ch.start[0],ch.start[1],150),fs=snapRoad(ch.foe.spawn[0],ch.foe.spawn[1],160);
+    Object.assign(pl,{x:s.x,y:s.y,z:0,a:Math.atan2(fs.y-s.y,fs.x-s.x),vx:0,vy:0,om:0,jump:true,puff:1,car:makeChapterCar(ch.car)});
+    city.siren=!!(pl.car.police&&!pl.car.dark);
+    const wps=ch.foe.wps.map(p=>snapRoad(p[0],p[1],180));
+    W.foe={x:fs.x,y:fs.y,z:0,a:fs.a,vx:0,vy:0,v:11,om:0,br:0,roll:0,pitch:0,tun:false,ty:ch.foe.ty,c:ch.foe.col.slice(),hp:ch.foe.hp,maxHp:ch.foe.hp,topV:ch.foe.v,wps,wi:0,rt:null,ri:0,rtT:.05,stopped:false};
+    if(ch.dropShop){const sh=shops.find(w=>w.id===ch.dropShop)||shops[0];W.drop={x:sh.x,y:sh.y,n:sh.n,r:16,shopId:sh.id}}
+    else if(ch.dropPt){const q=snapRoad(ch.dropPt.x,ch.dropPt.y,150);W.drop={...ch.dropPt,x:q.x,y:q.y}}
+    setRadio('Target vehicle rolling — ram it until it halts!',true);
+  }
+  else if(ch.kind==='transit'){
+    const s=snapRoad(ch.start[0],ch.start[1],110),sh=shops.find(w=>w.id===ch.dropShop)||shops[1];
+    pl.place(s.x,s.y);pl.jump=true;
+    W.origin={x:s.x,y:s.y};W.rodeTransit=false;
+    W.station={x:-459,y:313,n:'Stortinget Station (R)',r:24};
+    W.drop={x:sh.x,y:sh.y,n:sh.n,r:16,shopId:sh.id};
+    addHeat(4,'Fjordvask courier robbed outside Stortinget! Chopper overhead!',4);
+  }
+  else if(ch.kind==='airlift'){
+    S.heistHeli=true;
+    pl.place(ch.start[0],ch.start[1]);pl.jump=true;G.autoHeli=true;
+    W.pick={...ch.pick};W.land={...ch.land};
+    setRadio('Chopper idling on Opera roof — lift off toward Kjell T. Ring’s penthouse at Tjuvholmen',true);
+  }
+  say(`${tr('Chapter')} ${ch.idx+1}: ${tr(ch.n)}`,2800);
+}
+
+function failChapter(why){
+  if(!W)return;
+  const ch=W.ch;
+  if(typeof Sound!=='undefined')Sound.busted?.();
+  if(He.on)He.stop();if(Fn.on())Fn.stop();
+  clearPursuit();S.mode='wfail';st.hold=true;
+  if(st.map)O.act.map(false);
+  const t0=performance.now();
+  card(c=>{
+    c.classList.remove('boardCard');
+    c.append(
+      el('p','over','Line 0 · Lead Compromised'),
+      el('h2','','Wiretap blown'),
+      el('p','',tr(why)),
+      el('p','dim',tr(ch.n)));
+    const B=el('div','btns'),r=el('button','pri','Retry chapter'),m=el('button','sec','Menu');
+    r.onclick=()=>startChapter(ch);m.onclick=toMenu;
+    B.append(r,m);c.append(B);
+    return k=>{if((k==='Enter'||k==='Space')&&performance.now()-t0>500){startChapter(ch);return true}};
+  });
+}
+
+function finishChapter(){
+  if(!W)return;
+  const ch=W.ch;
+  if(typeof Sound!=='undefined')Sound.noirWin?.();
+  if(He.on)He.stop();if(Fn.on())Fn.stop();
+  const t=Math.max(1,Math.round(W.t)),prev=mem.wire.done[ch.id];
+  const best=!prev||t<prev.t;
+  mem.cash=(mem.cash||0)+ch.pay;
+  mem.wire.done[ch.id]={t:best?t:prev.t,pay:ch.pay};
+  mem.wire.sel=ch.node||mem.wire.sel;
+  let unlocked='';
+  if(ch.trophy==='spaner'&&!(mem.garage||[]).some(x=>x.id===SPANER_TROPHY.id)){stashSpec(SPANER_TROPHY);unlocked=SPANER_TROPHY.n}
+  if(ch.trophy==='ring'&&!(mem.garage||[]).some(x=>x.id===RING_TROPHY.id)){stashSpec(RING_TROPHY);unlocked=RING_TROPHY.n}
+  keep();
+  clearPursuit();S.mode='wdone';st.hold=true;
+  if(st.map)O.act.map(false);
+  const nxt=CHAPTERS[ch.idx+1]||null,t0=performance.now();
+  card(c=>{
+    c.classList.remove('boardCard');
+    c.append(
+      el('p','over',ch.epilogue?'Dawn Over Oslo · Case Closed & Reopened':'Line 0 · Chapter Cleared'),
+      el('h2','',ch.epilogue?'The Game Is The Game':kr(ch.pay)),
+      el('p','',`${tr(ch.n)} — ${fmt(t)}${best&&prev?' ('+tr('new best')+')':''} · +${kr(ch.pay)}`),
+      el('div','tapLine',ch.tap));
+    if(ch.epilogue){
+      c.append(el('p','rules','Morning papers hit every kiosk from Grønland to Frogner. Kjell T. Ring posts bail before lunch with three lawyers. Lasse Bestikk takes "family leave" from City Hall. Aslak Henlegg is promoted to a national directorate, Kari Spaner pins a fresh photo onto her basement corkboard — and out in the fjord fog, another unlogged container ship glides past Hovedøya.'));
+    }
+    if(unlocked)c.append(el('p','ask',tr('Unlocked in Safehouse Garage')+': '+tr(unlocked)));
+    const B=el('div','btns');
+    if(nxt){
+      const nb=el('button','pri');
+      nb.append(el('kbd','','Enter'),el('span','',`${tr('Next')}: ${tr(nxt.n)}`));
+      nb.onclick=()=>briefChapter(nxt);B.append(nb);
+    }
+    const bd=el('button',nxt?'sec':'pri','The Wire Board'),m=el('button','sec','Menu');
+    bd.onclick=()=>openBoard(ch.node);m.onclick=toMenu;
+    B.append(bd,m);c.append(B);
+    return k=>{if((k==='Enter'||k==='Space')&&performance.now()-t0>550){if(nxt)briefChapter(nxt);else openBoard(ch.node);return true}};
+  });
+}
+
+function onVehicleEntered(wireId){
+  if(!W||S.mode!=='wire')return;
+  if(wireId==='wirevan'&&W.ch.hijack&&W.step===0){
+    W.step=1;W.foe=null;
+    addHeat(4,'Armoured syndicate van hijacked at Sagene — roadblocks authorized!',4);
+    say(tr('Ola Lovløs: Clean hit! Park that van inside Filipstad Dockyard!'),3400);
+  }
+}
+
+function atWorkshop(s){
+  if(!W||S.mode!=='wire')return false;
+  const ch=W.ch;
+  if(ch.kind==='stops'){
+    const p=W.pts[W.step];
+    if(p&&p.shopId===s.id){finishChapter();return true}
+  }else if(ch.kind==='intercept'&&W.step===1&&W.drop?.shopId===s.id){
+    if(ch.hijack&&pl.car?.wireId!=='wirevan'){say(tr('You need the hijacked armoured van to finish!'),2400);return true}
+    finishChapter();return true;
+  }else if(ch.kind==='transit'&&W.step===1&&W.drop?.shopId===s.id){
+    if(G.los&&G.cops.some(c=>hyp(c.x-pl.x,c.y-pl.y)<55)){say(tr('Too hot! Shake the patrol car right behind you first'),2400);return true}
+    finishChapter();return true;
+  }
+  return false;
+}
+
+function step(dt){
+  if(!W||S.mode!=='wire')return;
+  const ch=W.ch;W.t+=dt;
+  if(W.warnT>0)W.warnT-=dt;
+  if(W.lim>0&&W.t>=W.lim){failChapter('Time ran out before the drop was completed.');return}
+
+  if(ch.kind==='stops'){
+    if(ch.peil){
+      const sp=hyp(pl.vx,pl.vy);
+      W.peil=clamp(W.peil+dt*(pl.tun?-18:sp<4?9:3.2),0,100);
+      if(W.peil>=100){failChapter('Police IMSI-catcher triangulated your burner signal!');return}
+    }
+    const p=W.pts[W.step];if(!p)return;
+    const hit=p.needTun?(pl.tun||hyp(p.x-pl.x,p.y-pl.y)<p.r):hyp(p.x-pl.x,p.y-pl.y)<p.r&&(!p.shopId||hyp(pl.vx,pl.vy)<5.5);
+    if(hit){
+      if(p.needClearLos&&G.stars>0&&G.los){
+        if(W.warnT<=0){W.warnT=2.4;say(tr('Break police line-of-sight before making the drop!'),2200)}
+        return;
+      }
+      if(ch.id==='w12'&&!pl.car?.under){
+        if(W.warnT<=0){W.warnT=2.4;say(tr('Bring Kari Spaner’s unmarked police car to load the drives!'),2400)}
+        return;
+      }
+      W.peil=Math.max(0,W.peil-45);
+      if(p.stars)addHeat(1,p.msg||ch.n,p.stars);
+      else if(p.msg)say(tr(p.msg),2800);
+      if(typeof Sound!=='undefined')Sound.safe?.();
+      W.step++;
+      if(W.step>=W.pts.length)finishChapter();
+    }
+  }
+  else if(ch.kind==='tail'){
+    const F=W.foe;if(!F)return;
+    const wp=F.wps[F.wi],last=F.wi>=F.wps.length-1;
+    if(wp&&hyp(wp.x-F.x,wp.y-F.y)<26){
+      if(last){finishChapter();return}
+      F.wi++;
+    }
+    stepAICar(F,dt);
+    const d=hyp(F.x-pl.x,F.y-pl.y),lit=!!(pl.car&&!light(pl.car)&&!pl.car.dark);
+    if(d<30||d<62&&lit){
+      W.spook=Math.min(100,W.spook+dt*(d<20?38:lit?25:14));
+      if(W.warnT<=0){W.warnT=2.2;say(tr(lit?'Kill your headlights (L) — target sees your beams!':'Too close! Ease off the throttle!'),2000)}
+    }else W.spook=Math.max(0,W.spook-dt*11);
+    if(d>240){
+      W.lostT+=dt;
+      if(W.warnT<=0){W.warnT=2.4;say(tr('Target pulling away — close the gap!'),2000)}
+    }else W.lostT=Math.max(0,W.lostT-dt*2);
+    if(W.spook>=100){failChapter('You spooked the target vehicle and blew the surveillance!');return}
+    if(W.lostT>=18){failChapter('You lost the target vehicle in Oslo traffic.');return}
+  }
+  else if(ch.kind==='fjord'){
+    if(G.autoBoat&&!Fn.on()){G.autoBoat=false;Fn.use()}
+    let left=0;
+    for(const c of W.crates){
+      if(!c.done&&hyp(c.x-pl.x,c.y-pl.y)<c.r){
+        c.done=true;
+        if(typeof Sound!=='undefined')Sound.safe?.();
+        say(tr('Container manifest tube secured!'),2400);
+      }
+      if(!c.done)left++;
+    }
+    if(left===0&&hyp(W.drop.x-pl.x,W.drop.y-pl.y)<W.drop.r){
+      finishChapter();
+    }
+  }
+  else if(ch.kind==='intercept'){
+    if(W.step===0&&W.foe){
+      const F=W.foe;
+      if(!F.stopped){
+        stepAICar(F,dt);
+        if(pl.car&&!light(pl.car)&&!!pl.tun===!!F.tun&&hyp(pl.x-F.x,pl.y-F.y)<9.5){
+          const me={x:pl.x,y:pl.y,a:pl.a,vx:pl.vx,vy:pl.vy,om:pl.om,ty:pl.car.ty};
+          const h2=touch2(me,F);
+          if(h2){
+            const j=collide(me,F,{...h2},false,.22);
+            pl.x=me.x;pl.y=me.y;pl.vx=me.vx;pl.vy=me.vy;pl.om=me.om;
+            pl.shake=Math.max(pl.shake,Math.min(1,j/9));
+            F.hp=Math.max(0,F.hp-Math.max(12,j*6.8));
+            C.onCarKnock(j*.34,'the target vehicle');
+            for(let k=0;k<5;k++)G.puffs.push({x:F.x+(Math.random()-.5)*1.4,y:F.y+(Math.random()-.5)*1.4,z:F.z+.4,vx:(Math.random()-.5)*2,vy:(Math.random()-.5)*2,vz:1.3,t:0,life:.6,fire:k<2});
+            if(G.stars<ch.stars)addHeat(1,'High-speed interception reported on '+streetNear(F.x,F.y)+'!',Math.min(ch.stars,G.stars+1));
+          }
+        }
+        if(F.hp<=0){
+          F.stopped=true;F.v=0;F.vx=F.vy=0;
+          if(ch.hijack){
+            city.idle.push({ty:2,c:F.c.slice(),x:F.x,y:F.y,z:F.z,a:F.a,v:0,vx:0,vy:0,om:0,dyn:0,tun:F.tun,roll:0,pitch:0,br:1,q:C.VAN_Q,label:'armoured van',wireId:'wirevan',noirBody:100});
+            if(typeof Sound!=='undefined')Sound.safe?.();
+            say(tr('Guards bailed out! Get out (E) and hijack the armoured van!'),3400);
+          }else{
+            city.idle.push({ty:F.ty,c:[.15,.16,.18],x:F.x,y:F.y,z:F.z,a:F.a,v:0,vx:0,vy:0,om:0,dyn:.5,tun:F.tun,roll:0,pitch:0,locked:true});
+            W.step=1;W.foe=null;
+            addHeat(1,'Evidence snatched from disabled vehicle!',ch.stars);
+            if(typeof Sound!=='undefined')Sound.safe?.();
+            say(tr('Target halted & documents secured! Head to extraction!'),3200);
+          }
+        }
+      }
+    }else if(W.step===1&&W.drop){
+      if(hyp(W.drop.x-pl.x,W.drop.y-pl.y)<W.drop.r&&hyp(pl.vx,pl.vy)<5){
+        if(ch.hijack&&pl.car?.wireId!=='wirevan'){say(tr('You need the hijacked armoured van to finish!'),2400);return}
+        finishChapter();
+      }
+    }
+  }
+  else if(ch.kind==='transit'){
+    if(W.step===0){
+      if(pl.ride)W.rodeTransit=true;
+      if(W.rodeTransit&&W.origin&&hyp(pl.x-W.origin.x,pl.y-W.origin.y)>=750){
+        W.step=1;
+        if(typeof Sound!=='undefined')Sound.safe?.();
+        setRadio('Suspect slipped underground on Ruter transit!',true);
+        say(tr('Out of the ring! Hop off at the next stop, boost a car and reach Ensjø Body Shop!'),3400);
+      }
+    }else if(W.drop&&!pl.ride&&hyp(W.drop.x-pl.x,W.drop.y-pl.y)<W.drop.r&&hyp(pl.vx,pl.vy)<5){
+      if(G.los&&G.cops.some(c=>hyp(c.x-pl.x,c.y-pl.y)<55))say(tr('Too hot! Shake the patrol car right behind you first'),2400);
+      else finishChapter();
+    }
+  }
+  else if(ch.kind==='airlift'){
+    if(G.autoHeli&&(world.tile(134,-282)||W.t>.55)){
+      G.autoHeli=false;
+      const z=Math.max(...[[0,0],[2,0],[-2,0],[0,2],[0,-2]].map(([a,b])=>world.top(134+a,-282+b)));
+      He.board({k:'noir_heli',x:134,y:-282,z,a:2.45});
+    }
+    if(He.on&&He.G.end>1.35){const w=He.G.why||'The getaway helicopter crashed';He.stop();C.onWrecked(w);return}
+    if(W.step===0){
+      const g=W.pick;
+      if(g&&hyp(g.x-pl.x,g.y-pl.y)<g.r&&(!He.on||He.G.down||He.G.z-world.top(He.G.x,He.G.y)<9&&Math.abs(He.G.v)<7)){
+        W.step=1;
+        if(typeof Sound!=='undefined')Sound.safe?.();
+        addHeat(5,'Blackout helicopter snatched Kjell T. Ring’s bond case at Tjuvholmen!',5);
+        say(tr('Bearer bonds aboard! Fly low to Frogner Park and set the chopper down!'),3400);
+      }
+    }else{
+      const g=W.land;
+      if(g&&hyp(g.x-pl.x,g.y-pl.y)<g.r&&(He.on&&He.G.down||!He.on&&!G.autoHeli&&hyp(pl.vx,pl.vy)<4)){
+        finishChapter();
+      }
+    }
+  }
+}
+
+function goals(){
+  if(!W||S.mode!=='wire')return[];
+  const ch=W.ch,L=[];
+  if(ch.kind==='stops'){
+    const p=W.pts[W.step];
+    if(p)L.push({x:p.x,y:p.y,col:W.step===W.pts.length-1?'#f5b82e':'#ff4438',lbl:p.n});
+  }else if(ch.kind==='tail'&&W.foe){
+    const d=Math.round(hyp(W.foe.x-pl.x,W.foe.y-pl.y));
+    L.push({x:W.foe.x,y:W.foe.y,col:'#38b6ff',lbl:`Tail discretely (${d} m)`});
+  }else if(ch.kind==='fjord'){
+    const rem=W.crates.filter(c=>!c.done);
+    if(rem.length)for(const c of rem)L.push({x:c.x,y:c.y,col:'#ff4438',lbl:c.n});
+    else if(W.drop)L.push({x:W.drop.x,y:W.drop.y,col:'#f5b82e',lbl:W.drop.n});
+  }else if(ch.kind==='intercept'){
+    if(W.step===0&&W.foe)L.push({x:W.foe.x,y:W.foe.y,col:'#ff4438',lbl:W.foe.stopped?'Hijack Armoured Van (E)':`Intercept Target (${Math.max(1,Math.ceil(W.foe.hp/W.foe.maxHp*100))}%)`});
+    else if(W.drop)L.push({x:W.drop.x,y:W.drop.y,col:'#f5b82e',lbl:W.drop.n});
+  }else if(ch.kind==='transit'){
+    if(W.step===0){
+      const left=W.origin?Math.max(0,750-hyp(pl.x-W.origin.x,pl.y-W.origin.y)):750;
+      if(pl.ride&&W.drop)L.push({x:W.drop.x,y:W.drop.y,col:'#ff4438',lbl:`Ride transit (${km(left)})`});
+      else if(W.station)L.push({x:W.station.x,y:W.station.y,col:'#ff4438',lbl:W.station.n});
+    }else if(W.drop)L.push({x:W.drop.x,y:W.drop.y,col:'#f5b82e',lbl:W.drop.n});
+  }else if(ch.kind==='airlift'){
+    const g=W.step===0?W.pick:W.land;
+    if(g)L.push({x:g.x,y:g.y,col:W.step===1?'#f5b82e':'#ff4438',lbl:g.n});
+  }
+  return L;
+}
+
+function frame({add,beams,li,see,cx,cy,nt}){
+  if(!W||S.mode!=='wire')return;
+  const F=W.foe;
+  if(F&&!F.stopped&&!!F.tun===!!pl.tun&&see(F.x,F.y)){
+    add(F.ty,F.x,F.y,F.z,F.a,F.c,F.br,F.roll,F.pitch);
+    beams(F.x,F.y,F.a,F.ty,F.br);
+    const tail=W.ch.kind==='tail';
+    li.push(F.x-cx,F.y-cy,13,0,(tail?.25:1.2)*nt,(tail?.72:.22)*nt,(tail?1.3:.14)*nt,0);
+  }
+  if(W.ch.kind==='fjord'&&!pl.tun){
+    for(const c of W.crates)if(!c.done&&see(c.x,c.y)){
+      add(12,c.x,c.y,.75+Math.sin(S.t*3)*.14,S.t,[.22,.86,.78],0,0,0,0,0);
+      li.push(c.x-cx,c.y-cy,18,0,.25,1.3,1.2,0);
+    }
+  }
+}
+
+function hud(){
+  if(!W||S.mode!=='wire')return;
+  const ch=W.ch;
+  $('rhLeg').textContent=`${tr('Line 0')} · ${ch.idx+1}/${CHAPTERS.length}`;
+  $('rhT').textContent=fmt(W.lim>0?Math.max(0,W.lim-W.t):W.t);
+  if(ch.kind==='tail'){
+    const stealth=!!(pl.car&&pl.car.dark);
+    $('rhS').textContent=(stealth?tr('Stealth OK'):tr('LIGHTS ON (L)!'))+' · '+tr('Spook')+' '+Math.round(W.spook)+'%';
+  }else if(ch.peil){
+    $('rhS').textContent=tr('IMSI lock')+': '+Math.round(W.peil)+'%';
+  }else{
+    $('rhS').textContent=tr('Payout')+': '+kr(ch.pay);
+  }
+}
+
+return{
+  ACTS,NODES,EDGES,CHAPTERS,
+  activeChapter:()=>W?.ch||null,
+  retry:()=>{if(W?.ch)startChapter(W.ch)},
+  clearedCount,nextChapter,renderList,openBoard,briefChapter,startChapter,onVehicleEntered,atWorkshop,step,goals,frame,hud,reset};
+}
