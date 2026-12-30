@@ -261,7 +261,7 @@ const CHAPTERS=[
     dropShop:'ensjo'},
 
   // ACT I
-  {id:'w1',num:'1',seq:0,act:1,n:'Twelve Burners',pay:45000,stars:2,kind:'stops',lim:165,peil:true,start:[835,190],car:'std',
+  {id:'w1',num:'1',seq:0,act:1,n:'Twelve Burners',pay:45000,stars:2,kind:'stops',lim:165,peil:true,start:[858,246],car:'std',
     node:'borre',tap:'[TAP #01] Børre Brekk: Toss the phone in Akerselva at the bridge. Never dial Tjuvholmen directly.',
     sub:'Collect three hot burner drops across Grønland, Tøyen and Grünerløkka before Kari Spaner’s scanner van triangulates the signal',
     brief:'Børre Brekk swaps prepaid SIM cards every forty-eight hours. An unmarked frequency van out of Grønland is sweeping the east-side towers tonight. Sweep the three kiosk drops at Grønland, Tøyen and Olaf Ryes plass, then dump the master handset by Akerselva before the signal lock hits 100%.',
@@ -446,13 +446,20 @@ function renderList(box){
   }
 }
 
-function openBoard(focusId){
-  const wasPlaying=st.playing;if(wasPlaying)st.hold=true;
+const NODE_LOC={
+  ring:[-1590,-345,'Tjuvholmen'],peder:[-355,425,'Oslo Courthouse'],lasse:[-675,-95,'Oslo City Hall'],aslak:[-315,360,'Sentrum Police'],nore:[-245,485,'Akersgata 55'],
+  svein:[-1760,95,'Filipstad Pier'],borre:[858,246,'Grønland'],kari:[904,156,'Grønland Police'],ostli:[-245,485,'Akersgata 55'],
+  sindre:[1282,982,'Tøyen'],omar:[561,354,'Vaterland · Dattera'],jorgen:[1854,-92,'Jordal Boxing Gym'],ari:[409,1547,'Markveien 32 · Løkka'],sturla:[-1310,3220,'Blindern']};
+const nodeCoords=id=>NODE_LOC[id]||NODE_LOC.kari;
+
+function openBoard(focusId,onBack){
+  const wasPlaying=st.playing,wasHold=st.hold;if(wasPlaying)st.hold=true;
   if(focusId)mem.wire.sel=focusId;
   const maxIdx=storyClearedMax();
   const closeBoard=()=>{
     $('card')?.classList.remove('boardCard');
-    card(null);if(wasPlaying)st.hold=false;
+    if(onBack){onBack();return}
+    card(null);if(wasPlaying)st.hold=wasHold&&st.map?false:false;
   };
   const draw=()=>{
     const t0=performance.now();
@@ -472,7 +479,7 @@ function openBoard(focusId){
         const rev=maxIdx>=Math.max(a.at,b.at);
         const ln=document.createElementNS(svgNS,'line');
         ln.setAttribute('x1',a.x);ln.setAttribute('y1',a.y);ln.setAttribute('x2',b.x);ln.setAttribute('y2',b.y);
-        const col=(aId==='ostli'&&bId==='nore')||(aId==='nore'&&bId==='ostli')?'rgba(253,224,71,.95)':aId==='peder'||bId==='peder'?'rgba(56,189,248,.84)':aId==='jorgen'||bId==='jorgen'?'rgba(74,222,128,.82)':aId==='nore'||bId==='nore'?'rgba(163,230,53,.80)':aId==='ostli'||bId==='ostli'?'rgba(253,224,71,.80)':aId==='ari'||bId==='ari'?'rgba(232,121,249,.82)':aId==='omar'||bId==='omar'?'rgba(55,214,122,.78)':aId==='sturla'||bId==='sturla'?'rgba(251,146,60,.82)':'rgba(255,68,56,.72)';
+        const col=(aId==='ostli'&&bId==='nore')||(aId==='nore'&&bId==='ostli')?'rgba(253,224,71,.95)':aId==='peder'||bId==='peder'?'rgba(56,189,248,.84)':aId==='jorgen'||bId==='jorgen'?'rgba(74,222,128,.82)':aId==='nore'||bId==='nore'?'rgba(163,230,53,.80)':aId==='ostli'||bId==='ostli'?'rgba(253,224,71,.80)':aId==='ari'||bId==='ari'?'rgba(232,121,249,.82)':aId==='omar'||bId==='omar'?'rgba(55,214,122,.78)':aId==='sturla'||bId==='sturla'?'rgba(251,146,60,.82)':'rgba(239,68,68,.72)';
         ln.setAttribute('stroke',rev?col:'rgba(148,163,184,.18)');
         ln.setAttribute('stroke-width',rev?'0.65':'0.35');
         if(!rev)ln.setAttribute('stroke-dasharray','1.4 1.4');
@@ -499,12 +506,12 @@ function openBoard(focusId){
       }
       c.append(wrap);
 
-      const sel=byId[mem.wire.sel]||NODES[0],selOpen=maxIdx>=sel.at;
+      const sel=byId[mem.wire.sel]||NODES[0],selOpen=maxIdx>=sel.at,loc=nodeCoords(sel.id);
       const box=el('div','tapDossier');
       const hd=el('div','tapHead');
       const titleEl=el('strong','',selOpen?sel.n:tr('Classified'));
       if(selOpen)titleEl.setAttribute('data-notr','1');
-      hd.append(titleEl,el('span','',selOpen?tr(sel.org):''));
+      hd.append(titleEl,el('span','',selOpen?tr(sel.org)+' · '+tr(loc[2]):''));
       box.append(hd,el('p','',selOpen?tr(sel.bio):tr('Clear more chapters on Line 0 to identify this link.')));
 
       const taps=CHAPTERS.filter(ch=>ch.node===sel.id&&(mem.wire.done[ch.id]||(ch.seq<=0&&sel.at===0&&(!/^[osaplj][23]$/.test(ch.id)||ch.id==='p2'))));
@@ -517,11 +524,16 @@ function openBoard(focusId){
 
       const B=el('div','btns');
       const nxt=sel.id==='omar'?nextOmarChapter():sel.id==='sturla'?nextSturlaChapter():sel.id==='ari'?nextAriChapter():sel.id==='ostli'||sel.id==='nore'?nextOstliChapter():sel.id==='peder'?nextPederChapter():sel.id==='jorgen'?nextJorgenChapter():nextChapter();
-      if(st.ready&&!wasPlaying&&nxt){
+      if(st.ready&&nxt&&(!wasPlaying||S.mode==='free')){
         const go=el('button','pri');
         go.append(el('kbd','','Enter'),el('span','',`${tr('Play')} ${nxt.num}: ${tr(nxt.n)}`));
-        go.onclick=()=>{closeBoard();briefChapter(nxt)};
+        go.onclick=()=>{if(st.map)O.act.map(false);card(null);briefChapter(nxt)};
         B.append(go);
+      }
+      if(selOpen&&wasPlaying&&S.mode==='free'&&C.plotGpsTo){
+        const gp=el('button','sec','GPS Route');gp.type='button';
+        gp.onclick=()=>{card(null);st.hold=false;C.plotGpsTo(loc[0],loc[1],sel.n)};
+        B.append(gp);
       }
       if(sel.id==='omar'){
         const wh=el('button','sec','Whistle in the dark');wh.type='button';
@@ -545,7 +557,7 @@ function openBoard(focusId){
         const pr=el('button','sec','FM 4: Politi og røver!');pr.type='button';
         pr.onclick=()=>C.tuneSkravleMatch?.('Politi og røver',true);
         const fp=el('button','sec','Akersgata Press');fp.type='button';
-        fp.onclick=()=>{closeBoard();C.openFrontPage?.({paper:sel.id==='nore'?'vg':'aften'})};
+        fp.onclick=()=>{card(null);C.openFrontPage?.({paper:sel.id==='nore'?'vg':'aften'},()=>openBoard(sel.id,onBack))};
         B.append(pr,fp);
       }else if(sel.id==='jorgen'){
         const tm=el('button','sec','FM 6: Thorvald Meyers Sønner');tm.type='button';
@@ -555,7 +567,7 @@ function openBoard(focusId){
       const cl=el('button','sec','Close');cl.onclick=closeBoard;B.append(cl);c.append(B);
       return k=>{
         if(k==='Escape'&&performance.now()-t0>180){closeBoard();return true}
-        if((k==='Enter'||k==='Space')&&!wasPlaying&&st.ready&&nxt&&performance.now()-t0>220){closeBoard();briefChapter(nxt);return true}
+        if((k==='Enter'||k==='Space')&&(!wasPlaying||S.mode==='free')&&st.ready&&nxt&&performance.now()-t0>220){if(st.map)O.act.map(false);card(null);briefChapter(nxt);return true}
       };
     });
   };
@@ -567,6 +579,7 @@ function openBoard(focusId){
 function briefChapter(ch){
   if(!st.ready)return;C.ensurePlaces();
   if(He.on)He.stop();if(Fn.on())Fn.stop();
+  if(st.map)O.act.map(false);
   clearPursuit();G.heist=null;G.shift=null;G.spaner=null;G.vig=null;G.event=null;G.omar=null;G.sturla=null;G.ari=null;G.ostli=null;G.jump=null;
   W={ch};S.mode='wbrief';
   enter();st.hold=true;panel(null);
@@ -580,11 +593,14 @@ function briefChapter(ch){
       el('p','ask',tr('Payout')+': '+kr(ch.pay)+(rec?' · '+tr('Best time')+': '+fmt(rec.t):'')+(ch.omarCode?' · '+tr('501 Code: Zero civilian hits'):'')+(ch.skrMatch?' · FM 4: '+ch.skrMatch:ch.ariMatch?' · FM 6: '+ch.ariMatch:'')),
       el('p','rules',ch.brief),
       el('div','tapLine',ch.tap));
-    const B=el('div','btns'),go=el('button','pri'),bd=el('button','sec','The Wire Board'),m=el('button','sec','Menu');
+    const B=el('div','btns'),go=el('button','pri'),bd=el('button','sec','The Wire Board'),bk=el('button','sec','Back to the street');
     go.append(el('kbd','','Enter'),el('span','','Start chapter'));
-    go.onclick=()=>startChapter(ch);bd.onclick=()=>openBoard(ch.node);m.onclick=toMenu;
-    B.append(go,bd,m);c.append(B);
-    return k=>{if((k==='Enter'||k==='Space')&&performance.now()-t0>250){startChapter(ch);return true}};
+    go.onclick=()=>startChapter(ch);bd.onclick=()=>openBoard(ch.node,()=>briefChapter(ch));bk.onclick=()=>C.backToStreet?C.backToStreet():toMenu();
+    B.append(go,bd,bk);c.append(B);
+    return k=>{
+      if(k==='Escape'&&performance.now()-t0>200){C.backToStreet?C.backToStreet():toMenu();return true}
+      if((k==='Enter'||k==='Space')&&performance.now()-t0>250){startChapter(ch);return true}
+    };
   });
 }
 
@@ -713,9 +729,9 @@ function failChapter(why){
       el('h2','',ch.omarCode?'Code violated':'Wiretap blown'),
       el('p','',tr(why)),
       el('p','dim',tr(ch.n)));
-    const B=el('div','btns'),r=el('button','pri','Retry chapter'),m=el('button','sec','Menu');
-    r.onclick=()=>startChapter(ch);m.onclick=toMenu;
-    B.append(r,m);c.append(B);
+    const B=el('div','btns'),r=el('button','pri','Retry chapter'),bk=el('button','sec','Back to the street'),m=el('button','sec','Menu');
+    r.onclick=()=>startChapter(ch);bk.onclick=()=>C.backToStreet?C.backToStreet():toMenu();m.onclick=toMenu;
+    B.append(r,bk,m);c.append(B);
     return k=>{if((k==='Enter'||k==='Space')&&performance.now()-t0>500){startChapter(ch);return true}};
   });
 }
@@ -771,10 +787,10 @@ function finishChapter(){
         nb.append(el('kbd','','Enter'),el('span','',`${tr('Next')}: ${tr(nxt.n)}`));
         nb.onclick=()=>briefChapter(nxt);B.append(nb);
       }
-      const bd=el('button',nxt?'sec':'pri','The Wire Board'),fp=el('button','sec','Print Akersgata Front Page'),m=el('button','sec','Menu');
-      bd.onclick=()=>openBoard(ch.node);fp.onclick=()=>C.openFrontPage?.(story,showWin);m.onclick=toMenu;
-      B.append(bd,fp,m);c.append(B);
-      return k=>{if((k==='Enter'||k==='Space')&&performance.now()-t0>550){if(nxt)briefChapter(nxt);else openBoard(ch.node);return true}};
+      const bk=el('button',nxt?'sec':'pri','Back to the street'),bd=el('button','sec','The Wire Board'),fp=el('button','sec','Print Akersgata Front Page');
+      bk.onclick=()=>C.backToStreet?C.backToStreet():toMenu();bd.onclick=()=>openBoard(ch.node,showWin);fp.onclick=()=>C.openFrontPage?.(story,showWin);
+      B.append(bk,bd,fp);c.append(B);
+      return k=>{if((k==='Enter'||k==='Space')&&performance.now()-t0>550){if(nxt)briefChapter(nxt);else if(C.backToStreet)C.backToStreet();else openBoard(ch.node);return true}};
     });
   };
   showWin();
@@ -1141,5 +1157,5 @@ return{
   ACTS,NODES,EDGES,CHAPTERS,
   activeChapter:()=>W?.ch||null,
   retry:()=>{if(W?.ch)startChapter(W.ch)},
-  clearedCount,nextChapter,nextOmarChapter,nextSturlaChapter,nextAriChapter,nextOstliChapter,nextPederChapter,nextJorgenChapter,renderList,openBoard,briefChapter,startChapter,onVehicleEntered,onHitPed,atWorkshop,step,goals,frame,hud,reset};
+  isUnlocked,nodeCoords,clearedCount,nextChapter,nextOmarChapter,nextSturlaChapter,nextAriChapter,nextOstliChapter,nextPederChapter,nextJorgenChapter,renderList,openBoard,briefChapter,startChapter,onVehicleEntered,onHitPed,atWorkshop,step,goals,frame,hud,reset};
 }
