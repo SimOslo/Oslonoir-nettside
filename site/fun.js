@@ -83,6 +83,8 @@ function hint(){
     if(canHockey())return'E  '+tr('Start 60s hockey challenge')}
   return''}
 
+function boardBoat(id){const b=BOATS.find(x=>x.id===id);if(!b)return false;boat=b;sled=null;pl.fresh=null;pl.swim=false;pl.vx=pl.vy=0;pl.x=b.x;pl.y=b.y;pl.a=b.a;pl.z=FLOAT+.18;return true}
+
 function use(){
   if(boat){
     // Step ashore onto dry land if near shore, otherwise swim
@@ -96,7 +98,7 @@ function use(){
   if(sled){sled.vx=sled.vy=0;sled=null;pl.z=0;say(tr('Off the sled'),1400);return true}
   if(pl.car||pl.ride)return false;
   const b=nearBoat();
-  if(b){boat=b;pl.swim=false;pl.vx=pl.vy=0;pl.x=b.x;pl.y=b.y;pl.a=b.a;self.Sound?.paddle?.();say(tr(b.kind==='kayak'?'Kayak ready! W/S paddle, A/D steer, E step ashore':'Boat ready! W/S drive, A/D steer, E step ashore'),3400);return true}
+  if(b){boat=b;pl.fresh=null;pl.swim=false;pl.vx=pl.vy=0;pl.x=b.x;pl.y=b.y;pl.a=b.a;pl.z=FLOAT+.18;self.Sound?.paddle?.();say(tr(b.kind==='kayak'?'Kayak ready! W/S paddle, A/D steer, E step ashore':'Boat ready! W/S drive, A/D steer, E step ashore'),3400);return true}
   const s=nearSled();
   if(s){sled=s;pl.vx=pl.vy=0;pl.x=s.x;pl.y=s.y;pl.a=s.a;self.Sound?.whoosh?.();say(tr('Sled ready! Steer downhill with A/D, Space brakes'),3400);return true}
   if(canHockey()){Object.assign(HK,{on:true,t:60,goals:0});puck.x=RINK.x;puck.y=RINK.y;puck.vx=puck.vy=0;self.Sound?.horn?.();say(tr('60s hockey challenge! Score as many goals as you can'),3200);return true}
@@ -358,6 +360,6 @@ function raceMap(c,X,Y){
     const w=c.measureText(t).width+16;c.fillStyle='#16181c';c.beginPath();c.roundRect(x+14,y-12,w,24,5);c.fill();
     c.fillStyle='#fff';c.fillText(t,x+22,y+1.5)}}
 
-function stop(){boat=null;sled=null;race.on=false;HK.on=false;resetBoats();
+function stop(){if(boat||sled)pl.z=0;boat=null;sled=null;race.on=false;HK.on=false;resetBoats();
   if(prevWx!==null){st.wx=prevWx;st.snow=st.wx===3;st.sn=st.snow?1:0;world.snow=st.sn;prevWx=null;O.showLayer?.()}}
-return{BOATS,SLEDS,BOTTLES,foundB,BUOYS,FJORD_SHORT,FJORD_LONG,SLED_GATES,RINK,HK,inRink,on,word,hint,use,step,frame,stop,resetBoats,race,pickFjordRoute,startRace,startSledRace,raceTick,raceHud,raceMini,raceMap,get boat(){return boat},get sled(){return sled}}}
+return{BOATS,SLEDS,BOTTLES,foundB,BUOYS,FJORD_SHORT,FJORD_LONG,SLED_GATES,RINK,HK,inRink,on,word,hint,use,boardBoat,step,frame,stop,resetBoats,race,pickFjordRoute,startRace,startSledRace,raceTick,raceHud,raceMini,raceMap,get boat(){return boat},get sled(){return sled}}}

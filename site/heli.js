@@ -82,7 +82,7 @@ function use(){
   if(!on||G.end)return;if(!G.down){say('Land first');return}const{x,y,a}=G,home=atHome();
   if(up(x,y)>2.5&&!home){say('There is no way down from this roof. Fly on to the ground, or home',3200);return}
   let to=null;if(up(x,y)<=2.5)for(const r of[3,4.5,6.5])for(const d of[1.57,-1.57,.8,-.8,2.4,-2.4,0,3.14]){const X=x+Math.cos(a+d)*r,Y=y+Math.sin(a+d)*r;if(!to&&up(X,Y)<2&&pl.airy(X,Y,false))to=[X,Y]}
-  const h=on;h.r=G.rot;if(home)drop();else{on=null;ui()}
+  const h=on;h.r=G.rot;if(home&&on.k!=='noir_heli')drop();else{on=null;ui()}
   if(to){pl.reset();pl.x=to[0];pl.y=to[1];pl.z=0}else pl.place(x,y);pl.jump=true;st.free=null;O.save()}
 // ---------- the picture, the text and the maps
 function air(dt){if(on&&left())drop();if(!on)return null;

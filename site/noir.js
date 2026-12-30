@@ -583,7 +583,8 @@ function backToStreet(){
   if(!st.ready){toMenu();return}
   G.launchTok=(G.launchTok||0)+1;
   ensurePlaces();
-  const wasWater=Fn.on()||pl.swim||world.mat(pl.x,pl.y)===9,wasAir=He.on;
+  const wasWater=Fn.on()||pl.swim||world.mat(pl.x,pl.y)===9,wasAir=He.on||!!G.wasAirOrWater;
+  G.wasAirOrWater=false;
   if(He.on)He.stop();if(Fn.on())Fn.stop();
   clearPursuit();Wire?.reset();
   G.heist=null;G.shift=null;G.spaner=null;G.vig=null;G.event=null;G.raid=null;G.jump=null;G.hubCd=4.5;
@@ -2669,13 +2670,13 @@ function stepWorkshops(dt){
   if(!s)return;
   if(S.mode==='wire'&&Wire?.atWorkshop(s))return;
   // Heist workshop deliveries (Van -> Sagene, Yacht -> Loenga, Metro -> Filipstad, Gold -> Ensjø, Kollen -> Filipstad)
-  if(S.mode==='heist'&&((G.heist?.id==='van'&&G.hStep===1&&s.id==='sagene'&&pl.car?.noirId==='cashvan')||(G.heist?.id==='yacht'&&G.hStep===2&&s.id==='loenga')||(G.heist?.id==='metro'&&G.hStep===1&&s.id==='filipstad')||(G.heist?.id==='gold'&&s.id==='ensjo'&&pl.car?.noirId==='goldlorry')||(G.heist?.id==='kollen'&&s.id==='filipstad'&&pl.car?.noirId==='protogt'))){
+  if(S.mode==='heist'&&((G.heist?.id==='van'&&G.hStep===1&&s.id==='sagene'&&pl.car?.noirId==='cashvan')||(G.heist?.id==='yacht'&&G.hStep===2&&s.id==='loenga'&&pl.car?.noirId==='yachtcar')||(G.heist?.id==='metro'&&G.hStep===1&&s.id==='filipstad')||(G.heist?.id==='gold'&&s.id==='ensjo'&&pl.car?.noirId==='goldlorry')||(G.heist?.id==='kollen'&&s.id==='filipstad'&&pl.car?.noirId==='protogt'))){
     if(G.heist.id==='metro'&&G.los&&G.cops.some(c=>hyp(c.x-pl.x,c.y-pl.y)<55)){
       G.shopCd=2.2;say(tr('Too hot! Shake the patrol car right behind you first'),2600);return;
     }
     finishHeist();return;
   }
-  if(S.mode==='heist'&&((G.heist?.id==='gold'&&s.id==='ensjo')||(G.heist?.id==='kollen'&&s.id==='filipstad')||(G.heist?.id==='van'&&s.id==='sagene'))){G.shopCd=2.5;say(tr('Bring the heist vehicle here to finish the job!'),2600);return}
+  if(S.mode==='heist'&&((G.heist?.id==='gold'&&s.id==='ensjo')||(G.heist?.id==='kollen'&&s.id==='filipstad')||(G.heist?.id==='van'&&s.id==='sagene')||(G.heist?.id==='yacht'&&s.id==='loenga'))){G.shopCd=2.5;say(tr('Bring the heist vehicle here to finish the job!'),2600);return}
   if(G.stars>0&&G.cops.some(c=>hyp(c.x-pl.x,c.y-pl.y)<32&&!c.tun)){
     G.shopCd=2.2;say(tr('Too hot! Shake the patrol car right behind you first'),2600);return;
   }
@@ -2701,6 +2702,7 @@ function onBusted(){
   if(typeof Sound!=='undefined')Sound.busted?.();
   G.launchTok=(G.launchTok||0)+1;stopGpsFollow(true);
   const h=G.heist,sh=G.shift,spn=S.mode==='spaner'?G.spaner:null,wch=(S.mode==='wire'||S.mode==='wbrief')&&Wire?Wire.activeChapter():null;
+  G.wasAirOrWater=!!(He.on||Fn.on());
   if(He.on)He.stop();if(Fn.on())Fn.stop();
   if(S.mode==='vig')S.mode='free';
   clearPursuit();Wire?.reset();G.vig=null;G.spaner=null;G.event=null;G.raid=null;G.jump=null;st.hold=true;
@@ -2740,6 +2742,7 @@ function onWrecked(why){
   if(typeof Sound!=='undefined')Sound.busted?.();
   G.launchTok=(G.launchTok||0)+1;stopGpsFollow(true);
   const h=G.heist,sh=G.shift,spn=S.mode==='spaner'?G.spaner:null,wch=(S.mode==='wire'||S.mode==='wbrief')&&Wire?Wire.activeChapter():null;
+  G.wasAirOrWater=!!(He.on||Fn.on());
   if(He.on)He.stop();if(Fn.on())Fn.stop();
   if(S.mode==='vig')S.mode='free';
   clearPursuit();Wire?.reset();G.vig=null;G.spaner=null;G.event=null;G.raid=null;G.jump=null;st.hold=true;
@@ -2803,7 +2806,7 @@ function startHeist(h){
   G.launchTok=(G.launchTok||0)+1;stopGpsFollow(true);
   if(He.on)He.stop();if(Fn.on())Fn.stop();
   clearPursuit();Wire?.reset();card(null);panel(null);
-  G.heist=h;G.shift=null;G.spaner=null;G.vig=null;G.event=null;G.raid=null;G.omar=null;G.jump=null;G.hStep=0;G.hT=0;G.hLim=0;G.hPay=heistPayOf(h);G.body=100;
+  G.heist=h;G.shift=null;G.spaner=null;G.vig=null;G.event=null;G.raid=null;G.omar=null;G.jump=null;G.hStep=0;G.hT=0;G.hLim=0;G.hPay=heistPayOf(h);G.body=100;G.sayCd=0;G.wasAirOrWater=false;
   S.mode='heist';st.hold=false;st.free=null;st.zoom=1;
   enter();
   pl.reset();city.siren=false;city.clear();O.restock();O.noirTeleport=true;
@@ -2843,9 +2846,8 @@ function startHeist(h){
   }
   else if(h.id==='fjord'){
     // Start right beside Gressholmen motorboat (gr1 in fun.js: -1560, -2580)
-    pl.place(-1555,-2574);pl.jump=true;
-    // Auto-board the Gressholmen boat if within reach on first step
-    G.autoBoat=true;
+    Fn.resetBoats?.();
+    if(!Fn.boardBoat?.('gr1')){pl.place(-1555,-2574);pl.jump=true;G.autoBoat=true}else{pl.jump=true;G.autoBoat=false}
     G.targets=[
       {x:-2160,y:-1910,n:'Crate 1 · Lindøya',r:32,done:false},
       {x:-955,y:-1475,n:'Crate 2 · Hovedøya',r:32,done:false},
@@ -2866,7 +2868,8 @@ function startHeist(h){
   }
   else if(h.id==='yacht'){
     // Start beside Tjuvholmen motorboat (tj1 in fun.js: -1640, -423)
-    pl.place(-1636,-420);pl.jump=true;G.autoBoat=true;
+    Fn.resetBoats?.();
+    if(!Fn.boardBoat?.('tj1')){pl.place(-1636,-420);pl.jump=true;G.autoBoat=true}else{pl.jump=true;G.autoBoat=false}
     G.yacht={x:-1120,y:-210,a:.45};
     const sr=snapRoad(215,-735,160),lo=SHOPS.find(w=>w.id==='loenga')||SHOPS[3];
     const car={ty:0,c:[.92,.68,.12],x:sr.x,y:sr.y,z:0,a:sr.a,v:0,vx:0,vy:0,om:0,dyn:0,tun:false,roll:0,pitch:0,br:0,q:SPORTS_Q,label:'getaway car',noirId:'yachtcar',noirBody:100};
@@ -2912,30 +2915,36 @@ function startHeist(h){
   }
 }
 
+const findIdleCar=id=>city.idle.find(c=>c.noirId===id)||null;
+const isCarSunk=id=>city.sunk.some(c=>c.noirId===id);
+
 function onHeistVehicleEntered(noirId){
   if(S.mode!=='heist'||!G.heist)return;
   if(G.heist.id==='repo'){
     const t=G.targets.find(x=>x.id===noirId);
     if(t&&!t.done){
-      addHeat(2,'Stolen supercar GPS tracker triggered!',3);
+      if(!t.alerted){t.alerted=true;addHeat(2,'Stolen supercar GPS tracker triggered!',3)}
       say(tr('Deliver to Sørenga container dock — keep the paint clean!'),3000);
     }
   }else if(G.heist.id==='van'&&noirId==='cashvan'){
+    const first=G.hStep===0;
     G.hStep=1;G.van=null;
     const sg=SHOPS.find(w=>w.id==='sagene')||SHOPS[0];
     G.targets=[{x:sg.x,y:sg.y,n:sg.n,r:14}];
-    addHeat(4,'Armoured cash transport hijacked! Helicopter & roadblocks authorized!',4);
+    if(first)addHeat(4,'Armoured cash transport hijacked! Helicopter & roadblocks authorized!',4);
     say(tr('Get the armoured van inside Sagene Garage!'),3400);
   }else if(G.heist.id==='yacht'&&noirId==='yachtcar'){
     if(G.hStep<1){say(tr('Raid the anchored yacht off Aker Brygge first!'),2600);return}
+    if(G.hStep===1)addHeat(1,'Suspect switched to gold getaway car at Sørenga!',4);
     G.hStep=2;
-    addHeat(1,'Suspect switched to gold getaway car at Sørenga!',4);
     say(tr('Floor it to Loenga Autolakk to swap plates!'),3200);
   }
 }
 
 function stepHeist(dt){
   const h=G.heist;if(!h)return;
+  if(G.sayCd>0)G.sayCd-=dt;
+  const sayOnce=(m,ms=2400)=>{if(!(G.sayCd>0)){G.sayCd=2;say(m,ms)}};
   G.hT+=dt;
   if(G.hLim>0&&G.hT>=G.hLim){onWrecked('The crew ran out of time before extraction');return}
 
@@ -2943,11 +2952,12 @@ function stepHeist(dt){
     const g=G.targets[0],d=hyp(g.x-pl.x,g.y-pl.y);
     if(d<g.r&&hyp(pl.vx,pl.vy)<5){
       if(G.los&&G.cops.some(c=>hyp(c.x-pl.x,c.y-pl.y)<65)){
-        say(tr('Shake the cops right on your tail before handing off the painting!'),2200);
+        sayOnce(tr('Shake the cops right on your tail before handing off the painting!'),2200);
       }else finishHeist();
     }
   }
   else if(h.id==='repo'){
+    for(const t of G.targets)if(!t.done){const ic=findIdleCar(t.id);if(ic)t.car=ic;if(pl.car?.noirId!==t.id&&!ic){onWrecked('One of the repo sports cars was lost in Oslofjorden');return}}
     const cur=G.targets.find(t=>!t.done&&pl.car?.noirId===t.id);
     if(cur){
       const d=hyp(cur.drop.x-pl.x,cur.drop.y-pl.y);
@@ -2955,9 +2965,9 @@ function stepHeist(dt){
         cur.done=true;
         const cut=Math.round((100-G.body)*350);
         G.hPay=Math.max(120000,G.hPay-cut);
-        pl.toggle(); // step out of delivered car
+        if(pl.car){pl.down=0;pl.toggle()} // step out of delivered car
         // lock delivered car at dock
-        const parked=city.idle[city.idle.length-1];if(parked)parked.locked=true;
+        const parked=findIdleCar(cur.id);if(parked)parked.locked=true;G.body=100;
         if(typeof Sound!=='undefined')Sound.safe?.();
         const left=G.targets.filter(t=>!t.done).length;
         if(!left){finishHeist();return}
@@ -2966,50 +2976,56 @@ function stepHeist(dt){
       }
     }
   }
-  else if(h.id==='van'&&G.hStep===0&&G.van){
-    const V=G.van;
-    // Drive armoured van along its Sentrum circuit
-    if(!V.stopped){
-      const wp=V.wps[V.wi];
-      if(hyp(wp.x-V.x,wp.y-V.y)<22)V.wi=(V.wi+1)%V.wps.length;
-      if((V.rtT-=dt)<=0){
-        V.rtT=1.1;const r=city.route(V.x,V.y,V.wps[V.wi].x,V.wps[V.wi].y,'car');
-        if(r&&r.p.length>1){V.rt=r.p;V.ri=1}
-      }
-      let wx=V.wps[V.wi].x,wy=V.wps[V.wi].y;
-      if(V.rt&&V.ri<V.rt.length){
-        while(V.ri<V.rt.length-1&&hyp(V.rt[V.ri][0]-V.x,V.rt[V.ri][1]-V.y)<10)V.ri++;
-        wx=V.rt[V.ri][0];wy=V.rt[V.ri][1];
-      }
-      const da=wrap(Math.atan2(wy-V.y,wx-V.x)-V.a);
-      V.a=wrap(V.a+clamp(da,-2.3*dt,2.3*dt));
-      const want=V.hp<60?16:12.5;
-      V.v+=(want-V.v)*Math.min(1,dt*3);
-      V.vx=Math.cos(V.a)*V.v;V.vy=Math.sin(V.a)*V.v;
-      V.x+=V.vx*dt;V.y+=V.vy*dt;
-      const nr=city.near(V.x,V.y,14,e=>e.k<=7);if(nr){V.tun=!!(nr.e.f&4);V.z=V.tun?0:nr.z}
-      if(!V.tun)world.hitWalls(V);
-      G.targets[0].x=V.x;G.targets[0].y=V.y;
+  else if(h.id==='van'){
+    if(G.hStep===0&&G.van){
+      const V=G.van;
+      // Drive armoured van along its Sentrum circuit
+      if(!V.stopped){
+        const wp=V.wps[V.wi];
+        if(hyp(wp.x-V.x,wp.y-V.y)<22)V.wi=(V.wi+1)%V.wps.length;
+        if((V.rtT-=dt)<=0){
+          V.rtT=1.1;const r=city.route(V.x,V.y,V.wps[V.wi].x,V.wps[V.wi].y,'car');
+          if(r&&r.p.length>1){V.rt=r.p;V.ri=1}
+        }
+        let wx=V.wps[V.wi].x,wy=V.wps[V.wi].y;
+        if(V.rt&&V.ri<V.rt.length){
+          while(V.ri<V.rt.length-1&&hyp(V.rt[V.ri][0]-V.x,V.rt[V.ri][1]-V.y)<10)V.ri++;
+          wx=V.rt[V.ri][0];wy=V.rt[V.ri][1];
+        }
+        const da=wrap(Math.atan2(wy-V.y,wx-V.x)-V.a);
+        V.a=wrap(V.a+clamp(da,-2.3*dt,2.3*dt));
+        const want=V.hp<60?16:12.5;
+        V.v+=(want-V.v)*Math.min(1,dt*3);
+        V.vx=Math.cos(V.a)*V.v;V.vy=Math.sin(V.a)*V.v;
+        V.x+=V.vx*dt;V.y+=V.vy*dt;
+        const nr=city.near(V.x,V.y,10,e=>e.k<=7&&!!(e.f&4)===!!V.tun)||city.near(V.x,V.y,14,e=>e.k<=7);if(nr){V.tun=!!(nr.e.f&4);V.z=V.tun?0:nr.z}
+        if(!V.tun)world.hitWalls(V);
+        G.targets[0].x=V.x;G.targets[0].y=V.y;
 
-      // Collide player car against armoured van
-      if(pl.car&&!light(pl.car)&&!!pl.tun===!!V.tun&&hyp(pl.x-V.x,pl.y-V.y)<10){
-        const me={x:pl.x,y:pl.y,a:pl.a,vx:pl.vx,vy:pl.vy,om:pl.om,ty:pl.car.ty};
-        const h2=touch2(me,V);
-        if(h2){
-          const j=collide(me,V,{...h2},false,.2);
-          pl.x=me.x;pl.y=me.y;pl.vx=me.vx;pl.vy=me.vy;pl.om=me.om;
-          pl.shake=Math.max(pl.shake,Math.min(1,j/9));
-          V.hp=Math.max(0,V.hp-Math.max(4,j*4.8));
-          onCarKnock(j*.45,'the armoured van');
-          if(G.stars<2)addHeat(2,'Armoured cash van under attack on Ring 1!',2);
-          if(V.hp<=0){
-            V.stopped=true;V.v=V.vx=V.vy=0;
-            city.idle.push({ty:2,c:V.c,x:V.x,y:V.y,z:V.z,a:V.a,v:0,vx:0,vy:0,om:0,dyn:0,tun:V.tun,roll:0,pitch:0,br:1,q:VAN_Q,label:'armoured van',noirId:'cashvan',noirBody:100});
-            say(tr('Guards bailed out! Get out (E) and hijack the armoured van!'),3800);
-            setRadio('Cash van disabled! Suspect boarding the armoured vehicle!',true);
+        // Collide player car against armoured van
+        if(pl.car&&!light(pl.car)&&!!pl.tun===!!V.tun&&hyp(pl.x-V.x,pl.y-V.y)<10){
+          const me={x:pl.x,y:pl.y,a:pl.a,vx:pl.vx,vy:pl.vy,om:pl.om,ty:pl.car.ty};
+          const h2=touch2(me,V);
+          if(h2){
+            const j=collide(me,V,{...h2},false,.2);
+            pl.x=me.x;pl.y=me.y;pl.vx=me.vx;pl.vy=me.vy;pl.om=me.om;
+            pl.shake=Math.max(pl.shake,Math.min(1,j/9));
+            V.hp=Math.max(0,V.hp-Math.max(4,j*4.8));
+            onCarKnock(j*.45,'the armoured van');
+            if(G.stars<2)addHeat(2,'Armoured cash van under attack on Ring 1!',2);
+            if(V.hp<=0){
+              V.stopped=true;V.v=V.vx=V.vy=0;
+              city.idle.push({ty:2,c:V.c,x:V.x,y:V.y,z:V.z,a:V.a,v:0,vx:0,vy:0,om:0,dyn:0,tun:V.tun,roll:0,pitch:0,br:1,q:VAN_Q,label:'armoured van',noirId:'cashvan',noirBody:100});
+              say(tr('Guards bailed out! Get out (E) and hijack the armoured van!'),3800);
+              setRadio('Cash van disabled! Suspect boarding the armoured vehicle!',true);
+            }
           }
         }
+      }else if(pl.car?.noirId!=='cashvan'&&(!findIdleCar('cashvan')||isCarSunk('cashvan'))){
+        onWrecked('The heist vehicle was lost before delivery');return;
       }
+    }else if(G.hStep===1&&pl.car?.noirId!=='cashvan'&&!findIdleCar('cashvan')){
+      onWrecked('The heist vehicle was lost before delivery');return;
     }
   }
   else if(h.id==='fjord'){
@@ -3033,10 +3049,11 @@ function stepHeist(dt){
   else if(h.id==='driver'){
     const g=G.targets[G.hStep];if(!g)return;
     const d=hyp(g.x-pl.x,g.y-pl.y);
+    if(d<19&&(!pl.car||light(pl.car))){sayOnce(tr('You need a four-wheel getaway car to pick up the crew!'));return}
     if(d<19&&hyp(pl.vx,pl.vy)<4.5&&pl.car&&!light(pl.car)){
       if(g.final){
         if(G.los&&G.cops.some(c=>hyp(c.x-pl.x,c.y-pl.y)<75)){
-          say(tr('Too hot! Break police line-of-sight before dropping the crew at Oslo S!'),2400);
+          sayOnce(tr('Too hot! Break police line-of-sight before dropping the crew at Oslo S!'),2400);
           return;
         }
         finishHeist();return;
@@ -3044,12 +3061,13 @@ function stepHeist(dt){
       G.hStep++;
       if(typeof Sound!=='undefined')Sound.safe?.();
       const nx=G.targets[G.hStep];
-      addHeat(1,g.n+' aboard — heading toward '+nx.n,g.stars);
-      say(g.n+' '+tr('aboard! Next:')+' '+nx.n,3000);
+      addHeat(1,tr(g.n)+' '+tr('aboard — heading toward')+' '+tr(nx.n),g.stars);
+      say(tr(g.n)+' '+tr('aboard! Next:')+' '+tr(nx.n),3000);
     }
   }
   else if(h.id==='yacht'){
     if(G.autoBoat){G.autoBoat=false;Fn.use()}
+    if(G.hStep>=1&&pl.car?.noirId!=='yachtcar'&&!findIdleCar('yachtcar')){onWrecked('The heist vehicle was lost before delivery');return}
     if(G.hStep===0&&G.yacht&&hyp(G.yacht.x-pl.x,G.yacht.y-pl.y)<28){
       G.hStep=1;
       if(typeof Sound!=='undefined')Sound.safe?.();
@@ -3057,7 +3075,7 @@ function stepHeist(dt){
       say(tr('Ledger secured! Race across the harbour to Sørenga getaway car!'),3400);
     }else if(G.hStep===2){
       const lo=G.targets[2];
-      if(lo&&hyp(lo.x-pl.x,lo.y-pl.y)<15&&hyp(pl.vx,pl.vy)<4.5&&pl.car&&!light(pl.car)){
+      if(lo&&hyp(lo.x-pl.x,lo.y-pl.y)<15&&hyp(pl.vx,pl.vy)<4.5&&pl.car?.noirId==='yachtcar'){
         finishHeist();
       }
     }
@@ -3074,27 +3092,30 @@ function stepHeist(dt){
     }else{
       const fp=G.targets[1];
       if(fp&&!pl.ride&&hyp(fp.x-pl.x,fp.y-pl.y)<16&&hyp(pl.vx,pl.vy)<4.5){
-        if(G.los&&G.cops.some(c=>hyp(c.x-pl.x,c.y-pl.y)<55)){
-          say(tr('Too hot! Shake the patrol car right behind you first'),2400);
+        if(!pl.car||light(pl.car)){
+          sayOnce(tr('Boost a car to deliver the diamond case into Filipstad Dockyard!'));
+        }else if(G.los&&G.cops.some(c=>hyp(c.x-pl.x,c.y-pl.y)<55)){
+          sayOnce(tr('Too hot! Shake the patrol car right behind you first'));
         }else finishHeist();
       }
     }
   }
   else if(h.id==='gold'){
+    if(pl.car?.noirId!=='goldlorry'&&!findIdleCar('goldlorry')){onWrecked('The heist vehicle was lost before delivery');return}
     const en=G.targets[0];
     if(en&&hyp(en.x-pl.x,en.y-pl.y)<16&&hyp(pl.vx,pl.vy)<4.5){
       if(pl.car?.noirId!=='goldlorry'){
-        say(tr('You need the gold bullion lorry to make the delivery!'),2400);
+        sayOnce(tr('You need the gold bullion lorry to make the delivery!'),2400);
       }else finishHeist();
     }
   }
   else if(h.id==='airlift'){
-    if(G.autoHeli&&(world.tile(134,-282)||G.hT>2.5)){
+    if(G.autoHeli&&(world.tile(134,-282)||G.hT>3.5)){
       G.autoHeli=false;
-      const z=Math.max(...[[0,0],[2,0],[-2,0],[0,2],[0,-2]].map(([a,b])=>world.top(134+a,-282+b)));
+      const z=Math.max(world.hg(134,-282)+14.5,...[[0,0],[2,0],[-2,0],[0,2],[0,-2]].map(([a,b])=>world.top(134+a,-282+b)));
       He.board({k:'noir_heli',x:134,y:-282,z,a:2.45});
     }
-    if(He.on&&He.G.end>1.35){const w=He.G.why||'The getaway helicopter crashed';He.stop();onWrecked(w);return}
+    if(He.on&&He.G.end>1.35){const w=He.G.why||'The getaway helicopter crashed';onWrecked(w);return}
     if(G.hStep===0){
       const g=G.targets[0];
       if(g&&hyp(g.x-pl.x,g.y-pl.y)<g.r&&(!He.on||He.G.down||He.G.z-world.top(He.G.x,He.G.y)<9&&Math.abs(He.G.v)<7)){
@@ -3111,10 +3132,11 @@ function stepHeist(dt){
     }
   }
   else if(h.id==='kollen'){
+    if(pl.car?.noirId!=='protogt'&&!findIdleCar('protogt')){onWrecked('The heist vehicle was lost before delivery');return}
     const fp=G.targets[0];
     if(fp&&hyp(fp.x-pl.x,fp.y-pl.y)<16&&hyp(pl.vx,pl.vy)<4.5){
       if(pl.car?.noirId!=='protogt'){
-        say(tr('You need the prototype GT from Holmenkollen to finish!'),2400);
+        sayOnce(tr('You need the prototype GT from Holmenkollen to finish!'),2400);
       }else finishHeist();
     }
   }
@@ -3129,6 +3151,8 @@ const TROPHY_CARS={
 function finishHeist(){
   const h=G.heist;if(!h)return;
   if(typeof Sound!=='undefined')Sound.noirWin?.();
+  const endCar=He.on?'Getaway Helicopter':Fn.on()?'Speedboat':pl.car?.gName||(pl.car?.label?pl.car.label[0].toUpperCase()+pl.car.label.slice(1):'')||(pickedGarageCar()?.n)||'Night Coupé';
+  G.wasAirOrWater=!!(He.on||Fn.on()||h.id==='airlift'||h.id==='fjord');
   if(He.on)He.stop();if(Fn.on())Fn.stop();
   const t=Math.round(G.hT),pay=G.hPay,prev=mem.heists[h.id];
   const best=!prev||t<prev.t;
@@ -3138,7 +3162,7 @@ function finishHeist(){
   if(TROPHY_CARS[h.id]&&!(mem.garage||[]).some(x=>x.kind===TROPHY_CARS[h.id].kind)){
     stashSpec(TROPHY_CARS[h.id]);unlocked=TROPHY_CARS[h.id].n;
   }
-  const story={paper:h.stars>=5?'vg':'aften',head:tr(h.n).toUpperCase(),sub:tr(h.sub),pay,stars:h.stars,time:fmt(t),area:streetNear(pl.x,pl.y),car:pl.car?.gName|| (pickedGarageCar()?.n)||'Night Coupé',mode:'Oslo Heist'};
+  const story={paper:h.stars>=5?'vg':'aften',head:tr(h.n).toUpperCase(),sub:tr(h.sub),headKey:h.n,subKey:h.sub,pay,stars:h.stars,time:fmt(t),area:streetNear(pl.x,pl.y),car:endCar,mode:'Oslo Heist'};
   mem.lastStory=story;
   keep();
   clearPursuit();S.mode='hdone';st.hold=true;
@@ -3450,13 +3474,13 @@ function renderFrontPageCanvas(opts){
   const isVg=o.paper==='vg';
   const alias=(o.alias||mem.alias||tr('Night driver')).trim()||'Night driver';
   const gc=pickedGarageCar()||mem.garage?.[0]||STARTER_CAR;
-  const carName=o.car||gc.n||'Night Coupé';
+  const carName=tr(o.car||gc.n||'Night Coupé');
   const carRgb=gc.c||[.14,.18,.26];
   const pay=o.pay??mem.cash??25000;
   const stars=clamp(o.stars||(G.stars||4),1,5);
   const area=o.area||(st.playing?streetNear(pl.x,pl.y):(SPAWN_RAW[mem.spawn]?.[2]||'Grønland'));
-  const head=(o.head||(en?(isVg?'FJORDVASK SCANDAL BREAKS AT TJUVHOLMEN':'MIDNIGHT GETAWAY CAR SHOOK CENTRAL OSLO'):(isVg?'FJORDVASK-SKANDALEN SPREKKER PÅ TJUVHOLMEN':'NATTENS FLUKTBIL RYSTET OSLO SENTRUM'))).toUpperCase();
-  const sub=o.sub||tr('Flashing blue lights, helicopter searchlights and wiretaps from Grønland to Tjuvholmen as Akersgata 55 went to press at 05:00.');
+  const head=(o.headKey?tr(o.headKey):o.head||(en?(isVg?'FJORDVASK SCANDAL BREAKS AT TJUVHOLMEN':'MIDNIGHT GETAWAY CAR SHOOK CENTRAL OSLO'):(isVg?'FJORDVASK-SKANDALEN SPREKKER PÅ TJUVHOLMEN':'NATTENS FLUKTBIL RYSTET OSLO SENTRUM'))).toUpperCase();
+  const sub=o.subKey?tr(o.subKey):(o.sub||tr('Flashing blue lights, helicopter searchlights and wiretaps from Grønland to Tjuvholmen as Akersgata 55 went to press at 05:00.'));
 
   const cv=document.createElement('canvas');
   cv.width=720;cv.height=940;cv.className='paperCv';
@@ -3686,11 +3710,16 @@ function activeGoals(){
     else if(h.id==='repo'){
       const cur=G.targets.find(t=>!t.done&&pl.car?.noirId===t.id);
       if(cur)L.push({x:cur.drop.x,y:cur.drop.y,col:'#f5b82e',lbl:'Sørenga Dock'});
-      else for(const t of G.targets)if(!t.done)L.push({x:t.car.x,y:t.car.y,col:'#ff4438',lbl:t.n});
+      else for(const t of G.targets)if(!t.done){const ic=findIdleCar(t.id)||t.car;L.push({x:ic.x,y:ic.y,col:'#ff4438',lbl:t.n})}
     }
     else if(h.id==='van'){
-      if(G.hStep===0&&G.van)L.push({x:G.van.x,y:G.van.y,col:'#ff4438',lbl:G.van.stopped?'Hijack Armoured Van (E)':`Ram Van (${Math.ceil(G.van.hp)}%)`});
-      else if(G.targets[0])L.push({...G.targets[0],col:'#f5b82e',lbl:G.targets[0].n});
+      if(G.hStep===0&&G.van){
+        if(G.van.stopped){const cv=findIdleCar('cashvan')||G.van;L.push({x:cv.x,y:cv.y,col:'#ff4438',lbl:'Hijack Armoured Van (E)'})}
+        else L.push({x:G.van.x,y:G.van.y,col:'#ff4438',lbl:`Ram Van (${Math.ceil(G.van.hp)}%)`});
+      }else if(G.hStep===1){
+        if(pl.car?.noirId!=='cashvan'){const cv=findIdleCar('cashvan');if(cv)L.push({x:cv.x,y:cv.y,col:'#ff4438',lbl:'Hijack Armoured Van (E)'})}
+        else if(G.targets[0])L.push({x:G.targets[0].x,y:G.targets[0].y,col:'#f5b82e',lbl:G.targets[0].n});
+      }
     }
     else if(h.id==='fjord'){
       const rem=G.targets.filter(t=>!t.done);
@@ -3700,8 +3729,13 @@ function activeGoals(){
     else if(h.id==='driver'&&G.targets[G.hStep]){
       const g=G.targets[G.hStep];L.push({x:g.x,y:g.y,col:g.final?'#f5b82e':'#ff4438',lbl:g.n});
     }
-    else if(h.id==='yacht'&&G.targets[G.hStep]){
-      const g=G.targets[G.hStep];L.push({x:g.x,y:g.y,col:G.hStep===2?'#f5b82e':'#ff4438',lbl:g.n});
+    else if(h.id==='yacht'){
+      if(G.hStep===1||(G.hStep===2&&pl.car?.noirId!=='yachtcar')){
+        const yc=findIdleCar('yachtcar')||G.targets[1];
+        if(yc)L.push({x:yc.x,y:yc.y,col:'#ff4438',lbl:G.targets[1].n});
+      }else if(G.targets[G.hStep]){
+        const g=G.targets[G.hStep];L.push({x:g.x,y:g.y,col:G.hStep===2?'#f5b82e':'#ff4438',lbl:g.n});
+      }
     }
     else if(h.id==='metro'){
       if(G.hStep===0){
@@ -3710,9 +3744,15 @@ function activeGoals(){
         else if(G.targets[0])L.push({x:G.targets[0].x,y:G.targets[0].y,col:'#ff4438',lbl:G.targets[0].n});
       }else if(G.targets[1])L.push({x:G.targets[1].x,y:G.targets[1].y,col:'#f5b82e',lbl:G.targets[1].n});
     }
-    else if(h.id==='gold'&&G.targets[0])L.push({x:G.targets[0].x,y:G.targets[0].y,col:'#f5b82e',lbl:G.targets[0].n});
+    else if(h.id==='gold'){
+      if(pl.car?.noirId!=='goldlorry'){const gl=findIdleCar('goldlorry');if(gl)L.push({x:gl.x,y:gl.y,col:'#ff4438',lbl:'Re-enter Gold Lorry (E)'})}
+      else if(G.targets[0])L.push({x:G.targets[0].x,y:G.targets[0].y,col:'#f5b82e',lbl:G.targets[0].n});
+    }
     else if(h.id==='airlift'&&G.targets[G.hStep]){const g=G.targets[G.hStep];L.push({x:g.x,y:g.y,col:G.hStep===1?'#f5b82e':'#ff4438',lbl:g.n})}
-    else if(h.id==='kollen'&&G.targets[0])L.push({x:G.targets[0].x,y:G.targets[0].y,col:'#f5b82e',lbl:G.targets[0].n});
+    else if(h.id==='kollen'){
+      if(pl.car?.noirId!=='protogt'){const pg=findIdleCar('protogt');if(pg)L.push({x:pg.x,y:pg.y,col:'#ff4438',lbl:'Re-enter Prototype GT (E)'})}
+      else if(G.targets[0])L.push({x:G.targets[0].x,y:G.targets[0].y,col:'#f5b82e',lbl:G.targets[0].n});
+    }
   }else if(S.mode==='shift'&&G.shift?.job){
     const j=G.shift.job,p=G.shift.phase==='pick'?j.pick:j.drop;
     L.push({x:p.x,y:p.y,col:G.shift.phase==='pick'?'#ff4438':'#f5b82e',lbl:(G.shift.phase==='pick'?'Pick up: ':'Drop off: ')+p.n});
@@ -4067,6 +4107,7 @@ hooks.use=()=>{
   if(Fn.use())return true;
   const hub=nearWorldHub();
   if(hub&&hyp(pl.vx,pl.vy)<9&&!pl.ride&&!pl.wait){hub.open();return true}
+  if(!pl.car&&!pl.swim&&He.near()&&(S.heistHeli||vehicleHint()[0]>1.6)&&He.board())return true;
   const cop=nearStoppedCop();
   if(cop){
     G.cops.splice(G.cops.indexOf(cop),1);
@@ -4075,7 +4116,6 @@ hooks.use=()=>{
     onCarJack({police:true,under:!!cop.under,noirBody:100},true);
     return true;
   }
-  if(!pl.car&&!pl.swim&&vehicleHint()[0]>1.6&&He.board())return true;
   if(pl.ride){pl.ride.off=bus.next(pl.ride);drawPanel();return true}
   return!!(pl.wait||pl.busy>0||st.hold||pl.down);
 };
@@ -4196,7 +4236,7 @@ hooks.hud=()=>{
 
   // Touch E / R buttons & bottom action hint
   const fw=Fn.word(),[vb,vn]=vehicleHint(),nearHub=nearWorldHub(),slow=hyp(pl.vx,pl.vy)<9;
-  const w=He.on?(He.G.down?'Get out':''):He.pick?'Fly':astray()?'':pl.ride?'Get off':fw?fw:pl.swim?(pl.ashore(true)?'Climb ashore':''):(nearHub&&slow)?'Open':pl.car?(pl.car.ty<8?'Get out':'Get off'):vb>1.6&&He.near()?'Fly':vn?'Jack':'';
+  const w=He.on?(He.G.down?'Get out':''):He.pick?'Fly':astray()?'':pl.ride?'Get off':fw?fw:pl.swim?(pl.ashore(true)?'Climb ashore':''):(nearHub&&slow)?'Open':pl.car?(pl.car.ty<8?'Get out':'Get off'):(S.heistHeli||vb>1.6)&&He.near()?'Fly':vn?'Jack':'';
   const E=$('pE'),et=tr(w||'In/out'),f=!!He.pick,a=astray();
   if(E._t!==et){E._t=et;E.textContent=et}
   E.classList.toggle('pale',!w);
@@ -4212,7 +4252,7 @@ hooks.hud=()=>{
     else if(pl.swim&&pl.ashore(true))h='E  Climb ashore';
     else if(nearHub&&slow)h='E  '+nearHub.hint;
     else if(!pl.swim&&s.length&&slow)h='R  '+[...new Set(s.map(q=>q[0].M.n))].join(' and ')+' at '+s[0][0].st[s[0][1]].n;
-    else if(!pl.car&&!pl.swim){if(vb>1.6&&He.near())h='E  Fly the helicopter';else if(vn)h='E  '+vn}
+    else if(!pl.car&&!pl.swim){if((S.heistHeli||vb>1.6)&&He.near())h='E  Fly the helicopter';else if(vn)h='E  '+vn}
     const R=$('pR');R.style.display=!pl.swim&&s.length?'':'none';
   }else $('pR').style.display='none';
 

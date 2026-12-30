@@ -238,10 +238,10 @@ class City{
         if(!ok&&R.every(a=>a.wait>16)){const a=O.filter(a=>a.T).pop();if(a)a.quit=1}}
       // someone on foot stands in front of a waiting car: step aside. A dropped car drives on
       for(const a of P){const o=a.lead;if(!o||a.gap>14||!(a.wait>5))continue;if(o.st!==undefined&&o.o!==undefined){if(a.gap>3&&(a.wait<9||hyp(o.vx,o.vy)>.5))continue;const x=-Math.sin(a.sm[2]),y=Math.cos(a.sm[2]),sd=(o.x-a.sm[0])*x+(o.y-a.sm[1])*y>=0?1:-1;if(o.st===0||o.st===2){o.fx=x*sd;o.fy=y*sd;o.fv=2.6;o.st=1;o.t=a.gap>3?2:1.2;o.want=false}}
-        else if(this.idle.includes(o)&&o.ty<8&&!this.resume(o,pl)&&a.wait>22&&hyp(pl.x-o.x,pl.y-o.y)>(pl.car?6:18)){const i=this.idle.indexOf(o);this.idle.splice(i,1);o.out=1;this.gone.push(o)}
+        else if(this.idle.includes(o)&&o.ty<8&&!o.noirId&&!o.wireId&&!o.locked&&!this.resume(o,pl)&&a.wait>22&&hyp(pl.x-o.x,pl.y-o.y)>(pl.car?6:18)){const i=this.idle.indexOf(o);this.idle.splice(i,1);o.out=1;this.gone.push(o)}
         if(o.st!==undefined&&o.o!==undefined&&a.wait>26&&hyp(pl.x-o.x,pl.y-o.y)>14){const i=this.peds.indexOf(o);if(i>=0)this.peds.splice(i,1)}}}}
   // a car left standing in the carriageway joins the traffic again
-  resume(c,pl){if(c.dyn>0||c.ty>=8||hyp(pl.x-c.x,pl.y-c.y)<14&&pl.last===c)return false;let B=null;const seen=new Set();
+  resume(c,pl){if(c.noirId||c.wireId||c.locked||c.dyn>0||c.ty>=8||hyp(pl.x-c.x,pl.y-c.y)<14&&pl.last===c)return false;let B=null;const seen=new Set();
     this.scan(c.x,c.y,12,e=>{if(seen.has(e)||e.k>6||!this.open(e)||!!(e.f&4)!==!!c.tun)return;seen.add(e);const q=this.near(c.x,c.y,13,f=>f===e);if(!q||Math.abs(q.z-c.z)>2.4||c.e&&c.e.ap&&c.e.ap.has(e.i))return;for(const d of[1,-1]){if(d<0&&e.f&1||!this.go[e.i*2+(d<0?1:0)])continue;const s=d>0?q.s:e.L-q.s;for(let ln=0;ln<3;ln++){const p=this.lane(e,d,clamp(s,.3,e.L-.3),this.off(e,d,ln)),w=hyp(p.x-c.x,p.y-c.y)+5*Math.abs(wrap(Math.atan2(p.dy,p.dx)-c.a));if(!B||w<B.w-.05)B={w,e,d,s,ln}}}});
     if(!B||B.w>13)return false;const{e,d,s}=B,s0=Math.max(.3,s-6);
     const N={id:UID++,e,d,ln:0,ty:c.ty,v:0,acc:0,c:c.c,sp:1,T:new Track(),s:0,x:0,y:0,z:0,a:0,vx:0,vy:0,om:0,br:0,dyn:0,ex:0,ey:0,ea:0,wait:0,sm:new Float32Array(NS*3),tf:new Uint8Array(NS),n:0,gap:1e9,gv:0,stop:1e9,why:'',tun:!!c.tun,roll:0,pitch:0};
@@ -254,7 +254,7 @@ class City{
     c.v=Math.max(0,v+c.acc*dt);if(c.v<.06&&c.acc<=0)c.v=0;c.gap-=(c.v-c.gv)*dt;c.stop-=c.v*dt;if(c.gap<.12&&c.gv<c.v)c.v=c.gv;c.s+=c.v*dt;c.wait=c.v<.3?c.wait+dt:Math.max(0,c.wait-dt*3);c.br=c.acc<-.7||c.v<.2?1:0;
     this.extend(c);if(c.side||c.sh){c.sh=clamp((c.sh||0)+clamp((c.side||0)-(c.sh||0),-.35*dt,.8*dt*Math.min(1,.25+c.v)),0,1.05);c.side=Math.max(0,(c.side||0)-dt*.25)}const k=Math.exp(-dt*2.2);c.ex*=k;c.ey*=k;c.ea*=k;const a0=c.a;this.pose(c);c.om=wrap(c.a-a0)/dt;c.vx=Math.cos(c.a)*c.v;c.vy=Math.sin(c.a)*c.v;this.sway(c,c.acc,c.v*c.om,dt)}
   sway(c,ax,ay,dt){const k=Math.min(1,dt*6),big=c.ty===4||c.ty===7?1.5:1;c.pitch+=(clamp(-ax*.009,-.05,.06)*big-c.pitch)*k;c.roll+=(clamp(-ay*.011,-.075,.075)*big-c.roll)*k}
-  lost(c){if(c.tun||c.z>.7||!this.world.deep(c.x,c.y)||this.near(c.x,c.y,9,e=>e.k<=10&&!(e.f&4)&&this.reachOf(e,c)))return false;const v=hyp(c.vx,c.vy);this.sunk.push({ty:c.ty,c:c.c,x:c.x,y:c.y,a:c.a,vx:c.vx,vy:c.vy,om:c.om||0,roll:c.roll||0,pitch:0,t:0,d:0,nb:.6});this.world.wave(c.x,c.y,Math.min(1.4,(c.ty<8?.9:.4)+v*.04));return true}
+  lost(c){if(c.tun||c.z>.7||!this.world.deep(c.x,c.y)||this.near(c.x,c.y,9,e=>e.k<=10&&!(e.f&4)&&this.reachOf(e,c)))return false;const v=hyp(c.vx,c.vy);this.sunk.push({ty:c.ty,c:c.c,x:c.x,y:c.y,a:c.a,vx:c.vx,vy:c.vy,om:c.om||0,roll:c.roll||0,pitch:0,t:0,d:0,nb:.6,...c.noirId&&{noirId:c.noirId},...c.wireId&&{wireId:c.wireId}});this.world.wave(c.x,c.y,Math.min(1.4,(c.ty<8?.9:.4)+v*.04));return true}
   reachOf(e,c){const q=this.near(c.x,c.y,9,f=>f===e);return!!q&&q.d<e.w/2+e.s+.3&&Math.abs(q.z-c.z)<1.8}
   // knocked loose: tyres scrub off speed, walls and other vehicles stop it
   slide(c,dt,world){

@@ -221,6 +221,7 @@ const D={
   'Run':'Løp',
   'Share':'Del',
   'Angle':'Vinkel',
+  'Sunk':'Senket',
   'ships':'skip',
   'left':'igjen',
   'delivered':'levert',
@@ -972,7 +973,16 @@ const D={
   'Scanner live · Press M for City Map & Oslo locations':'Politisamband aktivt · Trykk M for bykart og lokasjoner',
   'Bring the heist vehicle here to finish the job!':'Kjør kuppbilen hit for å fullføre oppdraget!',
   'Flashing blue lights, helicopter searchlights and wiretaps from Grønland to Tjuvholmen as Akersgata 55 went to press at 05:00.':'Blålys, helikoptersøkelys og avlytting fra Grønland til Tjuvholmen da Akersgata 55 gikk i trykken kl. 05:00.',
-  'Gold GT':'Gull-GT','Neon Coupé':'Neon-coupé','Emerald Turbo':'Smaragd-turbo'
+  'Gold GT':'Gull-GT','Neon Coupé':'Neon-coupé','Emerald Turbo':'Smaragd-turbo',
+  'One of the repo sports cars was lost in Oslofjorden':'En av sportsbilene gikk tapt i Oslofjorden',
+  'The heist vehicle was lost before delivery':'Kuppbilen gikk tapt før levering',
+  'Re-enter Gold Lorry (E)':'Sett deg inn igjen i gull-lastebilen (E)',
+  'Re-enter Prototype GT (E)':'Sett deg inn igjen i prototype-GT-en (E)',
+  'You need a four-wheel getaway car to pick up the crew!':'Du trenger en vanlig fluktbil for å plukke opp laget!',
+  'Boost a car to deliver the diamond case into Filipstad Dockyard!':'Stjel en bil for å levere diamantkofferten inn på Filipstad slipp!',
+  'aboard — heading toward':'om bord — på vei mot',
+  'Getaway Helicopter':'Flukthelikopter','Speedboat':'Hurtigbåt','Getaway car':'Fluktbil','Luxury sports car':'Sportsbil','Heavy SUV':'Tung SUV','Tuned getaway car':'Trimmet fluktbil',
+  'Extraction':'Uthenting'
 };
 const WHAT={'a wall':'en vegg','the tunnel wall':'tunnelveggen','the railing':'rekkverket','a bus':'en buss','a tram':'en trikk','a train':'et tog','a lorry':'en lastebil','a car':'en bil','a bike':'en sykkel','a scooter':'en sparkesykkel','the courier car':'kurerbilen','the extortion SUV':'utpresser-SUV-en'};
 const ptsNb=s=>s.replace(/([\d,]+) points?/,(_,n)=>`${n.replace(/,/g,' ')} poeng`);
@@ -1212,12 +1222,12 @@ const P=[
   [/^Ram Van \((\d+)%\)$/,(_,p)=>`Ramm verditransport (${p} %)`],
   [/^Pick up: (.+)$/,(_,a)=>`Hent: ${a}`],
   [/^Drop off: (.+)$/,(_,a)=>`Lever: ${a}`],
+  [/^(.+) · ([^·]+) \((★+)\)$/,(_,a,w,s)=>`${trNb(a)} · ${w} (${s})`],
+  [/^(.+) aboard — heading toward (.+)$/,(_,a,b)=>`${trNb(a)} om bord — på vei mot ${trNb(b)}`],
   [/^Crate (\d) · (.+)$/,(_,n,p)=>`Kasse ${n} · ${p}`],
   [/^Crew (\d) · (.+)$/,(_,n,p)=>`Lag ${n} · ${p}`],
   [/^Oslo Heist · (★+)$/,(_,s)=>`Oslo-brekk · ${s}`],
   [/^Roadblock set ahead on (.+)!$/,(_,s)=>`Veisperring satt opp på ${s}!`],
-  [/^(.+) · ([^·]+) \((★+)\)$/,(_,a,w,s)=>`${trNb(a)} · ${w} (${s})`],
-  [/^(.+) aboard — heading toward (.+)$/,(_,a,b)=>`${trNb(a)} om bord — på vei mot ${trNb(b)}`],
   [/^(.+) picked up at (.+)$/,(_,w,a)=>`Kontakt plukket opp ved ${a}`],
   [/^The police boxed you in before (.+) was finished\.$/,(_,h)=>`Politiet sperret deg inne før ${trNb(h)} var fullført.`],
   [/^Patrol units pinned you down during Night Shift with (.+) in the bag\.$/,(_,k)=>`Patruljene tok deg under Natteskiftet med ${k} i bagasjen.`],
