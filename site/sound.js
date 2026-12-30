@@ -98,7 +98,7 @@ function tick(dt,O){
   // distinct Norwegian hi-lo sirens for ambulance, fire engine, police patrol car, and pursuing Oslo Noir units
   const na=O.noirAudio,cabM=cabin?.74:1;
   if(na){if((na.stars|0)>lastStars)squelch();lastStars=na.stars|0}else lastStars=0;
-  if(city.siren&&(pl.car?.amb||pl.car?.police)&&v>4.5&&!st.hold){const pol=!!pl.car.police;if((sirT-=dt)<=0){sirT=pol?.38:.46;sirHi=!sirHi;tone(pol?(sirHi?920:690):(sirHi?880:660),pol?.36:.44,(pl.tun?.018:.028)*cabM,pol?'sawtooth':'triangle')}}
+  if(city.siren&&(pl.car?.amb||pl.car?.police||pl.car?.label==='Delta SUV')&&v>4.5&&!st.hold){const pol=!!(pl.car.police||pl.car.label==='Delta SUV');if((sirT-=dt)<=0){sirT=pol?.38:.46;sirHi=!sirHi;tone(pol?(sirHi?920:690):(sirHi?880:660),pol?.36:.44,(pl.tun?.018:.028)*cabM,pol?'sawtooth':'triangle')}}
   else if(na&&na.siren<190&&!st.hold){const k=clamp(1-na.siren/190,.08,1);if((sirT-=dt)<=0){sirT=.37;sirHi=!sirHi;tone((sirHi?925:695)+na.doppler,0.35,(under?.014:.026)*k*cabM,'sawtooth')}}else sirT=0;
   if(na&&na.heli<180&&!under&&!st.hold&&(nChopT-=dt)<=0){const k=clamp(1-na.heli/180,.15,1);nChopT=.082;burst(.055,118,.95,.075*k*cabM,'lowpass')}
   if(na&&na.stars>=3&&!st.hold&&(nBassT-=dt)<=0){nBassT=na.stars>=5?.24:.32;const F=[55,55,65.41,55,73.42,65.41,55,49][nBassI++&7];tone(F,nBassT*.85,.028+na.stars*.004,'sawtooth',0,-2)}

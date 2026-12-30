@@ -990,7 +990,14 @@ const D={
   'Lawyer':'Advokat','Grønland Police Station':'Grønland politistasjon','Akersgata 55 · Press Desk':'Akersgata 55 · Desken',
   'Old Munch · Tøyengata 53':'Gamle Munch · Tøyengata 53','Tveita Centre':'Tveita senter','The Last Train · Karl Johans gate 45':'Last Train · Karl Johans gate 45',
   'Grønland Alley Source':'Bakgårdskilde · Grønland','Stenersgata Whistleblower':'Varsler · Stenersgata','Bjørvika Pier Contact':'Bryggekontakt · Bjørvika',
-  'Tøyen Park Informant':'Informant · Tøyenparken','Akershus Quay Insider':'Innsidekilde · Akershuskaia','Solli plass Fixer':'Tilrettelegger · Solli plass'
+  'Tøyen Park Informant':'Informant · Tøyenparken','Akershus Quay Insider':'Innsidekilde · Akershuskaia','Solli plass Fixer':'Tilrettelegger · Solli plass',
+  'Stolen Delta tactical SUV!':'Stjålet taktisk Delta-SUV!',
+  'Stolen Delta SUV — siren clears traffic!':'Stjålet Delta-SUV — sirenen rydder trafikken!',
+  'Bodywork repaired & gadgets restocked!':'Karosseri reparert og utstyr fylt på!',
+  'Return to a police vehicle within 10 s!':'Sett deg tilbake i et politikjøretøy innen 10 s!',
+  'Return to your undercover car to run the IMSI scanner!':'Sett deg tilbake i sivilbilen for å kjøre IMSI-peileren!',
+  'Get back in a car with headlights OFF (L) to tail!':'Sett deg i en bil med frontlysene AV (L) for å skygge!',
+  'Stealth Tail':'Skygging','Probable Cause':'Skjellig grunn'
 };
 const WHAT={'a wall':'en vegg','the tunnel wall':'tunnelveggen','the railing':'rekkverket','a bus':'en buss','a tram':'en trikk','a train':'et tog','a lorry':'en lastebil','a car':'en bil','a bike':'en sykkel','a scooter':'en sparkesykkel','the courier car':'kurerbilen','the extortion SUV':'utpresser-SUV-en'};
 const ptsNb=s=>s.replace(/([\d,]+) points?/,(_,n)=>`${n.replace(/,/g,' ')} poeng`);
@@ -1270,6 +1277,8 @@ const P=[
   [/^Wiretap Ping: (.+) \((\d+)%\)$/,(_,w,p)=>`Peiling: ${trNb(w)} (${p} %)`],
   [/^Stealth Tail · Lights OFF \((\d+)%\)$/,(_,p)=>`Skygging · Lys AV (${p} %)`],
   [/^Probable Cause · PIT Takedown \((\d+)%\)$/,(_,p)=>`Skjellig grunn · Stans bilen (${p} %)`],
+  [/^Lights OFF \((\d+)%\)$/,(_,p)=>`Lys AV (${p} %)`],
+  [/^PIT Takedown \((\d+)%\)$/,(_,p)=>`PIT-stans (${p} %)`],
   [/^(?:Heist|Kupp): (.+)$/,(_,t)=>`Kupp: ${trNb(t)}`],
   [/^(?:Plan Heist|Planlegg kupp): (.+)$/,(_,t)=>`Planlegg kupp: ${trNb(t)}`],
   [/^(?:Buy Front|Kjøp dekkbedrift): (.+)$/,(_,t)=>`Kjøp dekkbedrift: ${trNb(t)}`],

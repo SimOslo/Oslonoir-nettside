@@ -580,7 +580,7 @@ function openBoard(focusId,onBack){
 
 // ---------- Briefing, Launch, Step, 3D NPC Rendering & Finale Epilogue
 function briefChapter(ch){
-  if(!st.ready)return;self.OSLO_NOIR_API?.stopGpsFollow?.(true);G.raid=null;C.ensurePlaces();
+  if(!st.ready)return;G.launchTok=(G.launchTok||0)+1;self.OSLO_NOIR_API?.stopGpsFollow?.(true);G.raid=null;C.ensurePlaces();
   if(He.on)He.stop();if(Fn.on())Fn.stop();
   if(st.map)O.act.map(false);
   clearPursuit();G.heist=null;G.shift=null;G.spaner=null;G.vig=null;G.event=null;G.omar=null;G.sturla=null;G.ari=null;G.ostli=null;G.jump=null;
@@ -609,7 +609,7 @@ function briefChapter(ch){
 }
 
 function startChapter(ch){
-  self.OSLO_NOIR_API?.stopGpsFollow?.(true);G.raid=null;
+  G.launchTok=(G.launchTok||0)+1;self.OSLO_NOIR_API?.stopGpsFollow?.(true);G.raid=null;
   C.ensurePlaces();
   if(He.on)He.stop();if(Fn.on())Fn.stop();
   $('card')?.classList.remove('boardCard');
