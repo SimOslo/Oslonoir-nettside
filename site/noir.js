@@ -12,13 +12,14 @@ const kr=n=>Math.round(n).toLocaleString('nb-NO')+' kr';
 
 // ---------- local dossier save (never sent to a server)
 const SAVE_KEY='oslonoir-save-1';
-let mem={alias:'',cash:25000,heists:{},shiftBest:0,survBest:0,spawn:'gronland'};
-try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'{}');if(s&&typeof s==='object')mem={...mem,...s,heists:{...(s.heists||{})}}}catch(e){}
+let mem={alias:'',cash:25000,heists:{},shiftBest:0,survBest:0,spawn:'gronland',spikes:2,smoke:2,jammer:false,armor:false};
+try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'{}');if(s&&typeof s==='object')mem={...mem,...s,spikes:s.spikes??2,smoke:s.smoke??2,jammer:!!s.jammer,armor:!!s.armor,heists:{...(s.heists||{})}}}catch(e){}
 const keep=()=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify(mem))}catch(e){}};
 
 // ---------- custom vehicle physics profiles
 const SPORTS_Q={...CAR[0],v:58,a:9.4,m:1580,n:'Sports car'};
 const VAN_Q={...CAR[2],v:42,a:5.5,m:4500,n:'Armoured van'};
+const LORRY_Q={...CAR[7],v:38,a:4.8,m:14000,n:'Gold lorry'};
 
 // ---------- verified Oslo locations (snapped to drivable streets on ready)
 const SPAWN_RAW={gronland:[835,190,'Grønland'],jernbane:[168,109,'Jernbanetorget'],tjuvholmen:[-1590,-345,'Tjuvholmen'],majorstuen:[-1944,2235,'Majorstuen']};
@@ -44,7 +45,7 @@ function ensurePlaces(){
 }
 const loadAddr=()=>ADDR?Promise.resolve(ADDR):fetch(self.osloUrl?self.osloUrl('data/ambulance.json'):'data/ambulance.json').then(r=>r.json()).then(j=>{ADDR=Rounds.places(j).A;return ADDR}).catch(()=>[]);
 
-// ---------- 5 Oslo Heists
+// ---------- 8 Oslo Heists
 const HEISTS=[
   {id:'munch',n:'Scream at Bjørvika',pay:250000,stars:3,
     sub:'Boost the getaway car outside MUNCH, shake the 3-star pursuit in the tunnels and reach the boat at Bygdøynes',
@@ -60,15 +61,24 @@ const HEISTS=[
     brief:'Thick fog lies over Oslofjorden. Take the motorboat moored at Gressholmen, collect three floating waterproof cases off Lindøya, Hovedøya and Bygdøynes, and slip into Aker Brygge marina while the police boat and searchlight sweep the water.'},
   {id:'driver',n:'The Getaway Driver',pay:600000,stars:5,
     sub:'Three timed crew pickups across Karl Johan, Majorstuen and Grünerløkka escalating to a 5-star Delta chase',
-    brief:'One night, three simultaneous hits, one driver. Pick up the crew at Nationaltheatret, Majorstuen and Olaf Ryes plass before the 6:30 clock runs out, survive the 5-star Delta and helicopter pursuit, lose direct line-of-sight and drop them at Oslo S.'}];
+    brief:'One night, three simultaneous hits, one driver. Pick up the crew at Nationaltheatret, Majorstuen and Olaf Ryes plass before the 6:30 clock runs out, survive the 5-star Delta and helicopter pursuit, lose direct line-of-sight and drop them at Oslo S.'},
+  {id:'yacht',n:'Aker Brygge Yacht Heist',pay:450000,stars:4,
+    sub:'Raid the anchored yacht off Aker Brygge by boat, switch to a getaway car at Sørenga and reach Loenga Autolakk',
+    brief:'A syndicate yacht is anchored off Aker Brygge with an unlocked floor safe. Take the speedboat from Tjuvholmen, pull up beside the yacht to grab the ledger, race across Bjørvika to the waiting getaway car at Sørenga, and vanish into Loenga Autolakk.'},
+  {id:'metro',n:'Stortinget Metro Heist',pay:520000,stars:4,
+    sub:'Snatch the diamonds at Stortinget, vanish underground on the metro or tram, and deliver to Filipstad Dockyard',
+    brief:'You just snatched a diamond briefcase outside Stortinget with patrol cars and the police helicopter overhead. Duck into Stortinget station (R), ride the metro or tram at least 750 m out of the ring, boost a car and deliver the case to Filipstad Dockyard.'},
+  {id:'gold',n:'Oslo S Gold Bullion',pay:850000,stars:5,
+    sub:'Drive a 14-ton gold lorry from Oslo S through 5-star Delta roadblocks to Ensjø Body Shop within 5:30',
+    brief:'Twelve crates of gold bullion from the night train are loaded into a heavy lorry behind Oslo S. Every Delta unit, roadblock team and police helicopter in Oslo is on you. Smash through the cordon and park the lorry at Ensjø Body Shop before the 5:30 timer expires.'}];
 
 // ---------- shared runtime state
 const S={mode:'menu',t:0,wp:[],wi:0,gps:null};
 const G={
   stars:0,cool:0,los:false,lastSeen:{x:0,y:0,tun:false},
   body:100,bust:0,fiveT:0,radio:'Police scanner quiet · Midnight in Oslo',radioT:0,
-  cops:[],blocks:[],pboats:[],heli:null,puffs:[],
-  heist:null,hStep:0,hT:0,hLim:0,hPay:0,targets:[],van:null,
+  cops:[],blocks:[],pboats:[],heli:null,puffs:[],spikes:[],smokeT:0,gadgetCd:0,
+  heist:null,hStep:0,hT:0,hLim:0,hPay:0,targets:[],van:null,yacht:null,metroOrigin:null,rodeTransit:false,
   shift:null,shopCd:0,hitT:-9,pedCd:0};
 
 // ---------- sub-modules: moored boats (Fun) & helicopters (Heli)
@@ -101,8 +111,9 @@ function streetNear(x,y){
 
 // ---------- clean teardown
 function clearPursuit(){
-  G.stars=0;G.cool=0;G.los=false;G.bust=0;G.fiveT=0;G.autoBoat=false;
-  G.cops=[];G.blocks=[];G.pboats=[];G.heli=null;G.puffs=[];G.van=null;G.targets=[];
+  G.stars=0;G.cool=0;G.los=false;G.bust=0;G.fiveT=0;G.autoBoat=false;G.smokeT=0;G.gadgetCd=0;
+  G.cops=[];G.blocks=[];G.pboats=[];G.heli=null;G.puffs=[];G.spikes=[];
+  G.van=null;G.yacht=null;G.metroOrigin=null;G.rodeTransit=false;G.targets=[];
   O.noirAudio=null;city.siren=false;
 }
 
@@ -112,7 +123,7 @@ function toMenu(){
   card(null);panel(null);st.hold=false;st.playing=false;st.ff=false;
   if(st.map)O.act.map(false);
   $('rh').style.display='none';$('nObj').style.display='none';$('count').style.opacity=0;
-  $('touch')?.classList.remove('on');
+  $('noirGear')?.classList.remove('on');$('touch')?.classList.remove('on');
   document.body.classList.remove('play','carded','ride','heli','hdown','look','car');
   $('start').classList.remove('off');
   pl.tough=null;pl.onJack=null;city.hitPed=null;
@@ -141,6 +152,22 @@ function renderDossier(){
   if($('stShift'))$('stShift').textContent=kr(mem.shiftBest||0);
   if($('stSurv'))$('stSurv').textContent=fmt(mem.survBest||0);
   if($('bShift'))$('bShift').disabled=!st.ready;
+  const shop=$('gearShop');
+  if(shop){
+    shop.textContent='';
+    const items=[
+      {n:'+3 Spike Strips',sub:'×'+(mem.spikes||0),cost:15000,max:(mem.spikes||0)>=9,buy:()=>{mem.spikes=Math.min(9,(mem.spikes||0)+3)}},
+      {n:'+3 Smoke Screens',sub:'×'+(mem.smoke||0),cost:12000,max:(mem.smoke||0)>=9,buy:()=>{mem.smoke=Math.min(9,(mem.smoke||0)+3)}},
+      {n:'Police Jammer',own:!!mem.jammer,cost:90000,buy:()=>{mem.jammer=true}},
+      {n:'Reinforced Chassis',own:!!mem.armor,cost:120000,buy:()=>{mem.armor=true}}];
+    for(const it of items){
+      const b=el('button','gbtn'+(it.own?' own':''));b.type='button';
+      b.disabled=it.own||it.max||(mem.cash||0)<it.cost;
+      b.append(el('span','',it.n+(it.sub?' ('+it.sub+')':'')),el('em','',it.own?'Installed':it.max?'Full':kr(it.cost)));
+      b.onclick=()=>{if((mem.cash||0)<it.cost||it.own||it.max)return;mem.cash-=it.cost;it.buy();keep();if(typeof Sound!=='undefined')Sound.safe?.();renderDossier()};
+      shop.append(b);
+    }
+  }
   for(const b of document.querySelectorAll('#spawns button[data-sp]')){
     b.classList.toggle('on',b.dataset.sp===mem.spawn);
     b.onclick=()=>{mem.spawn=b.dataset.sp;keep();renderDossier();const sp=SPAWN_RAW[mem.spawn];if(sp&&!st.playing){pl.place(sp[0],sp[1]);city.clear()}};
@@ -174,8 +201,36 @@ function startFreeNight(){
 $('go').onclick=startFreeNight;
 hooks.free=()=>{if(He.on)He.stop();if(Fn.on())Fn.stop();clearPursuit();G.heist=null;G.shift=null;G.body=100;S.mode='free';armPlayerHooks()};
 
-// ---------- wanted heat & crime triggers
-const coolNeed=()=>16+G.stars*6;
+// ---------- wanted heat, gadgets & crime triggers
+const coolNeed=()=>(16+G.stars*6)*(mem.jammer?.7:1);
+
+function deploySpike(){
+  if(!st.playing||st.hold||He.on||Fn.on()||pl.ride||!pl.car||light(pl.car)||G.gadgetCd>0)return false;
+  if((mem.spikes||0)<=0){say(tr('Out of spike strips — restock in menu or at a workshop'),2000);return true}
+  mem.spikes--;keep();G.gadgetCd=.45;
+  const x=pl.x-Math.cos(pl.a)*3.4,y=pl.y-Math.sin(pl.a)*3.4;
+  G.spikes.push({x,y,z:pl.z,a:pl.a,tun:!!pl.tun,t:32});
+  if(typeof Sound!=='undefined')(Sound.grind||Sound.slap||Sound.ui)?.();
+  say(tr('Spike strip deployed!'),1900);
+  return true;
+}
+
+function deploySmoke(){
+  if(!st.playing||st.hold||He.on||pl.ride||!((pl.car&&!light(pl.car))||Fn.on())||G.gadgetCd>0)return false;
+  if((mem.smoke||0)<=0){say(tr('Out of smoke screens — restock in menu or at a workshop'),2000);return true}
+  mem.smoke--;keep();G.gadgetCd=.6;
+  G.smokeT=6.5;G.los=false;
+  for(let i=0;i<22;i++){
+    const a=Math.random()*6.28,r=.4+Math.random()*3.2;
+    G.puffs.push({x:pl.x-Math.cos(pl.a)*2.2+Math.cos(a)*r,y:pl.y-Math.sin(pl.a)*2.2+Math.sin(a)*r,z:pl.z+.5+Math.random()*.9,vx:Math.cos(a)*1.4,vy:Math.sin(a)*1.4,vz:.75+Math.random()*.8,t:0,life:2.6+Math.random()*1.1,fire:false});
+  }
+  if(typeof Sound!=='undefined')(Sound.whoosh||Sound.ui)?.();
+  if(G.stars>0)setRadio('Visual lost — suspect deployed dense smoke screen!',false);
+  say(tr('Smoke screen! Police blinded for 6 s'),2400);
+  return true;
+}
+if($('bSpike'))$('bSpike').onclick=e=>{e.currentTarget.blur();deploySpike()};
+if($('bSmoke'))$('bSmoke').onclick=e=>{e.currentTarget.blur();deploySmoke()};
 
 function addHeat(add,why,minStars=1){
   if(!st.playing||st.hold)return;
@@ -212,7 +267,7 @@ function onHitPed(sp){
 
 function onCarKnock(j,what){
   if(!pl.car||light(pl.car)||j<1.55)return;
-  const arm=pl.car.q===VAN_Q?.36:1;
+  const arm=(pl.car.q===LORRY_Q?.28:pl.car.q===VAN_Q?.36:1)*(mem.armor?.6:1);
   let d=1.18*(j-1.1)**1.52*arm;
   if(S.t-G.hitT<.45)d*=.35;G.hitT=S.t;
   G.body=Math.max(0,G.body-d);
@@ -278,18 +333,18 @@ function spawnPoliceBoat(){
 
 function stepCops(dt){
   const inWater=Fn.on()||pl.swim||world.mat(pl.x,pl.y)===9&&!pl.on;
-  const incognito=!!pl.ride&&!G.boardSeen;
+  const incognito=!!pl.ride&&!G.boardSeen,smoked=G.smokeT>0;
 
   // Check direct line-of-sight from any unit
   let saw=false;
   if(!incognito){
     for(const c of G.cops){
       const d=hyp(c.x-pl.x,c.y-pl.y);
-      if(d<(G.los?115:78)&&!!c.tun===!!pl.tun){saw=true;break}
+      if(d<(smoked?14:G.los?115:78)&&!!c.tun===!!pl.tun){saw=true;break}
     }
-    for(const b of G.pboats)if(hyp(b.x-pl.x,b.y-pl.y)<135){saw=true;break}
-    if(G.heli&&!pl.tun&&!pl.sub&&!world.roof(pl.x,pl.y)){
-      if(hyp(G.heli.sx-pl.x,G.heli.sy-pl.y)<52)saw=true;
+    for(const b of G.pboats)if(hyp(b.x-pl.x,b.y-pl.y)<(smoked?18:135)){saw=true;break}
+    if(!smoked&&G.heli&&!pl.tun&&!pl.sub&&!world.roof(pl.x,pl.y)){
+      if(hyp(G.heli.sx-pl.x,G.heli.sy-pl.y)<(mem.jammer?38:52))saw=true;
     }
   }
 
@@ -337,7 +392,8 @@ function stepCops(dt){
     const ceil=Math.max(world.top(H.x,H.y),world.hg(H.x,H.y))+82;
     H.z+=(ceil-H.z)*Math.min(1,dt*2.5);
     if(sp>1)H.a=wrap(H.a+wrap(Math.atan2(dy,dx)-H.a)*Math.min(1,dt*3));
-    H.sx+=(gx-H.sx)*Math.min(1,dt*3.4);H.sy+=(gy-H.sy)*Math.min(1,dt*3.4);
+    const lock=dt*(mem.jammer?2.2:3.4);
+    H.sx+=(gx-H.sx)*Math.min(1,lock);H.sy+=(gy-H.sy)*Math.min(1,lock);
   }else G.heli=null;
 
   // Step pursuing patrol cars & Delta SUVs
@@ -346,6 +402,7 @@ function stepCops(dt){
 
   for(let i=G.cops.length;i--;){
     const c=G.cops[i],distPl=hyp(c.x-pl.x,c.y-pl.y);
+    if(c.flat>0)c.flat-=dt;
     if(distPl>430||c.hp<=0){
       if(c.hp<=0){
         city.idle.push({ty:c.ty,c:[.14,.15,.17],x:c.x,y:c.y,z:c.z,a:c.a,v:0,vx:c.vx*.3,vy:c.vy*.3,om:0,dyn:.8,tun:c.tun,roll:0,pitch:0,police:false,locked:true});
@@ -373,7 +430,7 @@ function stepCops(dt){
       wx=c.rt[c.ri][0];wy=c.rt[c.ri][1];
     }
     const ang=Math.atan2(wy-c.y,wx-c.x),da=wrap(ang-c.a);
-    const maxV=(c.delta?32:20+G.stars*2.3)*(Math.abs(da)>.75?.52:Math.abs(da)>.35?.78:1);
+    const maxV=c.flat>0?5.2:(c.delta?32:20+G.stars*2.3)*(Math.abs(da)>.75?.52:Math.abs(da)>.35?.78:1);
     c.a=wrap(c.a+clamp(da,-3.2*dt,3.2*dt));
     const acc=c.v<maxV?c.delta?10.5:8.2:-11;
     c.v=clamp(c.v+acc*dt,0,34);c.br=acc<0?1:0;
@@ -459,8 +516,28 @@ function stepCops(dt){
     stars:G.stars};
 }
 
-// ---------- damage smoke / fire particles
+// ---------- gadgets, spike strips & smoke / fire particles
 function stepPuffs(dt){
+  if(G.gadgetCd>0)G.gadgetCd-=dt;
+  if(G.smokeT>0){
+    G.smokeT-=dt;
+    if(G.smokeT>3.8&&!st.hold&&Math.random()<dt*22){
+      G.puffs.push({x:pl.x-Math.cos(pl.a)*2.3+(Math.random()-.5)*1.4,y:pl.y-Math.sin(pl.a)*2.3+(Math.random()-.5)*1.4,z:pl.z+.5,vx:(Math.random()-.5)*1.1,vy:(Math.random()-.5)*1.1,vz:.9,t:0,life:2.1,fire:false});
+    }
+  }
+  for(let i=G.spikes.length;i--;){
+    const sp=G.spikes[i];sp.t-=dt;
+    if(sp.t<=0){G.spikes.splice(i,1);continue}
+    const hit=G.cops.find(c=>!c.flat&&!!c.tun===!!sp.tun&&hyp(c.x-sp.x,c.y-sp.y)<4.1);
+    if(hit){
+      hit.flat=8.5;hit.v=Math.min(hit.v,3.2);hit.a=wrap(hit.a+(Math.random()<.5?1.15:-1.15));hit.hp-=45;
+      for(let k=0;k<8;k++)G.puffs.push({x:hit.x+(Math.random()-.5)*1.5,y:hit.y+(Math.random()-.5)*1.5,z:hit.z+.3,vx:(Math.random()-.5)*2.4,vy:(Math.random()-.5)*2.4,vz:1.4,t:0,life:.9,fire:k<3});
+      if(typeof Sound!=='undefined')(Sound.crack||Sound.slap)?.();
+      setRadio('Patrol unit hit a spike strip — tyres blown!',true);
+      say(tr('Cop tyres blown on your spike strip!'),2200);
+      G.spikes.splice(i,1);
+    }
+  }
   for(let i=G.puffs.length;i--;){
     const p=G.puffs[i];p.t+=dt;p.z+=p.vz*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
     if(p.t>p.life)G.puffs.splice(i,1);
@@ -471,14 +548,17 @@ function stepPuffs(dt){
   }
 }
 
-// ---------- workshops (repaint, repair & clear stars)
+// ---------- workshops (repaint, repair, restock gadgets & clear stars)
 function stepWorkshops(dt){
   if(G.shopCd>0){G.shopCd-=dt;return}
   if(!SHOPS||!pl.car||light(pl.car)||pl.tun||hyp(pl.vx,pl.vy)>4.5)return;
   const s=SHOPS.find(w=>hyp(w.x-pl.x,w.y-pl.y)<13.5);
   if(!s)return;
-  // Special case: Heist 3 armoured van delivery at Sagene Garage!
-  if(S.mode==='heist'&&G.heist?.id==='van'&&G.hStep===1&&s.id==='sagene'){
+  // Heist workshop deliveries (Ring 1 Van -> Sagene, Yacht -> Loenga, Metro -> Filipstad, Gold -> Ensjø)
+  if(S.mode==='heist'&&((G.heist?.id==='van'&&G.hStep===1&&s.id==='sagene'&&pl.car?.noirId==='cashvan')||(G.heist?.id==='yacht'&&G.hStep===2&&s.id==='loenga')||(G.heist?.id==='metro'&&G.hStep===1&&s.id==='filipstad')||(G.heist?.id==='gold'&&s.id==='ensjo'&&pl.car?.noirId==='goldlorry'))){
+    if(G.heist.id==='metro'&&G.los&&G.cops.some(c=>hyp(c.x-pl.x,c.y-pl.y)<55)){
+      G.shopCd=2.2;say(tr('Too hot! Shake the patrol car right behind you first'),2600);return;
+    }
     finishHeist();return;
   }
   if(G.stars===0&&G.body>96)return;
@@ -489,7 +569,8 @@ function stepWorkshops(dt){
   if(mem.cash<cost&&S.mode!=='free'){
     G.shopCd=2.5;say(tr('Need '+kr(cost)+' for respray & repair'),2400);return;
   }
-  if(mem.cash>=cost){mem.cash-=cost;keep()}
+  if(mem.cash>=cost)mem.cash-=cost;
+  mem.spikes=Math.max(mem.spikes||0,2);mem.smoke=Math.max(mem.smoke||0,2);keep();
   G.shopCd=4.5;G.body=100;pl.car.noirBody=100;
   if(!pl.car.police)pl.car.c=SHOW[Math.random()*SHOW.length|0].slice();
   clearPursuit();
@@ -557,7 +638,7 @@ function onWrecked(why){
   });
 }
 
-// ---------- The 5 Oslo Heists
+// ---------- The 8 Oslo Heists
 function briefHeist(h){
   if(!st.ready)return;ensurePlaces();
   if(He.on)He.stop();if(Fn.on())Fn.stop();
@@ -641,6 +722,36 @@ function startHeist(h){
       {...snapRoad(213,64,120),n:'Extraction · Oslo S',stars:5,final:true}];
     addHeat(2,'Getaway car rolling in Sentrum — first pickup at Nationaltheatret',2);
   }
+  else if(h.id==='yacht'){
+    // Start beside Tjuvholmen motorboat (tj1 in fun.js: -1640, -423)
+    pl.place(-1636,-420);pl.jump=true;G.autoBoat=true;
+    G.yacht={x:-1120,y:-210,a:.45};
+    const sr=snapRoad(215,-735,160),lo=SHOPS.find(w=>w.id==='loenga')||SHOPS[3];
+    const car={ty:0,c:[.92,.68,.12],x:sr.x,y:sr.y,z:0,a:sr.a,v:0,vx:0,vy:0,om:0,dyn:0,tun:false,roll:0,pitch:0,br:0,q:SPORTS_Q,label:'getaway car',noirId:'yachtcar',noirBody:100};
+    city.idle.push(car);
+    G.targets=[
+      {x:G.yacht.x,y:G.yacht.y,n:'Syndicate Yacht · Aker Brygge',r:28},
+      {x:sr.x,y:sr.y,n:'Getaway Car · Sørenga',r:18,car},
+      {x:lo.x,y:lo.y,n:lo.n,r:15}];
+    setRadio('Speedboat ready at Tjuvholmen — pull alongside the anchored yacht off Aker Brygge',true);
+  }
+  else if(h.id==='metro'){
+    const s=snapRoad(-455,325,100),fp=SHOPS.find(w=>w.id==='filipstad')||SHOPS[2];
+    pl.place(s.x,s.y);pl.jump=true;
+    G.metroOrigin={x:s.x,y:s.y};G.rodeTransit=false;
+    G.targets=[
+      {x:-459,y:313,n:'Stortinget Station (R)',r:24},
+      {x:fp.x,y:fp.y,n:fp.n,r:16}];
+    addHeat(4,'Diamond courier robbed at Stortinget! Helicopter overhead!',4);
+  }
+  else if(h.id==='gold'){
+    const s=snapRoad(265,95,140),en=SHOPS.find(w=>w.id==='ensjo')||SHOPS[1];
+    Object.assign(pl,{x:s.x,y:s.y,z:0,a:s.a,vx:0,vy:0,om:0,jump:true,car:{ty:7,c:[.78,.55,.08],br:0,q:LORRY_Q,label:'gold lorry',noirId:'goldlorry'}});
+    mem.spikes=Math.max(mem.spikes||0,3);mem.smoke=Math.max(mem.smoke||0,2);keep();
+    G.hLim=330; // 5:30
+    G.targets=[{x:en.x,y:en.y,n:en.n,r:16}];
+    addHeat(5,'All units, Code Red! Gold bullion lorry hijacked at Oslo S!',5);
+  }
 }
 
 function onHeistVehicleEntered(noirId){
@@ -657,6 +768,11 @@ function onHeistVehicleEntered(noirId){
     G.targets=[{x:sg.x,y:sg.y,n:sg.n,r:14}];
     addHeat(4,'Armoured cash transport hijacked! Helicopter & roadblocks authorized!',4);
     say(tr('Get the armoured van inside Sagene Garage!'),3400);
+  }else if(G.heist.id==='yacht'&&noirId==='yachtcar'){
+    if(G.hStep<1){say(tr('Raid the anchored yacht off Aker Brygge first!'),2600);return}
+    G.hStep=2;
+    addHeat(1,'Suspect switched to gold getaway car at Sørenga!',4);
+    say(tr('Floor it to Loenga Autolakk to swap plates!'),3200);
   }
 }
 
@@ -772,6 +888,46 @@ function stepHeist(dt){
       const nx=G.targets[G.hStep];
       addHeat(1,g.n+' aboard — heading toward '+nx.n,g.stars);
       say(g.n+' '+tr('aboard! Next:')+' '+nx.n,3000);
+    }
+  }
+  else if(h.id==='yacht'){
+    if(G.autoBoat){G.autoBoat=false;Fn.use()}
+    if(G.hStep===0&&G.yacht&&hyp(G.yacht.x-pl.x,G.yacht.y-pl.y)<28){
+      G.hStep=1;
+      if(typeof Sound!=='undefined')Sound.safe?.();
+      addHeat(4,'Alarm on Aker Brygge yacht! Harbour Police & helicopter deployed!',4);
+      say(tr('Ledger secured! Race across the harbour to Sørenga getaway car!'),3400);
+    }else if(G.hStep===2){
+      const lo=G.targets[2];
+      if(lo&&hyp(lo.x-pl.x,lo.y-pl.y)<15&&hyp(pl.vx,pl.vy)<4.5&&pl.car&&!light(pl.car)){
+        finishHeist();
+      }
+    }
+  }
+  else if(h.id==='metro'){
+    if(G.hStep===0){
+      if(pl.ride)G.rodeTransit=true;
+      if(G.rodeTransit&&G.metroOrigin&&hyp(pl.x-G.metroOrigin.x,pl.y-G.metroOrigin.y)>=750){
+        G.hStep=1;
+        if(typeof Sound!=='undefined')Sound.safe?.();
+        setRadio('Suspect used Ruter transit to slip the Sentrum cordon!',true);
+        say(tr('Out of the ring! Get off at the next stop, boost a car and reach Filipstad Dockyard!'),3600);
+      }
+    }else{
+      const fp=G.targets[1];
+      if(fp&&!pl.ride&&hyp(fp.x-pl.x,fp.y-pl.y)<16&&hyp(pl.vx,pl.vy)<4.5){
+        if(G.los&&G.cops.some(c=>hyp(c.x-pl.x,c.y-pl.y)<55)){
+          say(tr('Too hot! Shake the patrol car right behind you first'),2400);
+        }else finishHeist();
+      }
+    }
+  }
+  else if(h.id==='gold'){
+    const en=G.targets[0];
+    if(en&&hyp(en.x-pl.x,en.y-pl.y)<16&&hyp(pl.vx,pl.vy)<4.5){
+      if(pl.car?.noirId!=='goldlorry'){
+        say(tr('You need the gold bullion lorry to make the delivery!'),2400);
+      }else finishHeist();
     }
   }
 }
@@ -967,6 +1123,17 @@ function activeGoals(){
     else if(h.id==='driver'&&G.targets[G.hStep]){
       const g=G.targets[G.hStep];L.push({x:g.x,y:g.y,col:g.final?'#f5b82e':'#ff4438',lbl:g.n});
     }
+    else if(h.id==='yacht'&&G.targets[G.hStep]){
+      const g=G.targets[G.hStep];L.push({x:g.x,y:g.y,col:G.hStep===2?'#f5b82e':'#ff4438',lbl:g.n});
+    }
+    else if(h.id==='metro'){
+      if(G.hStep===0){
+        const left=G.metroOrigin?Math.max(0,750-hyp(pl.x-G.metroOrigin.x,pl.y-G.metroOrigin.y)):750;
+        if(pl.ride&&G.targets[1])L.push({x:G.targets[1].x,y:G.targets[1].y,col:'#ff4438',lbl:`Ride transit (${km(left)})`});
+        else if(G.targets[0])L.push({x:G.targets[0].x,y:G.targets[0].y,col:'#ff4438',lbl:G.targets[0].n});
+      }else if(G.targets[1])L.push({x:G.targets[1].x,y:G.targets[1].y,col:'#f5b82e',lbl:G.targets[1].n});
+    }
+    else if(h.id==='gold'&&G.targets[0])L.push({x:G.targets[0].x,y:G.targets[0].y,col:'#f5b82e',lbl:G.targets[0].n});
   }else if(S.mode==='shift'&&G.shift?.job){
     const j=G.shift.job,p=G.shift.phase==='pick'?j.pick:j.drop;
     L.push({x:p.x,y:p.y,col:G.shift.phase==='pick'?'#ff4438':'#f5b82e',lbl:(G.shift.phase==='pick'?'Pick up: ':'Drop off: ')+p.n});
@@ -1066,6 +1233,12 @@ hooks.frame=({add,who,beams,li,see,cx,cy,dt})=>{
     li.push(G.van.x-cx,G.van.y-cy,12,0,.9*nt,.65*nt,.12*nt,0);
   }
 
+  // Heist 6 anchored Syndicate Yacht off Aker Brygge
+  if(G.yacht&&!pl.tun&&see(G.yacht.x,G.yacht.y)){
+    add(27,G.yacht.x,G.yacht.y,.7,G.yacht.a,[.95,.96,.98],0,Math.sin(S.t*1.8)*.03,0,0,0);
+    li.push(G.yacht.x-cx,G.yacht.y-cy,22,0,1.4,.95,.28,0);
+  }
+
   // Fjord Smuggler floating flare crates
   if(S.mode==='heist'&&G.heist?.id==='fjord'&&!pl.tun){
     for(const t of G.targets)if(!t.done&&see(t.x,t.y)){
@@ -1074,7 +1247,14 @@ hooks.frame=({add,who,beams,li,see,cx,cy,dt})=>{
     }
   }
 
-  // Smoke & fire puffs on damaged car
+  // Deployed spike strips across the asphalt
+  for(const sp of G.spikes)if(!!sp.tun===!!pl.tun&&see(sp.x,sp.y)){
+    const nx=-Math.sin(sp.a),ny=Math.cos(sp.a);
+    for(const o of[-1.25,0,1.25])add(12,sp.x+nx*o,sp.y+ny*o,sp.z+.08,sp.a+1.57,[.95,.22,.16],0,0,0,0,0);
+    li.push(sp.x-cx,sp.y-cy,8,0,1.1*nt,.18*nt,.12*nt,0);
+  }
+
+  // Smoke & fire puffs on damaged car / smoke screen
   for(const p of G.puffs)if(see(p.x,p.y)){
     add(p.fire?25:26,p.x,p.y,p.z,S.t*2,p.fire?[.98,.42,.08]:[.22,.24,.28],0,0,0,0,0);
   }
@@ -1159,6 +1339,8 @@ hooks.key=e=>{
   if(cardKeys&&st.playing)return cardKeys(k)||!/^Key[MTNCV]$/.test(k);
   if(!st.playing)return true;
   if(k==='KeyR'){openStops();return true}
+  if(k==='KeyQ'&&deploySpike())return true;
+  if(k==='KeyX'&&deploySmoke())return true;
   const m=/^(Digit|Numpad)([0-9])$/.exec(k);
   if(m&&pan){const q=(+m[2]+9)%10;if(pl.ride){if(offs[q]!==undefined){pl.ride.off=offs[q];drawPanel()}}else if(!pl.wait&&deps[q]){pl.wait=deps[q];drawPanel()}return true}
   if(k==='Escape'&&pan&&!pl.ride){pl.wait=null;panel(null);return true}
@@ -1178,9 +1360,9 @@ hooks.hud=()=>{
   }
   if($('nCash'))$('nCash').textContent=kr(S.mode==='shift'&&G.shift?G.shift.pay:mem.cash||0);
 
-  const bb=$('nBodyBar'),cb=$('nCoolBar'),ab=$('nBustBar');
+  const hasCar=!!(pl.car&&!light(pl.car)),onBoat=Fn.on();
+  const bb=$('nBodyBar'),cb=$('nCoolBar'),ab=$('nBustBar'),gear=$('noirGear');
   if(bb){
-    const hasCar=!!(pl.car&&!light(pl.car));
     bb.style.display=hasCar?'':'none';
     if(hasCar){
       bb.firstChild.style.width=Math.round(G.body)+'%';
@@ -1195,6 +1377,16 @@ hooks.hud=()=>{
   if(ab){
     ab.style.display=G.bust>.02?'':'none';
     if(G.bust>.02)ab.firstChild.style.width=Math.min(100,Math.round(G.bust*100))+'%';
+  }
+  if(gear){
+    const showG=st.playing&&!st.hold&&!He.on&&!pl.ride&&(hasCar||onBoat);
+    gear.classList.toggle('on',showG);
+    if(showG){
+      if($('nSpikeN'))$('nSpikeN').textContent='×'+(mem.spikes||0);
+      if($('nSmokeN'))$('nSmokeN').textContent='×'+(mem.smoke||0);
+      if($('bSpike'))$('bSpike').disabled=!hasCar||(mem.spikes||0)<=0;
+      if($('bSmoke'))$('bSmoke').disabled=(mem.smoke||0)<=0;
+    }
   }
 
   // Objective line & clock box
@@ -1263,14 +1455,19 @@ hooks.mini=(c,X,Y)=>{
   if(S.gps){drawGps(c,X,Y,5);pin(c,X(S.gps.x),Y(S.gps.y),'•','#38b6ff')}
   if(SHOPS)for(const w of SHOPS)if(Math.abs(w.x-cam.x)<340&&Math.abs(w.y-cam.y)<340)pin(c,X(w.x),Y(w.y),'W','#1b6ec2');
   for(const s of bus.signs(cam.x,cam.y,260)){c.fillStyle=MODE[s.m].c;c.strokeStyle='#fff';c.lineWidth=1.8;c.beginPath();c.arc(X(s.x),Y(s.y),UNDER(s.m)?7:4.5,0,7);c.fill();c.stroke()}
-  // Flashing red/blue cop blips
+  for(const sp of G.spikes){c.fillStyle='#f5b82e';c.fillRect(X(sp.x)-4,Y(sp.y)-4,8,8)}
+  // Flashing red/blue cop blips (Police Jammer clamps out-of-frame blips onto radar rim)
   const pulse=Math.sin(S.t*12)>0?'#ff4438':'#3d9bff';
-  for(const p of G.cops){c.fillStyle=pulse;c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.arc(X(p.x),Y(p.y),6.5,0,7);c.fill();c.stroke()}
+  for(const p of G.cops){
+    let px=p.x,py=p.y;
+    if(mem.jammer){const dx=px-pl.x,dy=py-pl.y,d=hyp(dx,dy);if(d>235){px=pl.x+dx/d*235;py=pl.y+dy/d*235}}
+    c.fillStyle=p.flat>0?'#9fb2c8':pulse;c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.arc(X(px),Y(py),6.5,0,7);c.fill();c.stroke();
+  }
   for(const b of G.pboats){c.fillStyle=pulse;c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.arc(X(b.x),Y(b.y),6.5,0,7);c.fill();c.stroke()}
   for(const B of G.blocks){c.fillStyle='#ff4438';c.fillRect(X(B.x)-5,Y(B.y)-5,10,10)}
-  if(G.heli){
+  if(G.heli&&G.smokeT<=0){
     c.fillStyle='rgba(210,230,255,.24)';c.strokeStyle='#7cc4ff';c.lineWidth=1.5;
-    c.beginPath();c.arc(X(G.heli.sx),Y(G.heli.sy),28,0,7);c.fill();c.stroke();
+    c.beginPath();c.arc(X(G.heli.sx),Y(G.heli.sy),mem.jammer?21:28,0,7);c.fill();c.stroke();
   }
   const goals=activeGoals();
   goals.forEach((g,i)=>{
@@ -1316,5 +1513,5 @@ hooks.map=(c,X,Y,s,used)=>{
 
 renderDossier();
 self.OSLO_RACE={Fn,He,S,G,mem,keep,toMenu};
-self.OSLO_NOIR_API={G,S,HEISTS,startFreeNight,startHeist,startNightShift,addHeat,toMenu};
+self.OSLO_NOIR_API={G,S,mem,HEISTS,startFreeNight,startHeist,startNightShift,addHeat,deploySpike,deploySmoke,toMenu};
 }

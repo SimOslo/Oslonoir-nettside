@@ -1,8 +1,10 @@
 # Oslo Noir: the website
 
-This is what [oslonoir.no](https://oslonoir.no) serves. The folder `site/` is generated from the main repository each time the game is published, so changes made directly in `site/` are overwritten on the next release. Every push to `main` publishes.
+This is what [oslonoir.no](https://oslonoir.no) serves, hosted on our own server at Gigahost (not GitHub Pages). Every minute the server fetches `site/` from `main` and serves it directly, with `site/index.html` at the top. Keep `site/` as ready-to-serve static files under 300 MB, without Git LFS, submodules, symlinks, passwords, keys or `.env` files, and never add `oslonoir.no` as a custom domain in GitHub Pages.
 
-**På norsk:** Dette er filene oslonoir.no består av. Mappa `site/` lages på nytt hver gang spillet publiseres, så endringer gjort rett i `site/` blir overskrevet neste gang.
+The folder `site/` is generated from the main repository with `python3 tools/noir_site.py`, so changes made directly in `site/` are overwritten on the next release.
+
+**På norsk:** Dette er filene oslonoir.no består av, servert fra vår egen server hos Gigahost (ikke GitHub Pages). Serveren henter mappa `site/` fra `main` hvert minutt og legger den rett ut. Mappa `site/` lages på nytt med `python3 tools/noir_site.py` hver gang spillet publiseres.
 
 ## Credits and licences
 
