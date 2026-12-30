@@ -17,23 +17,32 @@ let mem={alias:'',cash:25000,heists:{},shiftBest:0,survBest:0,spawn:'gronland',s
 try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'{}');if(s&&typeof s==='object')mem={...mem,...s,spikes:s.spikes??2,smoke:s.smoke??2,jammer:!!s.jammer,armor:!!s.armor,fm:s.fm??true,ride:s.ride||'',garage:Array.isArray(s.garage)&&s.garage.length?s.garage.slice(0,4):[STARTER_CAR],heists:{...(s.heists||{})}}}catch(e){}
 const keep=()=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify(mem))}catch(e){}};
 
-// ---------- custom vehicle physics profiles & Safehouse Garage
+// ---------- custom vehicle physics profiles, paints & Safehouse Garage
 const SPORTS_Q={...CAR[0],v:58,a:9.4,m:1580,n:'Sports car'};
 const PROTO_Q={...CAR[0],v:64,a:10.6,m:1520,n:'Prototype GT'};
+const UNDER_Q={...CAR[0],v:60,a:9.8,m:1720,n:'Undercover Sedan'};
 const VAN_Q={...CAR[2],v:42,a:5.5,m:4500,n:'Armoured van'};
 const LORRY_Q={...CAR[7],v:38,a:4.8,m:14000,n:'Gold lorry'};
 const DELTA_Q={...CAR[1],v:55,a:8.6,m:2800,n:'Delta SUV'};
+const UNDER_COLS=[[.09,.11,.15],[.15,.16,.20],[.07,.11,.20],[.18,.08,.11]];
+const PAINTS=[
+  {id:'matte',n:'Matte Black',c:[.07,.08,.10]},
+  {id:'midblue',n:'Midnight Blue',c:[.07,.16,.36]},
+  {id:'gold',n:'Oslo Gold',c:[.88,.60,.10]},
+  {id:'crimson',n:'Crimson Neon',c:[.88,.08,.16]},
+  {id:'emerald',n:'Fjord Emerald',c:[.08,.56,.35]},
+  {id:'arctic',n:'Arctic Silver',c:[.74,.78,.84]}];
 
 function carSpec(c){
-  const kind=c.q===PROTO_Q?'proto':c.q===SPORTS_Q?'sports':c.q===VAN_Q?'van':c.q===LORRY_Q?'lorry':c.q===DELTA_Q||c.label==='Delta SUV'?'delta':c.police?'police':'std';
-  const n=kind==='proto'?'Prototype GT':kind==='sports'?'Sports Coupé':kind==='van'?'Armoured Van':kind==='lorry'?'Gold Lorry':kind==='delta'?'Delta SUV':kind==='police'?'Patrol Car':CAR[c.ty]?.n||'Sedan';
+  const kind=c.q===PROTO_Q?'proto':c.under||c.q===UNDER_Q?'under':c.q===SPORTS_Q?'sports':c.q===VAN_Q?'van':c.q===LORRY_Q?'lorry':c.q===DELTA_Q||c.label==='Delta SUV'?'delta':c.police?'police':'std';
+  const n=c.gName||(kind==='proto'?'Prototype GT':kind==='under'?'Undercover Sedan':kind==='sports'?'Sports Coupé':kind==='van'?'Armoured Van':kind==='lorry'?'Gold Lorry':kind==='delta'?'Delta SUV':kind==='police'?'Patrol Car':CAR[c.ty]?.n||'Sedan');
   const rgb=(c.c||[.14,.18,.26]).slice(0,3);
-  return{id:kind+'_'+Math.round(rgb[0]*99)+'_'+Math.round(rgb[1]*99)+'_'+Math.round(rgb[2]*99),n,ty:c.ty||0,c:rgb,police:!!c.police,kind};
+  return{id:kind+'_'+Math.round(rgb[0]*99)+'_'+Math.round(rgb[1]*99)+'_'+Math.round(rgb[2]*99),n,ty:c.ty||0,c:rgb,police:!!c.police,under:!!c.under,grip:c.grip||0,turbo:!!c.turbo,kind};
 }
 function spawnFromSpec(g){
-  const q=g.kind==='proto'?PROTO_Q:g.kind==='sports'?SPORTS_Q:g.kind==='van'?VAN_Q:g.kind==='lorry'?LORRY_Q:g.kind==='delta'?DELTA_Q:undefined;
-  const label=g.kind==='proto'?'prototype GT':g.kind==='sports'?'luxury sports car':g.kind==='van'?'armoured van':g.kind==='lorry'?'gold lorry':g.kind==='delta'?'Delta SUV':g.kind==='police'?'police car':'night sedan';
-  return{ty:g.ty||0,c:g.c.slice(),br:0,police:!!g.police,...(q&&{q}),label,noirBody:100};
+  const q=g.kind==='proto'?PROTO_Q:g.kind==='under'?UNDER_Q:g.kind==='sports'?SPORTS_Q:g.kind==='van'?VAN_Q:g.kind==='lorry'?LORRY_Q:g.kind==='delta'?DELTA_Q:undefined;
+  const label=g.kind==='proto'?'prototype GT':g.kind==='under'?'undercover sedan':g.kind==='sports'?'luxury sports car':g.kind==='van'?'armoured van':g.kind==='lorry'?'gold lorry':g.kind==='delta'?'Delta SUV':g.kind==='police'?'police car':'night sedan';
+  return{ty:g.ty||0,c:g.c.slice(),br:0,police:!!g.police,...(g.under&&{under:true}),...(g.grip&&{grip:g.grip}),...(g.turbo&&{turbo:true}),...(q&&{q}),label,noirBody:100,garageId:g.id,gName:g.n};
 }
 function stashSpec(sp){
   const L=(mem.garage||[]).filter(x=>x.id!==sp.id&&(sp.kind==='std'||x.kind!==sp.kind));
@@ -42,12 +51,23 @@ function stashSpec(sp){
   if(mem.ride&&!mem.garage.some(x=>x.id===mem.ride))mem.ride=sp.id;
   keep();
 }
+function syncGarageCar(c){
+  if(!c||light(c))return null;
+  const prev=c.garageId,sp=carSpec(c),L=(mem.garage||[]).slice();
+  const idx=L.findIndex(x=>x.id===prev||x.id===sp.id);
+  if(idx>=0)L[idx]=sp;
+  else{const F=L.filter(x=>sp.kind==='std'||x.kind!==sp.kind);F.unshift(sp);L.length=0;L.push(...F.slice(0,4))}
+  mem.garage=L.slice(0,4);
+  if(!mem.ride||mem.ride===prev||!mem.garage.some(x=>x.id===mem.ride))mem.ride=sp.id;
+  c.garageId=sp.id;c.gName=sp.n;
+  keep();
+  return sp;
+}
 function stashCar(c){
   if(!c||light(c))return false;
-  const sp=carSpec(c);
-  if((mem.garage||[]).some(x=>x.id===sp.id))return false;
-  stashSpec(sp);
-  return true;
+  const sp=carSpec(c),had=(mem.garage||[]).some(x=>x.id===sp.id&&!!x.turbo===!!sp.turbo&&!x.grip===!sp.grip);
+  syncGarageCar(c);
+  return !had;
 }
 const pickedGarageCar=()=>(mem.garage||[]).find(x=>x.id===mem.ride)||null;
 
@@ -147,16 +167,17 @@ function streetNear(x,y){
 
 // ---------- clean teardown
 function clearPursuit(){
-  G.stars=0;G.cool=0;G.los=false;G.bust=0;G.fiveT=0;G.autoBoat=false;G.autoHeli=false;G.smokeT=0;G.gadgetCd=0;
+  G.stars=0;G.cool=0;G.los=false;G.bust=0;G.fiveT=0;G.autoBoat=false;G.autoHeli=false;G.smokeT=0;G.gadgetCd=0;G.underCallT=0;
   G.cops=[];G.blocks=[];G.pboats=[];G.heli=null;G.puffs=[];G.spikes=[];
   G.van=null;G.yacht=null;G.metroOrigin=null;G.rodeTransit=false;G.targets=[];
   S.heistHeli=false;He.away.delete('noir_heli');
-  O.noirAudio=null;city.siren=false;
+  O.noirAudio=null;city.siren=!!(pl.car?.police&&!pl.car?.dark);
 }
 
 function toMenu(){
   if(He.on)He.stop();if(Fn.on())Fn.stop();
-  clearPursuit();G.heist=null;G.shift=null;S.mode='menu';S.gps=null;gpsRt=null;
+  clearPursuit();G.turboT=0;O.touch.f=0;city.siren=false;
+  G.heist=null;G.shift=null;S.mode='menu';S.gps=null;gpsRt=null;
   card(null);panel(null);st.hold=false;st.playing=false;st.ff=false;
   if(st.map)O.act.map(false);
   $('rh').style.display='none';$('nObj').style.display='none';$('count').style.opacity=0;
@@ -214,7 +235,8 @@ function renderDossier(){
     for(const g of mem.garage||[]){
       const b=el('button',mem.ride===g.id?'on':''),sw=el('i','sw');b.type='button';
       sw.style.background=`rgb(${g.c.map(v=>Math.round(clamp(v,0,1)*255)).join(',')})`;
-      b.append(sw,el('span','',g.n));
+      const tag=[g.grip?'W':'',g.turbo?'T':''].filter(Boolean).join('+');
+      b.append(sw,el('span','',g.n),...(tag?[el('small','','+'+tag)]:[]));
       b.onclick=()=>{mem.ride=g.id;keep();renderDossier()};
       gc.append(b);
     }
@@ -257,7 +279,7 @@ function startFreeNight(){
 $('go').onclick=startFreeNight;
 hooks.free=()=>{if(He.on)He.stop();if(Fn.on())Fn.stop();clearPursuit();G.heist=null;G.shift=null;G.body=100;S.mode='free';armPlayerHooks()};
 
-// ---------- wanted heat, gadgets, Night FM & crime triggers
+// ---------- wanted heat, gadgets, stealth headlights, turbo, Night FM & crime triggers
 const coolNeed=()=>(16+G.stars*6)*(mem.jammer?.7:1);
 
 function toggleFm(){
@@ -268,6 +290,29 @@ function toggleFm(){
   return true;
 }
 if($('bFm')){$('bFm').classList.toggle('on',!!mem.fm);$('bFm').onclick=e=>{e.currentTarget.blur();toggleFm()}}
+
+function toggleLights(){
+  if(!st.playing||st.hold||He.on||Fn.on()||pl.ride||!pl.car||light(pl.car))return false;
+  pl.car.dark=!pl.car.dark;
+  city.siren=!!(pl.car.police&&!pl.car.dark);
+  if(typeof Sound!=='undefined')Sound.tap?.();
+  say(tr(pl.car.dark?'Stealth mode — headlights OFF':'Headlights ON'),1800);
+  return true;
+}
+if($('bLite'))$('bLite').onclick=e=>{e.currentTarget.blur();toggleLights()};
+
+function triggerTurbo(hold){
+  if(!st.playing||st.hold||He.on||Fn.on()||pl.ride||!pl.car||light(pl.car)||!pl.car.turbo)return false;
+  if(pl.puff<=.05){say(tr('Turbo spooling — let the boost bar recharge'),1600);return true}
+  G.turboT=hold?99:2.2;O.touch.f=1;
+  if(typeof Sound!=='undefined')(Sound.whoosh||Sound.tap)?.();
+  return true;
+}
+if($('bTurbo')){
+  $('bTurbo').onpointerdown=e=>{e.currentTarget.blur();triggerTurbo(true)};
+  $('bTurbo').onpointerup=$('bTurbo').onpointercancel=()=>{if(G.turboT>2.2)G.turboT=.35};
+  $('bTurbo').onclick=e=>{e.currentTarget.blur();if(!G.turboT)triggerTurbo(false)};
+}
 
 function deploySpike(){
   if(!st.playing||st.hold||He.on||Fn.on()||pl.ride||!pl.car||light(pl.car)||G.gadgetCd>0)return false;
@@ -311,12 +356,12 @@ function addHeat(add,why,minStars=1){
 
 function onCarJack(c,live){
   G.body=c.noirBody??100;
-  city.siren=!!c.police;
+  city.siren=!!(c.police&&!c.dark);
   if(c.noirId){onHeistVehicleEntered(c.noirId);return}
   const copClose=G.cops.some(p=>hyp(p.x-pl.x,p.y-pl.y)<80&&!!p.tun===!!pl.tun);
   if(c.police){
-    addHeat(2,'Stolen police patrol car!',3);
-    say(tr('Stolen patrol car — siren clears traffic!'),2800);
+    addHeat(2,c.under?'Stolen undercover police car!':'Stolen police patrol car!',3);
+    say(tr(c.under?'Stolen undercover car — press L for full stealth!':'Stolen patrol car — siren clears traffic!'),2800);
   }else if(live){
     addHeat(copClose?2:1,'Carjacking reported',1);
   }else if(copClose||city.peds.some(p=>hyp(p.x-pl.x,p.y-pl.y)<16)&&Math.random()<.45){
@@ -344,10 +389,11 @@ function onCarKnock(j,what){
   }
 }
 
-// ---------- police AI: patrol cars, Delta SUVs, roadblocks, helicopter & harbour boats
-function spawnCop(){
+// ---------- police AI: patrol cars, undercover sedans (4-5★), Delta SUVs, roadblocks, helicopter & harbour boats
+function spawnCop(forceUnder){
   ensurePlaces();
-  const delta=G.stars>=5&&G.cops.filter(c=>c.delta).length<2;
+  const delta=!forceUnder&&G.stars>=5&&G.cops.filter(c=>c.delta).length<2;
+  const under=!!forceUnder||(!delta&&G.stars>=4&&G.cops.filter(c=>c.under).length<(G.stars>=5?2:1)&&Math.random()<.55);
   let best=null;
   for(let i=0;i<22;i++){
     const ang=Math.random()*Math.PI*2,dist=145+Math.random()*135;
@@ -360,12 +406,14 @@ function spawnCop(){
     const q=city.lane(n.e,dir,clamp(dir>0?n.s:n.e.L-n.s,2,Math.max(2,n.e.L-2)),0);
     best={x:q.x,y:q.y,z:q.z,a:Math.atan2(q.dy,q.dx),tun:!!(n.e.f&4),e:n.e};break;
   }
-  if(!best)return;
-  G.cops.push({
-    ...best,ty:delta?1:0,mesh:delta?1:48,delta,
-    c:delta?[.03,.035,.05]:[.05,.18,.48],
+  if(!best)return null;
+  const unit={
+    ...best,ty:delta?1:0,mesh:delta?1:under?0:48,delta,under,strobe:!under,revealed:false,
+    c:delta?[.03,.035,.05]:under?UNDER_COLS[Math.random()*UNDER_COLS.length|0].slice():[.05,.18,.48],
     vx:Math.cos(best.a)*12,vy:Math.sin(best.a)*12,v:12,om:0,br:0,roll:0,pitch:0,
-    rt:null,ri:0,rtT:Math.random()*.4,hp:delta?160:100,sirenPh:Math.random()*6.28,stuck:0});
+    rt:null,ri:0,rtT:Math.random()*.4,hp:delta?160:under?125:100,sirenPh:Math.random()*6.28,stuck:0};
+  G.cops.push(unit);
+  return unit;
 }
 
 function spawnRoadblock(){
@@ -399,18 +447,21 @@ function spawnPoliceBoat(){
 function stepCops(dt){
   const inWater=Fn.on()||pl.swim||world.mat(pl.x,pl.y)===9&&!pl.on;
   const incognito=!!pl.ride&&!G.boardSeen,smoked=G.smokeT>0;
+  const stealth=!!(pl.car&&!light(pl.car)&&pl.car.dark);
   const fmOn=!!(mem.fm&&((pl.car&&!light(pl.car))||Fn.on()||He.on));
+  if(G.underCallT>0)G.underCallT-=dt;
 
-  // Check direct line-of-sight from any unit
+  // Check direct line-of-sight from any unit (stealth headlights shrink detection radius)
   let saw=false;
+  const seeCar=smoked?14:(G.los?115:78)*(stealth?.62:1);
   if(!incognito){
     for(const c of G.cops){
       const d=hyp(c.x-pl.x,c.y-pl.y);
-      if(d<(smoked?14:G.los?115:78)&&!!c.tun===!!pl.tun){saw=true;break}
+      if(d<seeCar&&!!c.tun===!!pl.tun){saw=true;break}
     }
     for(const b of G.pboats)if(hyp(b.x-pl.x,b.y-pl.y)<(smoked?18:135)){saw=true;break}
     if(!smoked&&G.heli&&!pl.tun&&!pl.sub&&!world.roof(pl.x,pl.y)){
-      if(hyp(G.heli.sx-pl.x,G.heli.sy-pl.y)<(mem.jammer?38:52))saw=true;
+      if(hyp(G.heli.sx-pl.x,G.heli.sy-pl.y)<(mem.jammer?38:52)*(stealth?.68:1))saw=true;
     }
   }
 
@@ -420,7 +471,8 @@ function stepCops(dt){
       G.lastSeen={x:pl.x,y:pl.y,tun:!!pl.tun};
     }else{
       G.los=false;
-      G.cool+=dt*(incognito?1.85:pl.tun?1.35:1);
+      const lurk=stealth?(hyp(pl.vx,pl.vy)<4?1.75:1.5):1;
+      G.cool+=dt*Math.max(incognito?1.85:1,(pl.tun?1.35:1)*lurk);
       if(G.cool>=coolNeed()){
         const was5=G.stars>=5;
         if(was5&&G.fiveT>(mem.survBest||0)){mem.survBest=Math.round(G.fiveT);keep()}
@@ -460,11 +512,11 @@ function stepCops(dt){
     const ceil=Math.max(world.top(H.x,H.y),world.hg(H.x,H.y))+82;
     H.z+=(ceil-H.z)*Math.min(1,dt*2.5);
     if(sp>1)H.a=wrap(H.a+wrap(Math.atan2(dy,dx)-H.a)*Math.min(1,dt*3));
-    const lock=dt*(mem.jammer?2.2:3.4);
+    const lock=dt*(mem.jammer?2.2:3.4)*(stealth?.65:1);
     H.sx+=(gx-H.sx)*Math.min(1,lock);H.sy+=(gy-H.sy)*Math.min(1,lock);
   }else G.heli=null;
 
-  // Step pursuing patrol cars & Delta SUVs
+  // Step pursuing patrol cars, undercover interceptors & Delta SUVs
   const meBody=pl.car&&!light(pl.car)&&!pl.ride&&!He.on&&!Fn.on()?{x:pl.x,y:pl.y,a:pl.a,vx:pl.vx,vy:pl.vy,om:pl.om,ty:pl.car.ty}:null;
   let minSiren=999,bestDop=0;
 
@@ -478,7 +530,12 @@ function stepCops(dt){
       }
       G.cops.splice(i,1);continue;
     }
-    if(distPl<minSiren){
+    c.strobe=!c.under||(G.los&&distPl<62);
+    if(c.under&&c.strobe&&!c.revealed){
+      c.revealed=true;
+      if((G.underCallT||0)<=0){G.underCallT=14;setRadio('Unmarked unit closing in — grille strobes active!',true)}
+    }
+    if(c.strobe&&distPl<minSiren){
       minSiren=distPl;
       const rx=(pl.x-c.x)/(distPl||1),ry=(pl.y-c.y)/(distPl||1);
       bestDop=clamp(((c.vx-pl.vx)*rx+(c.vy-pl.vy)*ry)*1.4,-45,45);
@@ -498,10 +555,10 @@ function stepCops(dt){
       wx=c.rt[c.ri][0];wy=c.rt[c.ri][1];
     }
     const ang=Math.atan2(wy-c.y,wx-c.x),da=wrap(ang-c.a);
-    const maxV=c.flat>0?5.2:(c.delta?32:20+G.stars*2.3)*(Math.abs(da)>.75?.52:Math.abs(da)>.35?.78:1);
+    const maxV=c.flat>0?5.2:(c.under?33.5:c.delta?32:20+G.stars*2.3)*(Math.abs(da)>.75?.52:Math.abs(da)>.35?.78:1);
     c.a=wrap(c.a+clamp(da,-3.2*dt,3.2*dt));
-    const acc=c.v<maxV?c.delta?10.5:8.2:-11;
-    c.v=clamp(c.v+acc*dt,0,34);c.br=acc<0?1:0;
+    const acc=c.v<maxV?c.under?11.2:c.delta?10.5:8.2:-11;
+    c.v=clamp(c.v+acc*dt,0,35);c.br=acc<0?1:0;
     c.vx+=(Math.cos(c.a)*c.v-c.vx)*Math.min(1,dt*6);
     c.vy+=(Math.sin(c.a)*c.v-c.vy)*Math.min(1,dt*6);
     c.x+=c.vx*dt;c.y+=c.vy*dt;
@@ -585,9 +642,17 @@ function stepCops(dt){
     fm:fmOn};
 }
 
-// ---------- gadgets, spike strips & smoke / fire particles
+// ---------- gadgets, turbo exhaust, spike strips & smoke / fire particles
 function stepPuffs(dt){
   if(G.gadgetCd>0)G.gadgetCd-=dt;
+  if(G.turboT>0){
+    G.turboT-=dt;
+    if(G.turboT<=0||pl.puff<=.03){G.turboT=0;O.touch.f=0}
+  }
+  if(pl.car&&!light(pl.car)&&pl.car.turbo&&pl.boost>0&&!st.hold&&Math.random()<dt*34){
+    const c=Math.cos(pl.a),s=Math.sin(pl.a);
+    for(const o of[-.48,.48])G.puffs.push({x:pl.x-c*2.1-s*o,y:pl.y-s*2.1+c*o,z:pl.z+.32,vx:-c*2.4+(Math.random()-.5)*.6,vy:-s*2.4+(Math.random()-.5)*.6,vz:.4,t:0,life:.26,fire:true});
+  }
   if(G.smokeT>0){
     G.smokeT-=dt;
     if(G.smokeT>3.8&&!st.hold&&Math.random()<dt*22){
@@ -617,7 +682,88 @@ function stepPuffs(dt){
   }
 }
 
-// ---------- workshops (repaint, repair, stash in Safehouse Garage, restock gadgets & clear stars)
+// ---------- workshops (tuning menu, custom paint, wet-grip tyres, twin-turbo, repair & clear stars)
+function openWorkshop(s){
+  if(!pl.car||light(pl.car))return false;
+  ensurePlaces();s=s||SHOPS[0];
+  st.hold=true;pl.vx=pl.vy=pl.om=0;G.turboT=0;O.touch.f=0;
+  const hadNew=stashCar(pl.car);
+  if(hadNew&&typeof Sound!=='undefined')Sound.safe?.();
+  const closeShop=()=>{card(null);st.hold=false;G.shopCd=5.5};
+  const draw=()=>{
+    const sp=carSpec(pl.car),paintCost=G.stars>0?s.cost:2500;
+    const t0=performance.now();
+    card(c=>{
+      c.append(
+        el('p','over','Underground Workshop · '+s.n),
+        el('h2','',sp.n),
+        el('p','ask','Total stash: '+kr(mem.cash||0)+' · Condition: '+Math.round(G.body)+'%'+(G.stars>0?' · '+'★'.repeat(G.stars):'')),
+        el('p','dim','Stored in Safehouse Garage — custom paint and tuning stay on this car.'));
+      if(G.stars>0||G.body<99){
+        const fix=el('button','gbtn');fix.type='button';fix.style.width='100%';fix.style.margin='6px 0 8px';
+        fix.disabled=G.stars>0&&(mem.cash||0)<paintCost;
+        fix.append(el('span','',G.stars>0?'Repair, Respray & Clear Heat':'Repair Bodywork & Restock Gadgets'),el('em','',kr(paintCost)));
+        fix.onclick=()=>{
+          if(G.stars>0&&(mem.cash||0)<paintCost)return;
+          mem.cash=Math.max(0,(mem.cash||0)-paintCost);
+          mem.spikes=Math.max(mem.spikes||0,2);mem.smoke=Math.max(mem.smoke||0,2);
+          G.body=100;pl.car.noirBody=100;
+          if(G.stars>0&&!pl.car.police)pl.car.c=PAINTS[Math.random()*PAINTS.length|0].c.slice();
+          syncGarageCar(pl.car);
+          if(G.stars>0){clearPursuit();setRadio('Scanner lost target — plates and paint no longer match',false)}
+          if(typeof Sound!=='undefined')Sound.safe?.();
+          draw();
+        };
+        c.append(fix);
+      }
+      c.append(el('p','ask','Custom Paint ('+kr(paintCost)+')'));
+      const swBox=el('div','swatches');
+      for(const p of PAINTS){
+        const same=Math.hypot(pl.car.c[0]-p.c[0],pl.car.c[1]-p.c[1],pl.car.c[2]-p.c[2])<.04;
+        const b=el('button','swbtn'+(same?' on':'')),dot=el('i','');b.type='button';
+        dot.style.background=`rgb(${p.c.map(v=>Math.round(v*255)).join(',')})`;
+        b.disabled=G.stars>0&&(mem.cash||0)<paintCost;
+        b.append(dot,el('span','',p.n));
+        b.onclick=()=>{
+          if(G.stars>0&&(mem.cash||0)<paintCost)return;
+          if(!same||(G.stars>0||G.body<99))mem.cash=Math.max(0,(mem.cash||0)-(same&&G.stars===0&&G.body>=99?0:paintCost));
+          pl.car.c=p.c.slice();G.body=100;pl.car.noirBody=100;
+          mem.spikes=Math.max(mem.spikes||0,2);mem.smoke=Math.max(mem.smoke||0,2);
+          syncGarageCar(pl.car);
+          if(G.stars>0){clearPursuit();setRadio('Scanner lost target — plates and paint no longer match',false)}
+          if(typeof Sound!=='undefined')Sound.safe?.();
+          draw();
+        };
+        swBox.append(b);
+      }
+      c.append(swBox,el('p','ask','Performance Tuning'));
+      const tnBox=el('div','tunes');
+      const mods=[
+        {n:'Wet-Asphalt Tyres',cost:18000,own:!!pl.car.grip,buy:()=>{pl.car.grip=1.25}},
+        {n:'Twin-Turbo Kit',cost:30000,own:!!pl.car.turbo,buy:()=>{pl.car.turbo=true;pl.puff=1}}];
+      for(const m of mods){
+        const b=el('button','gbtn'+(m.own?' own':''));b.type='button';
+        b.disabled=m.own||(mem.cash||0)<m.cost;
+        b.append(el('span','',m.n),el('em','',m.own?'Installed':kr(m.cost)));
+        b.onclick=()=>{
+          if(m.own||(mem.cash||0)<m.cost)return;
+          mem.cash-=m.cost;m.buy();syncGarageCar(pl.car);
+          if(typeof Sound!=='undefined')Sound.safe?.();
+          draw();
+        };
+        tnBox.append(b);
+      }
+      c.append(tnBox);
+      const B=el('div','btns'),out=el('button','pri');
+      out.append(el('kbd','','Enter'),el('span','','Drive out'));
+      out.onclick=closeShop;B.append(out);c.append(B);
+      return k=>{if((k==='Enter'||k==='Space'||k==='Escape')&&performance.now()-t0>200){closeShop();return true}};
+    });
+  };
+  draw();
+  return true;
+}
+
 function stepWorkshops(dt){
   if(G.shopCd>0){G.shopCd-=dt;return}
   if(!SHOPS||!pl.car||light(pl.car)||pl.tun||hyp(pl.vx,pl.vy)>4.5)return;
@@ -630,21 +776,16 @@ function stepWorkshops(dt){
     }
     finishHeist();return;
   }
-  if(G.stars===0&&G.body>96){
-    if(S.mode==='free'&&stashCar(pl.car)){
-      G.shopCd=4.5;if(typeof Sound!=='undefined')Sound.safe?.();
-      say(s.n+' · '+tr('Stored in Safehouse Garage!'),2800);
-    }
-    return;
-  }
-  if(G.cops.some(c=>hyp(c.x-pl.x,c.y-pl.y)<32&&!c.tun)){
+  if(G.stars>0&&G.cops.some(c=>hyp(c.x-pl.x,c.y-pl.y)<32&&!c.tun)){
     G.shopCd=2.2;say(tr('Too hot! Shake the patrol car right behind you first'),2600);return;
   }
+  if(S.mode==='free'){openWorkshop(s);return}
+  if(G.stars===0&&G.body>96)return;
   const cost=G.stars>0?s.cost:2500;
-  if(mem.cash<cost&&S.mode!=='free'){
+  if(mem.cash<cost){
     G.shopCd=2.5;say(tr('Need '+kr(cost)+' for respray & repair'),2400);return;
   }
-  if(mem.cash>=cost)mem.cash-=cost;
+  mem.cash-=cost;
   mem.spikes=Math.max(mem.spikes||0,2);mem.smoke=Math.max(mem.smoke||0,2);
   G.shopCd=4.5;G.body=100;pl.car.noirBody=100;
   if(!pl.car.police)pl.car.c=SHOW[Math.random()*SHOW.length|0].slice();
@@ -1325,18 +1466,23 @@ hooks.frame=({add,who,beams,li,see,cx,cy,dt})=>{
   tagN++;const nt=pl.tun?1:st.L.night;
   Fn.frame(add,see,S.t,who);He.frame(add,li,see,dt);
 
-  // Police beacons helper (red/blue Noir flash)
+  // Police beacons helper (red/blue Noir flash + rapid hidden grille strobes on undercover cars)
   const sirenLight=(x,y,a,ph)=>{
     const f=k=>(.5+.5*Math.sin(S.t*11+ph+k))**3*(.45+1.45*nt),c=Math.cos(a),s=Math.sin(a);
     li.push(x-cx-s*1.5,y-cy+c*1.5,16,0,.06*f(0),.38*f(0),1.55*f(0),0,x-cx+s*1.5,y-cy-c*1.5,16,0,1.25*f(3.14),.10*f(3.14),.18*f(3.14),0);
   };
+  const grilleLight=(x,y,a,ph)=>{
+    const f=k=>(.5+.5*Math.sin(S.t*17+ph+k))**4*(.45+1.45*nt),c=Math.cos(a),s=Math.sin(a),gx=x-cx+c*1.95,gy=y-cy+s*1.95;
+    li.push(gx-s*.58,gy+c*.58,12,0,.06*f(0),.42*f(0),1.65*f(0),0,gx+s*.58,gy-c*.58,12,0,1.35*f(3.14),.10*f(3.14),.18*f(3.14),0);
+  };
 
-  // Pursuing patrol cars & Delta SUVs
+  // Pursuing patrol cars, undercover interceptors & Delta SUVs
   for(const c of G.cops){
     if(!!c.tun!==!!pl.tun||!see(c.x,c.y))continue;
     add(c.mesh,c.x,c.y,c.z,c.a,c.c,c.br,c.roll,c.pitch);
     beams(c.x,c.y,c.a,c.ty,c.br);
-    sirenLight(c.x,c.y,c.a,c.sirenPh);
+    if(c.under){if(c.strobe)grilleLight(c.x,c.y,c.a,c.sirenPh)}
+    else sirenLight(c.x,c.y,c.a,c.sirenPh);
   }
 
   // Roadblocks
@@ -1441,7 +1587,8 @@ function nearStoppedCop(){
 }
 
 function vehicleHint(){
-  if(nearStoppedCop())return[1,'Hijack police car'];
+  const sc=nearStoppedCop();
+  if(sc)return[1,sc.under?'Hijack undercover car':'Hijack police car'];
   let b=4.3,n='';
   for(const c of city.idle){if(c.locked)continue;const d=hyp(c.x-pl.x,c.y-pl.y)-(c.ty<8?1:0);if(d<b){b=d;n=c.noirId==='cashvan'?'Hijack armoured van':c.ty===8?'Take a bike':c.ty===9?'Take the e-scooter':'Steal '+(c.label||'car')}}
   for(const c of city.traffic){if(c.v>=12||!!c.tun!==!!pl.tun)continue;const d=hyp(c.x-pl.x,c.y-pl.y)-1;if(d<b){b=d;n='Carjack '+CAR[c.ty].n.toLowerCase()}}
@@ -1462,9 +1609,9 @@ hooks.use=()=>{
   const cop=nearStoppedCop();
   if(cop){
     G.cops.splice(G.cops.indexOf(cop),1);
-    pl.car={ty:cop.ty,c:cop.c,br:0,police:!cop.delta,q:cop.delta?DELTA_Q:undefined,label:cop.delta?'Delta SUV':'police car'};
+    pl.car={ty:cop.ty,c:cop.c.slice(),br:0,police:!cop.delta,...(cop.under&&{under:true}),q:cop.delta?DELTA_Q:cop.under?UNDER_Q:undefined,label:cop.delta?'Delta SUV':cop.under?'undercover sedan':'police car'};
     pl.x=cop.x;pl.y=cop.y;pl.a=cop.a;pl.vx=pl.vy=pl.om=0;
-    onCarJack({police:true,noirBody:100},true);
+    onCarJack({police:true,under:!!cop.under,noirBody:100},true);
     return true;
   }
   if(!pl.car&&!pl.swim&&vehicleHint()[0]>1.6&&He.board())return true;
@@ -1478,6 +1625,7 @@ hooks.key=e=>{
   if(!st.playing)return true;
   if(k==='KeyR'){openStops();return true}
   if(k==='KeyB')return toggleFm();
+  if(k==='KeyL'&&toggleLights())return true;
   if(k==='KeyQ'&&deploySpike())return true;
   if(k==='KeyX'&&deploySmoke())return true;
   const m=/^(Digit|Numpad)([0-9])$/.exec(k);
@@ -1526,6 +1674,17 @@ hooks.hud=()=>{
       if($('nSmokeN'))$('nSmokeN').textContent='×'+(mem.smoke||0);
       if($('bSpike'))$('bSpike').disabled=!hasCar||(mem.spikes||0)<=0;
       if($('bSmoke'))$('bSmoke').disabled=(mem.smoke||0)<=0;
+      if($('bLite')){
+        $('bLite').style.display=hasCar?'':'none';
+        $('bLite').classList.toggle('off',!!(hasCar&&pl.car.dark));
+        if($('nLiteN'))$('nLiteN').textContent=tr(hasCar&&pl.car.dark?'Stealth':'Lights');
+      }
+      if($('bTurbo')){
+        const hasTb=!!(hasCar&&pl.car.turbo);
+        $('bTurbo').style.display=hasTb?'':'none';
+        $('bTurbo').disabled=!hasTb||pl.puff<=.05;
+        $('bTurbo').classList.toggle('act',!!(hasTb&&pl.boost>0));
+      }
     }
   }
 
@@ -1584,7 +1743,7 @@ hooks.hud=()=>{
   }
 };
 
-// ---------- minimap & full city map overlays (cops, helicopter cone, workshops & heist goals)
+// ---------- minimap & full city map overlays (cops, undercover stealth blips, helicopter cone, workshops & heist goals)
 function pin(c,x,y,txt,bg){
   c.save();c.fillStyle=bg;c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.arc(x,y,10,0,7);c.fill();c.stroke();
   c.fillStyle=bg==='#f5b82e'?'#111318':'#fff';c.font='900 12px Overpass,sans-serif';c.textAlign='center';c.textBaseline='middle';
@@ -1596,12 +1755,13 @@ hooks.mini=(c,X,Y)=>{
   if(SHOPS)for(const w of SHOPS)if(Math.abs(w.x-cam.x)<340&&Math.abs(w.y-cam.y)<340)pin(c,X(w.x),Y(w.y),'W','#1b6ec2');
   for(const s of bus.signs(cam.x,cam.y,260)){c.fillStyle=MODE[s.m].c;c.strokeStyle='#fff';c.lineWidth=1.8;c.beginPath();c.arc(X(s.x),Y(s.y),UNDER(s.m)?7:4.5,0,7);c.fill();c.stroke()}
   for(const sp of G.spikes){c.fillStyle='#f5b82e';c.fillRect(X(sp.x)-4,Y(sp.y)-4,8,8)}
-  // Flashing red/blue cop blips (Police Jammer clamps out-of-frame blips onto radar rim)
+  // Flashing red/blue cop blips (undercover cars stay cloaked off radar until strobes light up unless Police Jammer is installed)
   const pulse=Math.sin(S.t*12)>0?'#ff4438':'#3d9bff';
   for(const p of G.cops){
+    if(p.under&&!p.strobe&&!mem.jammer)continue;
     let px=p.x,py=p.y;
     if(mem.jammer){const dx=px-pl.x,dy=py-pl.y,d=hyp(dx,dy);if(d>235){px=pl.x+dx/d*235;py=pl.y+dy/d*235}}
-    c.fillStyle=p.flat>0?'#9fb2c8':pulse;c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.arc(X(px),Y(py),6.5,0,7);c.fill();c.stroke();
+    c.fillStyle=p.flat>0?'#9fb2c8':p.under&&!p.strobe?'#c084fc':pulse;c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.arc(X(px),Y(py),6.5,0,7);c.fill();c.stroke();
   }
   for(const b of G.pboats){c.fillStyle=pulse;c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.arc(X(b.x),Y(b.y),6.5,0,7);c.fill();c.stroke()}
   for(const B of G.blocks){c.fillStyle='#ff4438';c.fillRect(X(B.x)-5,Y(B.y)-5,10,10)}
@@ -1641,7 +1801,7 @@ hooks.map=(c,X,Y,s,used)=>{
     const t=tr(g.lbl),tw=c.measureText(t).width+16;c.fillStyle=g.col;c.beginPath();c.roundRect(x+14,y-12,tw,24,5);c.fill();
     c.fillStyle=g.col==='#f5b82e'?'#111318':'#fff';c.fillText(t,x+22,y+1);
   });
-  for(const u of G.cops){c.fillStyle='#ff4438';c.beginPath();c.arc(X(u.x),Y(u.y),5,0,7);c.fill()}
+  for(const u of G.cops){if(u.under&&!u.strobe&&!mem.jammer)continue;c.fillStyle='#ff4438';c.beginPath();c.arc(X(u.x),Y(u.y),5,0,7);c.fill()}
   // Legend in bottom-left above #credit
   const K=[['#ff4438',tr('Active target')],['#f5b82e',tr('Drop-off / extraction')],['#1b6ec2',tr('Respray workshop (W)')],['#273852',tr('Police station (P)')]];
   const kw=Math.max(170,...K.map(k=>c.measureText(k[1]).width+48));
@@ -1653,5 +1813,5 @@ hooks.map=(c,X,Y,s,used)=>{
 
 renderDossier();
 self.OSLO_RACE={Fn,He,S,G,mem,keep,toMenu};
-self.OSLO_NOIR_API={G,S,mem,HEISTS,startFreeNight,startHeist,startNightShift,addHeat,deploySpike,deploySmoke,toggleFm,stashCar,toMenu};
+self.OSLO_NOIR_API={G,S,mem,HEISTS,PAINTS,startFreeNight,startHeist,startNightShift,addHeat,spawnCop,deploySpike,deploySmoke,toggleFm,toggleLights,triggerTurbo,openWorkshop,stashCar,toMenu};
 }
