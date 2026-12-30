@@ -94,12 +94,26 @@ function tick(dt,O){
   else if(na&&na.siren<190&&!st.hold){const k=clamp(1-na.siren/190,.08,1);if((sirT-=dt)<=0){sirT=.37;sirHi=!sirHi;tone((sirHi?925:695)+na.doppler,0.35,(under?.014:.026)*k,'sawtooth')}}else sirT=0;
   if(na&&na.heli<180&&!under&&!st.hold&&(nChopT-=dt)<=0){const k=clamp(1-na.heli/180,.15,1);nChopT=.082;burst(.055,118,.95,.075*k,'lowpass')}
   if(na&&na.stars>=3&&!st.hold&&(nBassT-=dt)<=0){nBassT=na.stars>=5?.24:.32;const F=[55,55,65.41,55,73.42,65.41,55,49][nBassI++&7];tone(F,nBassT*.85,.028+na.stars*.004,'sawtooth',0,-2)}
-  // Oslo Noir in-vehicle Night FM (Nordic-noir synth arpeggio & warm bassline)
-  if(na?.fm&&!st.hold&&(nFmT-=dt)<=0){
-    nFmT=.32;const i=nFmI++&31,m=under?.75:1,mf=FM_M[i];
-    if(na.stars<3&&!(i&1))tone(FM_B[i>>1],.29,.028*m,'triangle',0,-1);
-    if(mf){tone(mf,.34,.022*m,'triangle');tone(mf*.5,.28,.012*m,'sine',.01)}
-    if(!(i&7))tone(FM_B[i>>1]*4,.95,.011*m,'sine',.02);
+  // Oslo Noir in-vehicle Night FM (1: Oslo Darkwave, 2: Fjord Ambient, 3: Tunnel Electro; 4 is Skravleklassen podcast stream)
+  const fmCh=na?.fm|0;
+  if(fmCh>=1&&fmCh<=3&&!st.hold&&(nFmT-=dt)<=0){
+    const i=nFmI++&31,m=under?.78:1;
+    if(fmCh===1){
+      nFmT=.32;const mf=FM_M[i];
+      if(na.stars<3&&!(i&1))tone(FM_B[i>>1],.29,.028*m,'triangle',0,-1);
+      if(mf){tone(mf,.34,.022*m,'triangle');tone(mf*.5,.28,.012*m,'sine',.01)}
+      if(!(i&7))tone(FM_B[i>>1]*4,.95,.011*m,'sine',.02);
+    }else if(fmCh===2){
+      nFmT=.62;const root=[110,110,87.31,87.31,130.81,130.81,98,82.41][(i>>1)&7];
+      if(na.stars<3&&!(i&1))tone(root*.5,1.15,.026*m,'sine');
+      tone(root*2,1.1,.018*m,'sine');tone(root*3,1.05,.013*m,'triangle',.04);
+      if(i&1)tone(root*[4,4.5,6,5][(i>>2)&3],.85,.011*m,'sine',.08);
+    }else{
+      nFmT=.238;const eb=[55,110,55,110,65.41,130.81,49,98][i&7],ld=[220,0,330,220,261.63,0,293.66,196][i&7];
+      if(na.stars<3)tone(eb,.19,.027*m,'sawtooth',0,-3);
+      if(ld)tone(ld,.16,.017*m,'square',.01);
+      if(i&1)burst(.022,5200,2.2,.011*m,'highpass');
+    }
   }
   // footsteps, swimming strokes, and bicycle freewheel clicks
   if(pl.swim&&v>.2){const k=Math.floor(pl.ph/Math.PI);if(k!==swimN){swimN=k;burst(.16,640,1.1,.052)}}
