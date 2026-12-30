@@ -794,7 +794,8 @@ const D={
   'Paragraf Executive GT':'Paragraf Executive GT','Jordal Cutty Classic':'Jordal Cutty Classic',
   'Line 0 · Ring, Paragraf, 501 G, Jordal, Ari, Sturla & Østli vs. Nore':'Linje 0 · Ring, Paragraf, 501 G, Jordal, Ari, Sturla & Østli mot Nore',
   'No active police warrant — Peder Paragraf stays on standby':'Ingen aktiv etterlysning — Peder Paragraf er i beredskap',
-  'No lawyer retainer — hire Peder Paragraf in the dossier or workshop':'Ingen advokatfullmakt — kjøp fullmakt hos Peder Paragraf i menyen eller på verkstedet',
+  'No lawyer retainer — hire Peder Paragraf in the dossier or workshop':'Ingen advokatfullmakt — kjøp fullmakt hos Peder Paragraf ved Oslo tinghus eller på verkstedet',
+  'No lawyer retainer — hire Peder Paragraf at Oslo Courthouse or a workshop':'Ingen advokatfullmakt — kjøp fullmakt hos Peder Paragraf ved Oslo tinghus eller på verkstedet',
   'Peder Paragraf filed an emergency injunction — Deputy Chief Henlegg ordered all units to stand down!':'Peder Paragraf leverte midlertidig forføyning — Aslak Henlegg beordret alle enheter til å trekke seg tilbake!',
   'Peder Paragraf called Aslak Henlegg — warrant quashed!':'Peder Paragraf ringte Aslak Henlegg — etterlysningen er opphevet!',
   'Peder Paragraf grounded the chopper — down to':'Peder Paragraf satte helikopteret på bakken — nede i',
@@ -985,7 +986,11 @@ const D={
   'Extraction':'Uthenting','Max':'Maks',
   'Boost a car to make the delivery!':'Stjel en bil for å levere pakka!',
   'Get a car to pick up your contact!':'Skaff en bil for å hente kontakten din!',
-  'Too hot! All units have Kjell T. Ring’s Gold GT flagged — push on to Akersgata!':'For hett! Alle enheter har Kjell T. Rings Gull-GT etterlyst — kjør rett til Akersgata!'
+  'Too hot! All units have Kjell T. Ring’s Gold GT flagged — push on to Akersgata!':'For hett! Alle enheter har Kjell T. Rings Gull-GT etterlyst — kjør rett til Akersgata!',
+  'Lawyer':'Advokat','Grønland Police Station':'Grønland politistasjon','Akersgata 55 · Press Desk':'Akersgata 55 · Desken',
+  'Old Munch · Tøyengata 53':'Gamle Munch · Tøyengata 53','Tveita Centre':'Tveita senter','The Last Train · Karl Johans gate 45':'Last Train · Karl Johans gate 45',
+  'Grønland Alley Source':'Bakgårdskilde · Grønland','Stenersgata Whistleblower':'Varsler · Stenersgata','Bjørvika Pier Contact':'Bryggekontakt · Bjørvika',
+  'Tøyen Park Informant':'Informant · Tøyenparken','Akershus Quay Insider':'Innsidekilde · Akershuskaia','Solli plass Fixer':'Tilrettelegger · Solli plass'
 };
 const WHAT={'a wall':'en vegg','the tunnel wall':'tunnelveggen','the railing':'rekkverket','a bus':'en buss','a tram':'en trikk','a train':'et tog','a lorry':'en lastebil','a car':'en bil','a bike':'en sykkel','a scooter':'en sparkesykkel','the courier car':'kurerbilen','the extortion SUV':'utpresser-SUV-en'};
 const ptsNb=s=>s.replace(/([\d,]+) points?/,(_,n)=>`${n.replace(/,/g,' ')} poeng`);
@@ -1247,14 +1252,14 @@ const P=[
   [/^High-speed interception reported on (.+)!$/,(_,w)=>`Avskjæring i høy fart meldt på ${w}!`],
   [/^Chapter (\d+\/\d+)$/,(_,n)=>`Kapittel ${n}`],
   [/^Next: (.+)$/,(_,n)=>`Neste: ${trNb(n)}`],
-  [/^Street word: KingSkurkOne whistling near (.+) — syndicate couriers panicking!$/,(_,w)=>`Rykte på gata: KingSkurkOne plystrer ved ${w} — kurerene flykter i panikk!`],
-  [/^Blindern rumour: Sturla Haugsgjerd holding court near (.+) — 70% gold tip, 30% pure myth!$/,(_,w)=>`Rykte fra Blindern: Sturla Haugsgjerd holder hoff ved ${w} — 70 % gulltips, 30 % ren myte!`],
-  [/^Løkka word: Ari Bajgora outside (.+) — looking for a fast driver before showtime!$/,(_,w)=>`Rykte på Løkka: Ari Bajgora står ved ${w} — trenger rask sjåfør før konsertstart!`],
-  [/^Press leak: Kjetil Østli waiting outside (.+) — racing Aslak Nore for tonight’s Fjordvask scoop!$/,(_,w)=>`Presselekkasje: Kjetil Østli venter ved ${w} — kappkjører mot Aslak Nore om nattens Fjordvask-scoop!`],
+  [/^Street word: KingSkurkOne whistling near (.+) — syndicate couriers panicking!$/,(_,w)=>`Rykte på gata: KingSkurkOne plystrer ved ${trNb(w)} — kurerene flykter i panikk!`],
+  [/^Blindern rumour: Sturla Haugsgjerd holding court near (.+) — 70% gold tip, 30% pure myth!$/,(_,w)=>`Rykte fra Blindern: Sturla Haugsgjerd holder hoff ved ${trNb(w)} — 70 % gulltips, 30 % ren myte!`],
+  [/^Løkka word: Ari Bajgora outside (.+) — looking for a fast driver before showtime!$/,(_,w)=>`Rykte på Løkka: Ari Bajgora står ved ${trNb(w)} — trenger rask sjåfør før konsertstart!`],
+  [/^Press leak: Kjetil Østli waiting outside (.+) — racing Aslak Nore for tonight’s Fjordvask scoop!$/,(_,w)=>`Presselekkasje: Kjetil Østli venter ved ${trNb(w)} — kappkjører mot Aslak Nore om nattens Fjordvask-scoop!`],
   [/^501 Raid: Kjell T\. Ring Courier \((\d+)%\)$/,(_,p)=>`501-raid: Gullkureren til Kjell T. Ring (${p} %)`],
   [/^Sturla Tip: Fjordvask Cash Car \((\d+)%\)$/,(_,p)=>`Sturla-tips: Kassererbilen til Fjordvask (${p} %)`],
   [/^Løkka Run: Ari’s Master Van \((\d+)%\)$/,(_,p)=>`Løkka-raid: Turnébilen med Aris master-disk (${p} %)`],
-  [/^Scoop Duel: Beat Aslak Nore \((.+)\)$/,(_,d)=>`Scoop-duell: Slå Aslak Nore (${d})`],
+  [/^Scoop Duel: Beat Aslak Nore \((.+)\)$/,(_,d)=>`Scoop-duell: Slå Aslak Nore (${trNb(d)})`],
   [/^Play ([OSAPLJ]\d|\d+): (.+)$/,(_,n,t)=>`Spill ${n}: ${trNb(t)}`],
   [/^Law · (L\d)$/,(_,n)=>`Jus · ${n}`],
   [/^Press · (P\d)$/,(_,n)=>`Presse · ${n}`],
