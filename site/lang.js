@@ -203,6 +203,7 @@ const D={
   'Events':'Grener',
   'hits':'treff',
   'Jump':'Hopp',
+  'Streak':'Rekke',
   'Carve':'Skjær',
   'Move':'Flytt',
   'Steer':'Styr',
@@ -997,6 +998,11 @@ const D={
   'Return to a police vehicle within 10 s!':'Sett deg tilbake i et politikjøretøy innen 10 s!',
   'Return to your undercover car to run the IMSI scanner!':'Sett deg tilbake i sivilbilen for å kjøre IMSI-peileren!',
   'Get back in a car with headlights OFF (L) to tail!':'Sett deg i en bil med frontlysene AV (L) for å skygge!',
+  'Night FM radio (B)':'Natt-FM-radio (B)','Next track (P)':'Neste låt (P)','plays in vehicles':'spilles i kjøretøy','Retry':'Prøv igjen',
+  'FM 1 · Oslo Darkwave (B)':'FM 1 · Oslo Darkwave (B)','FM 2 · Fjord Ambient (B)':'FM 2 · Fjord Ambient (B)','FM 3 · Tunnel Electro (B)':'FM 3 · Tunnel Electro (B)',
+  'FM 4 · Skravleklassen (B)':'FM 4 · Skravleklassen (B)','FM 5 · 501 G · KingSkurkOne (B)':'FM 5 · 501 G · KingSkurkOne (B)','FM 6 · Løkka · Ari Bajgora (B)':'FM 6 · Løkka · Ari Bajgora (B)',
+  'KingSkurkOne tracks':'KingSkurkOne-låter','Ari Bajgora tracks':'Ari Bajgora-låter','Radio stream unavailable offline':'Radiostrøm ikke tilgjengelig uten nett',
+  'No episodes loaded — check connection.':'Ingen episoder lastet — sjekk nettforbindelsen.','No tracks loaded — check connection.':'Ingen låter lastet — sjekk nettforbindelsen.',
   'Stealth Tail':'Skygging','Probable Cause':'Skjellig grunn'
 };
 const WHAT={'a wall':'en vegg','the tunnel wall':'tunnelveggen','the railing':'rekkverket','a bus':'en buss','a tram':'en trikk','a train':'et tog','a lorry':'en lastebil','a car':'en bil','a bike':'en sykkel','a scooter':'en sparkesykkel','the courier car':'kurerbilen','the extortion SUV':'utpresser-SUV-en'};

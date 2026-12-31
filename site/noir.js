@@ -268,7 +268,7 @@ const HEISTS=[
 const S={mode:'menu',t:0,wp:[],wi:0,gps:null,heistHeli:false};
 const G={
   stars:0,cool:0,los:false,lastSeen:{x:0,y:0,tun:false},
-  body:100,bust:0,fiveT:0,radio:'Police scanner quiet · Midnight in Oslo',radioT:0,
+  body:100,bust:0,fiveT:0,radio:'Police scanner quiet · Midnight in Oslo',radioRaw:false,radioT:0,
   cops:[],blocks:[],pboats:[],heli:null,puffs:[],spikes:[],smokeT:0,gadgetCd:0,
   heist:null,hStep:0,hT:0,hLim:0,hPay:0,targets:[],van:null,yacht:null,metroOrigin:null,rodeTransit:false,autoHeli:false,
   shift:null,shopCd:0,hitT:-9,pedCd:0,gpsWatchId:null,launchTok:0};
@@ -292,8 +292,8 @@ const btnFocus=()=>{const a=document.activeElement;return a?.tagName==='BUTTON'&
 function card(fill){const c=$('card');c.textContent='';cardKeys=null;c.style.display=fill?'block':'none';if(!fill)c.classList.remove('boardCard');document.body.classList.toggle('carded',!!fill);if(fill){c.scrollTop=0;cardKeys=fill(c)}setTimeout(syncSkravle,0)}
 function enter(){O.begin();$('start').classList.add('off');document.body.classList.add('play');if(PHONE)$('touch').classList.add('on')}
 
-function setRadio(msg,beep=true){
-  G.radio=msg;G.radioT=9;
+function setRadio(msg,beep=true,raw=false){
+  G.radio=msg;G.radioRaw=!!raw;G.radioT=9;
   if(beep&&typeof Sound!=='undefined')Sound.radio?.();
 }
 const sayOnce=(m,ms=2400)=>{if(!(G.sayCd>0)){G.sayCd=2;say(m,ms)}};
@@ -350,7 +350,7 @@ function stopGpsFollow(silent){
 }
 
 function toMenu(){
-  G.launchTok=(G.launchTok||0)+1;stopGpsFollow(true);
+  G.launchTok=(G.launchTok||0)+1;fmTok++;fmListHold=null;SKR.onRefresh=null;stopGpsFollow(true);
   if(He.on)He.stop();if(Fn.on())Fn.stop();
   clearPursuit();Wire?.reset();G.turboT=0;O.touch.f=0;O.inp.boost=0;city.siren=false;
   G.heist=null;G.shift=null;G.spaner=null;G.vig=null;G.event=null;G.raid=null;G.omar=null;G.sturla=null;G.ari=null;G.ostli=null;G.jump=null;S.mode='menu';S.gps=null;gpsRt=null;
@@ -1140,17 +1140,20 @@ const FM_CH=[
   {tag:'SKR',n:'FM 4 · Skravleklassen'},
   {tag:'501G',n:'FM 5 · 501 G · KingSkurkOne'},
   {tag:'ARI',n:'FM 6 · Løkka · Ari Bajgora'}];
-const SKR={loaded:false,loading:null,rssChecked:false,eps:[],audio:null,curUrl:'',saveAt:0};
-const KS1={loaded:false,loading:null,apiChecked:false,tracks:[],audio:null,curUrl:''};
-const ARI={loaded:false,loading:null,apiChecked:false,tracks:[],audio:null,curUrl:''};
+let fmTok=0,fmListHold=null;
+const inRadioVeh=()=>!!((pl.car&&!light(pl.car))||Fn.boat||He.on);
+const SKR={loaded:false,loading:null,retryAt:0,waiting:false,blocked:false,failedUrl:'',failStreak:0,pendingSeek:0,onRefresh:null,rssChecked:false,eps:[],audio:null,curUrl:'',saveAt:0};
+const KS1={loaded:false,loading:null,retryAt:0,waiting:false,blocked:false,failedUrl:'',failStreak:0,apiChecked:false,tracks:[],audio:null,curUrl:''};
+const ARI={loaded:false,loading:null,retryAt:0,waiting:false,blocked:false,failedUrl:'',failStreak:0,apiChecked:false,tracks:[],audio:null,curUrl:''};
 
-function loadSkravle(){
+function loadSkravle(force){
   if(SKR.loaded)return Promise.resolve(SKR.eps);
   if(SKR.loading)return SKR.loading;
+  if(!force&&!SKR.loaded&&performance.now()<(SKR.retryAt||0))return Promise.resolve(SKR.eps);
   const url=self.osloUrl?self.osloUrl('noir_skravle.json'):'noir_skravle.json';
-  SKR.loading=fetch(url).then(r=>r.json()).then(j=>{
+  SKR.loading=fetch(url).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{
     SKR.eps=(j.eps||[]).map(([u,t])=>({title:t,url:/^https?:/.test(u)?u:(j.pre||'')+u+(j.suf||'')}));
-    SKR.loaded=true;
+    SKR.loaded=true;SKR.loading=null;SKR.retryAt=0;
     // Live RSS refresh on HTTPS so brand-new Skravleklassen episodes appear automatically
     if(j.rss&&!SKR.rssChecked&&location.protocol==='https:'&&!/HeadlessChrome/.test(navigator.userAgent)){
       SKR.rssChecked=true;
@@ -1160,23 +1163,24 @@ function loadSkravle(){
         const fresh=[];
         for(const it of doc.querySelectorAll('channel > item')){
           const t=it.querySelector('title')?.textContent?.trim(),u=it.querySelector('enclosure')?.getAttribute('url');
-          if(t&&u&&!seen.has(t)){seen.add(t);fresh.push({title:t,url:u})}
+          if(t&&u&&/^https?:\/\//i.test(u)&&!seen.has(t)){seen.add(t);fresh.push({title:t,url:u})}
         }
-        if(fresh.length){SKR.eps.unshift(...fresh);mem.skrIdx+=fresh.length;keep()}
+        if(fresh.length){SKR.eps.unshift(...fresh);mem.skrIdx+=fresh.length;keep();SKR.onRefresh?.()}
       }).catch(()=>{});
     }
     return SKR.eps;
-  }).catch(()=>{SKR.loaded=true;return SKR.eps});
+  }).catch(()=>{SKR.loading=null;SKR.retryAt=performance.now()+8000;return SKR.eps});
   return SKR.loading;
 }
 
-function loadArtistCatalog(B,file,defArtist,re){
+function loadArtistCatalog(B,file,defArtist,re,force){
   if(B.loaded)return Promise.resolve(B.tracks);
   if(B.loading)return B.loading;
+  if(!force&&!B.loaded&&performance.now()<(B.retryAt||0))return Promise.resolve(B.tracks);
   const url=self.osloUrl?self.osloUrl(file):file;
-  B.loading=fetch(url).then(r=>r.json()).then(j=>{
+  B.loading=fetch(url).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{
     B.tracks=(j.tracks||[]).map(([u,t,al,a])=>({url:u,title:t,album:al||'',artist:a||defArtist}));
-    B.loaded=true;
+    B.loaded=true;B.loading=null;B.retryAt=0;
     if(j.lookup&&!B.apiChecked&&location.protocol==='https:'&&!/HeadlessChrome/.test(navigator.userAgent)){
       B.apiChecked=true;
       fetch(j.lookup).then(r=>r.ok?r.json():null).then(d=>{
@@ -1191,19 +1195,35 @@ function loadArtistCatalog(B,file,defArtist,re){
       }).catch(()=>{});
     }
     return B.tracks;
-  }).catch(()=>{B.loaded=true;return B.tracks});
+  }).catch(()=>{B.loading=null;B.retryAt=performance.now()+8000;return B.tracks});
   return B.loading;
 }
-const loadKs1=()=>loadArtistCatalog(KS1,'noir_ks1.json','KingSkurkOne',/King\s*Skurk/i);
-const loadAri=()=>loadArtistCatalog(ARI,'noir_ari.json','Ari Bajgora',/Ari\s*Bajgora/i);
+const loadKs1=force=>loadArtistCatalog(KS1,'noir_ks1.json','KingSkurkOne',/King\s*Skurk/i,force);
+const loadAri=force=>loadArtistCatalog(ARI,'noir_ari.json','Ari Bajgora',/Ari\s*Bajgora/i,force);
+
+function flushSkrTime(){const a=SKR.audio;if(a&&SKR.curUrl&&!SKR.pendingSeek&&Number.isFinite(a.currentTime)&&a.currentTime>1){mem.skrT=Math.floor(a.currentTime);SKR.saveAt=performance.now();keep()}}
 
 function ensureSkrAudio(){
   if(SKR.audio)return SKR.audio;
   const a=new Audio();a.preload='none';
-  a.addEventListener('ended',()=>{if(SKR.eps.length)playSkravle((mem.skrIdx+1)%SKR.eps.length,true)});
+  a.addEventListener('playing',()=>{SKR.failStreak=0;SKR.failedUrl='';SKR.blocked=false});
+  a.addEventListener('pause',flushSkrTime);
+  a.addEventListener('loadedmetadata',()=>{
+    const s=SKR.pendingSeek||0;SKR.pendingSeek=0;
+    if(s>2&&Number.isFinite(a.duration)&&s<a.duration-5)try{a.currentTime=s}catch(e){}
+  });
+  a.addEventListener('error',()=>{
+    if(!SKR.curUrl||SKR.failedUrl===SKR.curUrl)return;
+    SKR.failedUrl=SKR.curUrl;SKR.failStreak=(SKR.failStreak||0)+1;
+    if((mem.fm|0)===4){
+      if(SKR.failStreak<2&&SKR.eps.length>1)playSkravle(((mem.skrIdx||0)+1)%SKR.eps.length,true);
+      else sayOnce(tr('Radio stream unavailable offline'),2400);
+    }
+  });
+  a.addEventListener('ended',()=>{if((mem.fm|0)===4&&SKR.eps.length)playSkravle(((mem.skrIdx||0)+1)%SKR.eps.length,true)});
   a.addEventListener('timeupdate',()=>{
     const now=performance.now();
-    if(now-SKR.saveAt>4000&&a.currentTime>1){SKR.saveAt=now;mem.skrT=Math.floor(a.currentTime);keep()}
+    if(!SKR.pendingSeek&&now-SKR.saveAt>4000&&a.currentTime>1){SKR.saveAt=now;mem.skrT=Math.floor(a.currentTime);keep()}
   });
   SKR.audio=a;
   return a;
@@ -1212,7 +1232,16 @@ function ensureSkrAudio(){
 function ensureKs1Audio(){
   if(KS1.audio)return KS1.audio;
   const a=new Audio();a.preload='none';
-  a.addEventListener('ended',()=>{if(KS1.tracks.length)playKs1(((mem.ks1Idx||0)+1)%KS1.tracks.length)});
+  a.addEventListener('playing',()=>{KS1.failStreak=0;KS1.failedUrl='';KS1.blocked=false});
+  a.addEventListener('error',()=>{
+    if(!KS1.curUrl||KS1.failedUrl===KS1.curUrl)return;
+    KS1.failedUrl=KS1.curUrl;KS1.failStreak=(KS1.failStreak||0)+1;
+    if((mem.fm|0)===5){
+      if(KS1.failStreak<2&&KS1.tracks.length>1)playKs1(((mem.ks1Idx||0)+1)%KS1.tracks.length,true);
+      else sayOnce(tr('Radio stream unavailable offline'),2400);
+    }
+  });
+  a.addEventListener('ended',()=>{if((mem.fm|0)===5&&KS1.tracks.length)playKs1(((mem.ks1Idx||0)+1)%KS1.tracks.length,true)});
   KS1.audio=a;
   return a;
 }
@@ -1220,53 +1249,68 @@ function ensureKs1Audio(){
 function ensureAriAudio(){
   if(ARI.audio)return ARI.audio;
   const a=new Audio();a.preload='none';
-  a.addEventListener('ended',()=>{if(ARI.tracks.length)playAri(((mem.ariIdx||0)+1)%ARI.tracks.length)});
+  a.addEventListener('playing',()=>{ARI.failStreak=0;ARI.failedUrl='';ARI.blocked=false});
+  a.addEventListener('error',()=>{
+    if(!ARI.curUrl||ARI.failedUrl===ARI.curUrl)return;
+    ARI.failedUrl=ARI.curUrl;ARI.failStreak=(ARI.failStreak||0)+1;
+    if((mem.fm|0)===6){
+      if(ARI.failStreak<2&&ARI.tracks.length>1)playAri(((mem.ariIdx||0)+1)%ARI.tracks.length,true);
+      else sayOnce(tr('Radio stream unavailable offline'),2400);
+    }
+  });
+  a.addEventListener('ended',()=>{if((mem.fm|0)===6&&ARI.tracks.length)playAri(((mem.ariIdx||0)+1)%ARI.tracks.length,true)});
   ARI.audio=a;
   return a;
 }
 
-function playSkravle(idx,resetTime){
+function playSkravle(idx,resetTime,tok=fmTok){
   loadSkravle().then(eps=>{
-    if(!eps.length)return;
+    if(tok!==fmTok||(mem.fm|0)!==4||!eps.length)return;
     const i=((idx%eps.length)+eps.length)%eps.length,ep=eps[i],num=eps.length-i;
+    if(!resetTime&&SKR.curUrl&&SKR.curUrl!==ep.url)flushSkrTime();
     mem.skrIdx=i;if(resetTime)mem.skrT=0;keep();
     if(!/HeadlessChrome/.test(navigator.userAgent)){
       const a=ensureSkrAudio();
       if(SKR.curUrl!==ep.url){
-        SKR.curUrl=ep.url;a.src=ep.url;
-        const resume=!resetTime&&(mem.skrT||0)>2?mem.skrT:0;
-        if(resume)a.addEventListener('loadedmetadata',()=>{try{if(resume<a.duration-5)a.currentTime=resume}catch(e){}},{once:true});
+        SKR.failedUrl='';SKR.curUrl=ep.url;
+        SKR.pendingSeek=!resetTime&&(mem.skrT||0)>2?mem.skrT:0;
+        a.src=ep.url;
+      }else if(resetTime){
+        SKR.pendingSeek=0;SKR.failedUrl='';
+        try{a.currentTime=0}catch(e){}
       }
     }
-    setRadio(`Skravleklassen #${num}: ${ep.title}`,false);
+    setRadio(`Skravleklassen #${num}: ${ep.title}`,false,true);
     syncSkravle();
   });
 }
 
-function playKs1(idx){
+function playKs1(idx,resetTime,tok=fmTok){
   loadKs1().then(list=>{
-    if(!list.length)return;
+    if(tok!==fmTok||(mem.fm|0)!==5||!list.length)return;
     const i=((idx%list.length)+list.length)%list.length,tk=list[i];
     mem.ks1Idx=i;keep();
     if(!/HeadlessChrome/.test(navigator.userAgent)){
       const a=ensureKs1Audio();
-      if(KS1.curUrl!==tk.url){KS1.curUrl=tk.url;a.src=tk.url}
+      if(KS1.curUrl!==tk.url){KS1.failedUrl='';KS1.curUrl=tk.url;a.src=tk.url}
+      else if(resetTime){KS1.failedUrl='';try{a.currentTime=0}catch(e){}}
     }
-    setRadio(`501 G · KingSkurkOne — ${tk.title}${tk.album?' ('+tk.album+')':''}`,false);
+    setRadio(`501 G · KingSkurkOne — ${tk.title}${tk.album?' ('+tk.album+')':''}`,false,true);
     syncSkravle();
   });
 }
 
-function playAri(idx){
+function playAri(idx,resetTime,tok=fmTok){
   loadAri().then(list=>{
-    if(!list.length)return;
+    if(tok!==fmTok||(mem.fm|0)!==6||!list.length)return;
     const i=((idx%list.length)+list.length)%list.length,tk=list[i];
     mem.ariIdx=i;keep();
     if(!/HeadlessChrome/.test(navigator.userAgent)){
       const a=ensureAriAudio();
-      if(ARI.curUrl!==tk.url){ARI.curUrl=tk.url;a.src=tk.url}
+      if(ARI.curUrl!==tk.url){ARI.failedUrl='';ARI.curUrl=tk.url;a.src=tk.url}
+      else if(resetTime){ARI.failedUrl='';try{a.currentTime=0}catch(e){}}
     }
-    setRadio(`Løkka · Ari Bajgora — ${tk.title}${tk.album?' ('+tk.album+')':''}`,false);
+    setRadio(`Løkka · Ari Bajgora — ${tk.title}${tk.album?' ('+tk.album+')':''}`,false,true);
     syncSkravle();
   });
 }
@@ -1274,11 +1318,13 @@ function playAri(idx){
 function nextSkravle(rand){
   if((mem.fm|0)===5)return nextKs1(rand);
   if((mem.fm|0)===6)return nextAri(rand);
+  const tok=++fmTok;
   if((mem.fm|0)!==4){mem.fm=4;keep();updateFmUi()}
+  if(!/HeadlessChrome/.test(navigator.userAgent))ensureSkrAudio();
   loadSkravle().then(eps=>{
-    if(!eps.length)return;
+    if(tok!==fmTok||(mem.fm|0)!==4||!eps.length)return;
     const nx=rand?Math.random()*eps.length|0:((mem.skrIdx||0)+1)%eps.length;
-    playSkravle(nx,true);
+    playSkravle(nx,true,tok);
     const ep=eps[nx];
     if(ep)say(`Skravleklassen #${eps.length-nx} · ${ep.title}`,2600);
   });
@@ -1286,11 +1332,13 @@ function nextSkravle(rand){
 }
 
 function nextKs1(rand){
+  const tok=++fmTok;
   if((mem.fm|0)!==5){mem.fm=5;keep();updateFmUi()}
+  if(!/HeadlessChrome/.test(navigator.userAgent))ensureKs1Audio();
   loadKs1().then(list=>{
-    if(!list.length)return;
+    if(tok!==fmTok||(mem.fm|0)!==5||!list.length)return;
     const nx=rand?Math.random()*list.length|0:((mem.ks1Idx||0)+1)%list.length;
-    playKs1(nx);
+    playKs1(nx,true,tok);
     const tk=list[nx];
     if(tk)say(`501 G · ${tk.title}`,2400);
   });
@@ -1298,11 +1346,13 @@ function nextKs1(rand){
 }
 
 function nextAri(rand){
+  const tok=++fmTok;
   if((mem.fm|0)!==6){mem.fm=6;keep();updateFmUi()}
+  if(!/HeadlessChrome/.test(navigator.userAgent))ensureAriAudio();
   loadAri().then(list=>{
-    if(!list.length)return;
+    if(tok!==fmTok||(mem.fm|0)!==6||!list.length)return;
     const nx=rand?Math.random()*list.length|0:((mem.ariIdx||0)+1)%list.length;
-    playAri(nx);
+    playAri(nx,true,tok);
     const tk=list[nx];
     if(tk)say(`Ari Bajgora · ${tk.title}`,2400);
   });
@@ -1310,93 +1360,136 @@ function nextAri(rand){
 }
 
 function tuneKs1(){
+  const tok=++fmTok;
   mem.fm=5;keep();updateFmUi();
-  loadKs1().then(list=>{if(list.length)playKs1(clamp(mem.ks1Idx|0,0,list.length-1))});
+  loadKs1().then(list=>{if(tok!==fmTok||(mem.fm|0)!==5||!list.length)return;playKs1(clamp(mem.ks1Idx|0,0,list.length-1),false,tok)});
 }
 
 function tuneAri(needle,announce){
+  const tok=++fmTok;
   mem.fm=6;keep();updateFmUi();
   loadAri().then(list=>{
-    if(!list.length)return;
+    if(tok!==fmTok||(mem.fm|0)!==6||!list.length)return;
     const q=String(needle||'').toLowerCase();
     let i=q?list.findIndex(t=>t.title.toLowerCase().includes(q)):-1;
+    const reset=i>=0;
     if(i<0)i=clamp(mem.ariIdx|0,0,list.length-1);
-    playAri(i);
+    playAri(i,reset,tok);
     if(announce&&list[i])say(`FM 6 · Ari Bajgora: ${list[i].title}`,2600);
   });
   return true;
 }
 
 function tuneSkravleMatch(needle,announce){
+  const tok=++fmTok;
   mem.fm=4;keep();updateFmUi();
   loadSkravle().then(eps=>{
-    if(!eps.length)return;
+    if(tok!==fmTok||(mem.fm|0)!==4||!eps.length)return;
     const q=String(needle||'').toLowerCase();
     let i=eps.findIndex(e=>e.title.toLowerCase().includes(q));
     if(i<0)i=clamp(mem.skrIdx|0,0,eps.length-1);
-    playSkravle(i,true);
+    playSkravle(i,true,tok);
     if(announce&&eps[i])say(`FM 4 · Skravleklassen #${eps.length-i}: ${eps[i].title}`,2800);
   });
   return true;
 }
 
 function syncSkravle(){
-  const inVeh=!!((pl.car&&!light(pl.car))||Fn.on()||He.on);
+  const inVeh=inRadioVeh();
   const sndOk=typeof Sound==='undefined'||Sound.on;
-  const active=st.playing&&!st.hold&&!document.hidden&&sndOk&&inVeh;
+  const active=st.playing&&!st.hold&&!st.map&&!document.hidden&&sndOk&&inVeh;
   const wantSkr=(mem.fm|0)===4&&active,wantKs1=(mem.fm|0)===5&&active,wantAri=(mem.fm|0)===6&&active;
   if(!wantSkr&&SKR.audio&&!SKR.audio.paused)try{SKR.audio.pause()}catch(e){}
   if(!wantKs1&&KS1.audio&&!KS1.audio.paused)try{KS1.audio.pause()}catch(e){}
   if(!wantAri&&ARI.audio&&!ARI.audio.paused)try{ARI.audio.pause()}catch(e){}
+  const vol=(G.stars>=4?.52:.66)*(pl.tun?.78:1);
   if(wantSkr){
-    if(!SKR.loaded){loadSkravle().then(()=>playSkravle(mem.skrIdx||0,false));return}
+    if(!SKR.loaded){
+      if(!SKR.waiting&&!SKR.loading&&performance.now()>=(SKR.retryAt||0)){
+        SKR.waiting=true;
+        loadSkravle().then(()=>{SKR.waiting=false;if((mem.fm|0)===4)playSkravle(mem.skrIdx||0,false)});
+      }
+      return;
+    }
     if(!SKR.eps.length||/HeadlessChrome/.test(navigator.userAgent))return;
-    const a=ensureSkrAudio(),ep=SKR.eps[clamp(mem.skrIdx|0,0,SKR.eps.length-1)];
-    if(ep&&SKR.curUrl!==ep.url)playSkravle(mem.skrIdx||0,false);
-    a.volume=G.stars>=4?.78:.94;
-    if(a.paused)a.play().catch(()=>{});
+    const a=ensureSkrAudio(),idx=clamp(mem.skrIdx|0,0,SKR.eps.length-1),ep=SKR.eps[idx];
+    if(ep&&SKR.curUrl!==ep.url){playSkravle(idx,false);return}
+    a.volume=vol;
+    if(a.paused&&!SKR.blocked&&SKR.failedUrl!==SKR.curUrl)a.play().catch(err=>{if(err?.name==='AbortError')return;if(err?.name==='NotAllowedError')SKR.blocked=true;else SKR.failedUrl=SKR.curUrl});
   }else if(wantKs1){
-    if(!KS1.loaded){loadKs1().then(()=>playKs1(mem.ks1Idx||0));return}
+    if(!KS1.loaded){
+      if(!KS1.waiting&&!KS1.loading&&performance.now()>=(KS1.retryAt||0)){
+        KS1.waiting=true;
+        loadKs1().then(()=>{KS1.waiting=false;if((mem.fm|0)===5)playKs1(mem.ks1Idx||0,false)});
+      }
+      return;
+    }
     if(!KS1.tracks.length||/HeadlessChrome/.test(navigator.userAgent))return;
-    const a=ensureKs1Audio(),tk=KS1.tracks[clamp(mem.ks1Idx|0,0,KS1.tracks.length-1)];
-    if(tk&&KS1.curUrl!==tk.url)playKs1(mem.ks1Idx||0);
-    a.volume=G.stars>=4?.78:.94;
-    if(a.paused)a.play().catch(()=>{});
+    const a=ensureKs1Audio(),idx=clamp(mem.ks1Idx|0,0,KS1.tracks.length-1),tk=KS1.tracks[idx];
+    if(tk&&KS1.curUrl!==tk.url){playKs1(idx,false);return}
+    a.volume=vol;
+    if(a.paused&&!KS1.blocked&&KS1.failedUrl!==KS1.curUrl)a.play().catch(err=>{if(err?.name==='AbortError')return;if(err?.name==='NotAllowedError')KS1.blocked=true;else KS1.failedUrl=KS1.curUrl});
   }else if(wantAri){
-    if(!ARI.loaded){loadAri().then(()=>playAri(mem.ariIdx||0));return}
+    if(!ARI.loaded){
+      if(!ARI.waiting&&!ARI.loading&&performance.now()>=(ARI.retryAt||0)){
+        ARI.waiting=true;
+        loadAri().then(()=>{ARI.waiting=false;if((mem.fm|0)===6)playAri(mem.ariIdx||0,false)});
+      }
+      return;
+    }
     if(!ARI.tracks.length||/HeadlessChrome/.test(navigator.userAgent))return;
-    const a=ensureAriAudio(),tk=ARI.tracks[clamp(mem.ariIdx|0,0,ARI.tracks.length-1)];
-    if(tk&&ARI.curUrl!==tk.url)playAri(mem.ariIdx||0);
-    a.volume=G.stars>=4?.78:.94;
-    if(a.paused)a.play().catch(()=>{});
+    const a=ensureAriAudio(),idx=clamp(mem.ariIdx|0,0,ARI.tracks.length-1),tk=ARI.tracks[idx];
+    if(tk&&ARI.curUrl!==tk.url){playAri(idx,false);return}
+    a.volume=vol;
+    if(a.paused&&!ARI.blocked&&ARI.failedUrl!==ARI.curUrl)a.play().catch(err=>{if(err?.name==='AbortError')return;if(err?.name==='NotAllowedError')ARI.blocked=true;else ARI.failedUrl=ARI.curUrl});
   }
 }
-addEventListener('visibilitychange',syncSkravle);
+addEventListener('visibilitychange',()=>{if(document.hidden)flushSkrTime();syncSkravle()});
+addEventListener('pagehide',flushSkrTime);
+addEventListener('oslo-sound',syncSkravle);
+for(const ev of['pointerdown','keydown'])addEventListener(ev,()=>{if(SKR.blocked||KS1.blocked||ARI.blocked){SKR.blocked=KS1.blocked=ARI.blocked=false;syncSkravle()}},{passive:true});
 
 function openArtistList(ch){
   const isAri=ch===6,loader=isAri?loadAri:loadKs1,idxKey=isAri?'ariIdx':'ks1Idx',playFn=isAri?playAri:playKs1;
   const over=isAri?'FM 6 · Løkka · Ari Bajgora':'FM 5 · 501 G · KingSkurkOne',whoName=isAri?'Ari Bajgora':'KingSkurkOne',toastPre=isAri?'Ari Bajgora':'501 G';
+  if(fmListHold===null)fmListHold=st.hold;
+  if(st.playing)st.hold=true;
+  syncSkravle();
   loader().then(list=>{
-    const wasPlaying=st.playing;
-    if(wasPlaying)st.hold=true;
-    syncSkravle();
     let q='';
-    const closeList=()=>{card(null);if(wasPlaying)st.hold=false;syncSkravle()};
+    const closeList=()=>{const wasHold=fmListHold;fmListHold=null;SKR.onRefresh=null;card(null);st.hold=st.playing?!!wasHold:false;syncSkravle()};
     const draw=()=>{
       const t0=performance.now();
       card(c=>{
-        const cur=list[clamp(mem[idxKey]|0,0,Math.max(0,list.length-1))];
+        const cur=list.length?list[clamp(mem[idxKey]|0,0,list.length-1)]:null;
+        const sub=el('p','dim',cur?`${cur.title}${cur.album?' · '+cur.album:''}`:'Select a track to play in your vehicle.');
+        if(cur)sub.setAttribute('data-notr','1');
         c.append(
           el('p','over',over),
           el('h2','',whoName+' ('+list.length+')'),
-          el('p','dim',cur?`${cur.title}${cur.album?' · '+cur.album:''}`:'Select a track to play in your vehicle.'));
+          sub);
         const top=el('div','epTop'),inpS=el('input','epSearch'),rnd=el('button','sec','Random track');
         inpS.placeholder=tr('Search tracks...');inpS.value=q;rnd.type='button';rnd.style.minHeight='40px';rnd.style.padding='4px 12px 2px';
-        rnd.onclick=()=>{mem.fm=ch;updateFmUi();playFn(Math.random()*list.length|0);closeList()};
+        rnd.disabled=!list.length;
+        inpS.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeList()}});
+        rnd.onclick=()=>{
+          if(!list.length)return;
+          const tok=++fmTok;
+          mem.fm=ch;keep();updateFmUi();
+          if(!/HeadlessChrome/.test(navigator.userAgent))(isAri?ensureAriAudio:ensureKs1Audio)();
+          playFn(Math.random()*list.length|0,true,tok);
+          closeList();
+        };
         top.append(inpS,rnd);c.append(top);
         const box=el('div','epList');
         const fill=()=>{
           box.textContent='';
+          if(!list.length){
+            const msg=el('p','dim',tr(isAri||ch===5?'No tracks loaded — check connection.':'No episodes loaded — check connection.')),rt=el('button','sec','Retry');
+            rt.type='button';rt.onclick=()=>{rt.disabled=true;loader(true).then(res=>{list=res;draw()})};
+            box.append(msg,rt);
+            return;
+          }
           const needle=q.trim().toLowerCase();
           list.forEach((tk,i)=>{
             const label=tk.album&&tk.album!==tk.title?`${tk.title} · ${tk.album}`:tk.title;
@@ -1404,12 +1497,20 @@ function openArtistList(ch){
             const b=el('button','epBtn'+(i===(mem[idxKey]|0)&&(mem.fm|0)===ch?' on':''));b.type='button';
             b.append(el('b','','#'+(i+1)),el('span','',label));
             b.setAttribute('data-notr','1');
-            b.onclick=()=>{mem.fm=ch;updateFmUi();playFn(i);say(`${toastPre} · ${tk.title}`,2400);closeList()};
+            b.onclick=()=>{
+              const tok=++fmTok;
+              mem.fm=ch;keep();updateFmUi();
+              if(!/HeadlessChrome/.test(navigator.userAgent))(isAri?ensureAriAudio:ensureKs1Audio)();
+              playFn(i,true,tok);
+              say(`${toastPre} · ${tk.title}`,2400);
+              closeList();
+            };
             box.append(b);
           });
         };
         inpS.oninput=()=>{q=inpS.value;fill()};
         fill();c.append(box);
+        setTimeout(()=>box.querySelector('.epBtn.on')?.scrollIntoView({block:'nearest'}),0);
         const B=el('div','btns'),cl=el('button','pri','Back to car');
         cl.onclick=closeList;B.append(cl);c.append(B);
         return k=>{if((k==='Escape'||(k==='Enter'&&!btnFocus()&&document.activeElement!==inpS))&&performance.now()-t0>200){closeList();return true}};
@@ -1424,27 +1525,47 @@ const openKs1List=()=>openArtistList(5),openAriList=()=>openArtistList(6);
 function openSkravleList(){
   if((mem.fm|0)===5)return openKs1List();
   if((mem.fm|0)===6)return openAriList();
+  if(fmListHold===null)fmListHold=st.hold;
+  if(st.playing)st.hold=true;
+  syncSkravle();
   loadSkravle().then(eps=>{
-    const wasPlaying=st.playing;
-    if(wasPlaying)st.hold=true;
-    syncSkravle();
     let q='';
-    const closeList=()=>{card(null);if(wasPlaying)st.hold=false;syncSkravle()};
+    const closeList=()=>{const wasHold=fmListHold;fmListHold=null;SKR.onRefresh=null;card(null);st.hold=st.playing?!!wasHold:false;syncSkravle()};
     const draw=()=>{
       const t0=performance.now();
       card(c=>{
-        const cur=eps[clamp(mem.skrIdx|0,0,Math.max(0,eps.length-1))];
+        const curIdx=clamp(mem.skrIdx|0,0,Math.max(0,eps.length-1));
+        const cur=eps.length?eps[curIdx]:null;
+        const h2=el('h2','','Skravleklassen ('+eps.length+')');
+        const sub=el('p','dim',cur?`#${eps.length-curIdx}: ${cur.title}`:'Select an episode to stream in your vehicle.');
+        if(cur)sub.setAttribute('data-notr','1');
         c.append(
           el('p','over','FM 4 · Skravleklassen Podcast'),
-          el('h2','','Skravleklassen ('+eps.length+')'),
-          el('p','dim',cur?`#${eps.length-(mem.skrIdx|0)}: ${cur.title}`:'Select an episode to stream in your vehicle.'));
+          h2,
+          sub);
         const top=el('div','epTop'),inpS=el('input','epSearch'),rnd=el('button','sec','Random episode');
         inpS.placeholder=tr('Search episodes...');inpS.value=q;rnd.type='button';rnd.style.minHeight='40px';rnd.style.padding='4px 12px 2px';
-        rnd.onclick=()=>{mem.fm=4;updateFmUi();playSkravle(Math.random()*eps.length|0,true);closeList()};
+        rnd.disabled=!eps.length;
+        inpS.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeList()}});
+        rnd.onclick=()=>{
+          if(!eps.length)return;
+          const tok=++fmTok;
+          mem.fm=4;keep();updateFmUi();
+          if(!/HeadlessChrome/.test(navigator.userAgent))ensureSkrAudio();
+          playSkravle(Math.random()*eps.length|0,true,tok);
+          closeList();
+        };
         top.append(inpS,rnd);c.append(top);
-        const list=el('div','epList');
+        const box=el('div','epList');
         const fill=()=>{
-          list.textContent='';
+          h2.textContent='Skravleklassen ('+eps.length+')';
+          box.textContent='';
+          if(!eps.length){
+            const msg=el('p','dim',tr('No episodes loaded — check connection.')),rt=el('button','sec','Retry');
+            rt.type='button';rt.onclick=()=>{rt.disabled=true;loadSkravle(true).then(res=>{eps=res;draw()})};
+            box.append(msg,rt);
+            return;
+          }
           const needle=q.trim().toLowerCase();
           eps.forEach((ep,i)=>{
             const num=eps.length-i;
@@ -1452,12 +1573,21 @@ function openSkravleList(){
             const b=el('button','epBtn'+(i===(mem.skrIdx|0)&&(mem.fm|0)===4?' on':''));b.type='button';
             b.append(el('b','','#'+num),el('span','',ep.title));
             b.setAttribute('data-notr','1');
-            b.onclick=()=>{mem.fm=4;updateFmUi();playSkravle(i,true);say(`Skravleklassen #${num} · ${ep.title}`,2400);closeList()};
-            list.append(b);
+            b.onclick=()=>{
+              const tok=++fmTok,ci=SKR.eps.indexOf(ep),idx=ci>=0?ci:i,nNow=SKR.eps.length-idx;
+              mem.fm=4;keep();updateFmUi();
+              if(!/HeadlessChrome/.test(navigator.userAgent))ensureSkrAudio();
+              playSkravle(idx,true,tok);
+              say(`Skravleklassen #${nNow} · ${ep.title}`,2400);
+              closeList();
+            };
+            box.append(b);
           });
         };
+        SKR.onRefresh=fill;
         inpS.oninput=()=>{q=inpS.value;fill()};
-        fill();c.append(list);
+        fill();c.append(box);
+        setTimeout(()=>box.querySelector('.epBtn.on')?.scrollIntoView({block:'nearest'}),0);
         const B=el('div','btns'),cl=el('button','pri','Back to car');
         cl.onclick=closeList;B.append(cl);c.append(B);
         return k=>{if((k==='Escape'||(k==='Enter'&&!btnFocus()&&document.activeElement!==inpS))&&performance.now()-t0>200){closeList();return true}};
@@ -1468,39 +1598,55 @@ function openSkravleList(){
   return true;
 }
 
+const setTip=(b,en)=>{if(!b)return;delete b._en_title;b.title=tr(en)};
 function updateFmUi(){
   const ch=clamp(mem.fm|0,0,6),meta=FM_CH[ch];
   if($('bFm')){$('bFm').textContent=meta.tag;$('bFm').classList.toggle('on',ch>0)}
   const hasPicker=ch>=4;
   if($('bSkrNext'))$('bSkrNext').style.display=hasPicker?'':'none';
   if($('bSkrList'))$('bSkrList').style.display=hasPicker?'':'none';
+  setTip($('bFm'),ch?meta.n+' (B)':'Night FM radio (B)');
+  setTip($('bSkrNext'),ch===4?'Next episode (P)':'Next track (P)');
+  setTip($('bSkrList'),ch===4?'Skravleklassen episodes':ch===5?'KingSkurkOne tracks':'Ari Bajgora tracks');
 }
+addEventListener('oslo-lang',updateFmUi);
 
 function toggleFm(setCh){
+  const tok=++fmTok;
   mem.fm=typeof setCh==='number'?clamp(setCh|0,0,6):((mem.fm|0)+1)%7;
   keep();updateFmUi();
   if(typeof Sound!=='undefined')Sound.tap?.();
   if((mem.fm|0)===4){
+    if(!/HeadlessChrome/.test(navigator.userAgent))ensureSkrAudio();
     loadSkravle().then(eps=>{
+      if(tok!==fmTok||(mem.fm|0)!==4)return;
       const i=clamp(mem.skrIdx|0,0,Math.max(0,eps.length-1)),ep=eps[i];
-      playSkravle(i,false);
-      say(tr('FM 4 · Skravleklassen')+(ep?' — #'+((eps.length-i))+': '+ep.title:''),2600);
+      playSkravle(i,false,tok);
+      const foot=st.playing&&!inRadioVeh()?' · '+tr('plays in vehicles'):'';
+      say(tr('FM 4 · Skravleklassen')+(ep?' — #'+(eps.length-i)+': '+ep.title:'')+foot,2600);
     });
   }else if((mem.fm|0)===5){
+    if(!/HeadlessChrome/.test(navigator.userAgent))ensureKs1Audio();
     loadKs1().then(list=>{
+      if(tok!==fmTok||(mem.fm|0)!==5)return;
       const i=clamp(mem.ks1Idx|0,0,Math.max(0,list.length-1)),tk=list[i];
-      playKs1(i);
-      say(tr('FM 5 · 501 G · KingSkurkOne')+(tk?' — '+tk.title:''),2600);
+      playKs1(i,false,tok);
+      const foot=st.playing&&!inRadioVeh()?' · '+tr('plays in vehicles'):'';
+      say(tr('FM 5 · 501 G · KingSkurkOne')+(tk?' — '+tk.title:'')+foot,2600);
     });
   }else if((mem.fm|0)===6){
+    if(!/HeadlessChrome/.test(navigator.userAgent))ensureAriAudio();
     loadAri().then(list=>{
+      if(tok!==fmTok||(mem.fm|0)!==6)return;
       const i=clamp(mem.ariIdx|0,0,Math.max(0,list.length-1)),tk=list[i];
-      playAri(i);
-      say(tr('FM 6 · Løkka · Ari Bajgora')+(tk?' — '+tk.title:''),2600);
+      playAri(i,false,tok);
+      const foot=st.playing&&!inRadioVeh()?' · '+tr('plays in vehicles'):'';
+      say(tr('FM 6 · Løkka · Ari Bajgora')+(tk?' — '+tk.title:'')+foot,2600);
     });
   }else{
     syncSkravle();
-    say(tr(FM_CH[mem.fm|0].n),1800);
+    const foot=(mem.fm|0)>0&&st.playing&&!inRadioVeh()?' · '+tr('plays in vehicles'):'';
+    say(tr(FM_CH[mem.fm|0].n)+foot,1800);
   }
   return true;
 }
@@ -1793,7 +1939,7 @@ function stepCops(dt){
   const inWater=!He.on&&(Fn.on()||pl.swim||world.mat(pl.x,pl.y)===9);
   const incognito=!!pl.ride&&!G.boardSeen,smoked=G.smokeT>0;
   const stealth=!!(pl.car&&!light(pl.car)&&pl.car.dark);
-  const fmOn=((pl.car&&!light(pl.car))||Fn.on()||He.on)?(mem.fm|0):0;
+  const fmOn=inRadioVeh()?(mem.fm|0):0;
   if(G.underCallT>0)G.underCallT-=dt;
 
   // Check direct line-of-sight from any unit (stealth headlights shrink detection radius)
@@ -4271,7 +4417,12 @@ hooks.hud=()=>{
       obj.textContent=tr(goals[0].lbl)+(goals[0].noDist?'':' ('+km(hyp(goals[0].x-pl.x,goals[0].y-pl.y))+')');
     }else obj.style.display='none';
   }
-  if($('nRadio'))$('nRadio').textContent=tr(G.radio);
+  const nr=$('nRadio');
+  if(nr){
+    if(G.radioRaw)nr.setAttribute('data-notr','1');else nr.removeAttribute('data-notr');
+    const rTxt=G.radioRaw?G.radio:tr(G.radio);
+    if(nr.textContent!==rTxt)nr.textContent=rTxt;
+  }
 
   if(!He.on||S.mode==='heist'||S.mode==='wire'){
     const showClock=S.mode==='heist'||S.mode==='shift'||S.mode==='spaner'||S.mode==='vig'||S.mode==='wire';
@@ -4387,7 +4538,9 @@ hooks.mapOpen=(h)=>{
   if($('bGps'))$('bGps').setAttribute('aria-pressed',false);
   if($('bClear'))$('bClear').style.display=S.gps?'':'none';
   h.textContent=tr('Click any pin for missions & night taxi, or click any street for GPS route.');
+  syncSkravle();
 };
+hooks.mapClose=()=>{syncSkravle()};
 
 hooks.point=(x,y)=>{hooks.gpsPick(x,y,'')};
 
@@ -4460,5 +4613,5 @@ initWire();
 if(!own&&isSecureContext&&'serviceWorker'in navigator){const arm=()=>{if(!st.ready)return setTimeout(arm,1200);navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(r=>r.active?.postMessage({keep:[location.href,...performance.getEntriesByType('resource').map(e=>e.name)]})).catch(()=>{})};setTimeout(arm,800)}}
 renderDossier();
 self.OSLO_RACE={Fn,He,S,G,mem,keep,toMenu};
-self.OSLO_NOIR_API={G,S,mem,HEISTS,PAINTS,FRONTS_RAW,FRONTS:()=>FRONTS,DISTRICTS,NOIR_CHOICES,HUBS:getWorldHubs,CASES:()=>CASES,RAMPS:()=>RAMPS,SKR,KS1,ARI,wire:Wire,ensureWire,makeNoirChoice,districtAt,distHeatOf,isHotDistrict,addDistrictHeat,quashDistrictHeat,frontPrice,lawyerPrice,heistPayOf,spawnFrontRaid,gpsToMetres,insideOsloGrid,toggleGpsFollow,stopGpsFollow,setGpsFollowCoords,shareNoirHash,applyNoirHash,renderNoirSceneCanvas,startFreeNight,startAtCoords,startAtGps,backToStreet,nightTaxiTo,openGronlandHub,openDossierCard,openAkersgataHub,openTinghusetHub,openNightShiftHub,openFrontCard,openMapPinCard,startHeist,briefHeist,startNightShift,startSpanerShift,buyFront,callLawyer,openFrontPage,renderFrontPageCanvas,addHeat,spawnCop,deploySpike,deploySmoke,toggleFm,nextSkravle,openSkravleList,tuneSkravleMatch,nextKs1,openKs1List,nextAri,openAriList,tuneAri,toggleLights,triggerTurbo,toggleVigilante,spawnNightEvent,spawnOmar,spawnSturla,spawnAri,spawnOstli,openWorkshop,stashCar,toMenu};
+self.OSLO_NOIR_API={G,S,mem,HEISTS,PAINTS,FRONTS_RAW,FRONTS:()=>FRONTS,DISTRICTS,NOIR_CHOICES,HUBS:getWorldHubs,CASES:()=>CASES,RAMPS:()=>RAMPS,SKR,KS1,ARI,wire:Wire,ensureWire,makeNoirChoice,districtAt,distHeatOf,isHotDistrict,addDistrictHeat,quashDistrictHeat,frontPrice,lawyerPrice,heistPayOf,spawnFrontRaid,gpsToMetres,insideOsloGrid,toggleGpsFollow,stopGpsFollow,setGpsFollowCoords,shareNoirHash,applyNoirHash,renderNoirSceneCanvas,startFreeNight,startAtCoords,startAtGps,backToStreet,nightTaxiTo,openGronlandHub,openDossierCard,openAkersgataHub,openTinghusetHub,openNightShiftHub,openFrontCard,openMapPinCard,startHeist,briefHeist,startNightShift,startSpanerShift,buyFront,callLawyer,openFrontPage,renderFrontPageCanvas,addHeat,spawnCop,deploySpike,deploySmoke,setRadio,syncSkravle,toggleFm,nextSkravle,openSkravleList,tuneSkravleMatch,nextKs1,openKs1List,nextAri,openAriList,tuneAri,toggleLights,triggerTurbo,toggleVigilante,spawnNightEvent,spawnOmar,spawnSturla,spawnAri,spawnOstli,openWorkshop,stashCar,toMenu};
 }
