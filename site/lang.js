@@ -1192,7 +1192,7 @@ const P=[
   [/^(.+), any colour$/,(_,n)=>`${trNb(n)}, valgfri farge`],
   [/^(.+): (no position in this photo|taken somewhere else|too close to tell)$/,(_,f,w)=>`${f}: ${D[w]}`],
   [/^(.+): shows (the [a-z ]+?)(?:, from about (\d+) m)?(?:, ([\d.]+) mm lens \(35 mm equivalent\))?(, a guess from where it was taken)?$/,(_,f,s,m,l,g)=>`${f}: viser ${s.replace('the corner between','hjørnet mellom').replace(' and ',' og ').replace(/^the /,'').replace(/front/,'forsiden').replace(/back/,'baksiden').replace(/left/,'venstre side').replace(/right/,'høyre side')}${m?`, fra omtrent ${m} m`:''}${l?`, ${l} mm objektiv (tilsvarer 35 mm-format)`:''}${g?', anslått fra hvor det ble tatt':''}`],
-  [/^GOAL! ⚽ (\d+)(?: \(best: (\d+)\))?$/,(_,n,b)=>`MÅL! ⚽ ${n}${b?` (best: ${b})`:''}`],
+  [/^GOAL! ⚽ (\d+)(?:( · New record!)| \(best: (\d+)\))?$/,(_,n,r,b)=>`MÅL! ⚽ ${n}${r?' · Ny rekord!':b?` (best: ${b})`:''}`],
   // a key and what it does
   [/^Hold & release Space  (.+)$/,(_,a)=>`Hold og slipp mellomrom  ${trNb(a)}`],
   [/^([A-Z])  (.+)$/,(all,k,a)=>`${k}  ${trNb(a)}`],
@@ -1388,7 +1388,7 @@ function phone(s){
     .replace(/(^|· )(?:Space|Mellomrom)$/g,nb?'$1Knapp':'$1Button').replace(/(^|· )(?:Space (?=to )|Mellomrom (?=for å ))/g,'$1'+tap+' ').replace(/(^|· )(?:Space|Mellomrom) +/g,'$1'+B)
     .replace(/(trykk) (?:på )?(?:mellomrom|knappen)/gi,'$1 på knappen').replace(/\b(?:Space|mellomrom)\b/gi,the)}
 // the hint need not name the button, which carries its own word
-const phoneHint=h=>PHONE&&KEYS.test(h)?phone(h.split(' · ').filter(x=>!/^(W \/ A-D \/ )?Space  /.test(x)).join(' · ')):h;
+const phoneHint=h=>{if(!PHONE||typeof h!=='string'||!KEYS.test(h))return h;const s=h.split(' · ').filter(x=>!/^(W \/ A-D \/ )?Space  /.test(x)).join(' · ');return phone(lang==='nb'?trNb(s):s)};
 const t=s=>phone(lang==='nb'?trNb(s):s);
 
 let busy=false;
