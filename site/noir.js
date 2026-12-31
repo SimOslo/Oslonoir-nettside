@@ -275,7 +275,7 @@ const G={
 
 // ---------- sub-modules: moored boats (Fun) & helicopters (Heli)
 let near=[],pan=null,panT=0;
-function panel(kind){pan=kind;panT=0;$('ptp').style.display=kind?'block':'none'}
+function panel(kind){pan=kind;panT=0;$('ptp').style.display=kind?'block':'none';document.body.classList.toggle('ptp',!!kind)}
 const TILT=.62;
 const FlStub={follow(H,dt,snap){
   const g=world.hg(H.x,H.y),h=Math.max(0,H.z-g),c=Math.cos(TILT),d=(68+h*.10)*clamp(st.zoom,.6,2),t=Math.min(1150,Math.max(h/c+d,h/c*1.16));
@@ -359,7 +359,7 @@ function toMenu(){
   if(st.map)O.act.map(false);
   $('rh').style.display='none';$('nObj').style.display='none';$('count').style.opacity=0;
   $('noirGear')?.classList.remove('on');$('touch')?.classList.remove('on');
-  document.body.classList.remove('play','carded','ride','heli','hdown','look','car','hotchase');
+  document.body.classList.remove('play','carded','ptp','ride','heli','hdown','look','car','hotchase');
   $('start').classList.remove('off');
   pl.tough=null;pl.onJack=null;city.hitPed=null;
   renderDossier();
@@ -4445,11 +4445,14 @@ hooks.map=(c,X,Y,s,used)=>{
     ['#cbd5e1',tr('Oslo Heists & Night Shift (B/N)')],
     ['#22c55e',tr('Oslo Fronts & Briefcases ($)')],
     ['#1b6ec2',tr('Workshop, Gear & Garage (W)')]];
-  const kw=Math.max(170,...K.map(k=>c.measureText(k[1]).width+48));
+  const sm=innerWidth<420||innerHeight<460,lh=sm?17:22,bh=K.length*lh+(sm?10:14);
+  if(sm)c.font='700 11.5px Overpass,sans-serif';
+  const kw=Math.min(innerWidth-24,Math.max(150,...K.map(k=>c.measureText(k[1]).width+(sm?34:48))));
   const cr=$('credit')?.getBoundingClientRect();
-  let y=innerHeight-24-(cr&&cr.left<14+kw?cr.height:0)-K.length*22;
-  c.fillStyle='rgba(7,10,16,.88)';c.beginPath();c.roundRect(14,y-6,kw,K.length*22+14,7);c.fill();used.push([14,y-6,kw,K.length*22+14]);
-  y+=12;for(const[f,t]of K){c.fillStyle=f;c.beginPath();c.arc(28,y,5.5,0,7);c.fill();c.fillStyle='#fff';c.fillText(t,42,y+1);y+=22}
+  const bot=cr&&cr.height>0&&cr.left<14+kw?Math.round(cr.top-10):innerHeight-16;
+  let y=bot-bh;
+  c.fillStyle='rgba(7,10,16,.88)';c.beginPath();c.roundRect(14,y,kw,bh,7);c.fill();used.push([14,y,kw,bh]);
+  y+=sm?12:16;for(const[f,t]of K){c.fillStyle=f;c.beginPath();c.arc(sm?25:28,y,sm?4.5:5.5,0,7);c.fill();c.fillStyle='#fff';c.fillText(t,sm?36:42,y+1);y+=lh}
 };
 
 initWire();
