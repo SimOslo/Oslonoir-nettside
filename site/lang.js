@@ -1007,7 +1007,14 @@ const D={
   'Opera House Roof':'Operataket','City Hall Square':'Rådhusplassen','Sørenga Quay':'Sørengakaia',
   'All 25 briefcases found!':'Alle 25 kofferter funnet!','All 12 stunt jumps cleared!':'Alle 12 stunthopp fullført!',
   'Finish or leave the current job before taking transit':'Fullfør eller avslutt oppdraget før du tar kollektivt','Tap a departure to board.':'Trykk på en avgang for å gå om bord.',
-  'Stealth Tail':'Skygging','Probable Cause':'Skjellig grunn'
+  '60s hockey':'60 s ishockey','Night FM: OFF':'Nattradio: AV','now':'nå','Undercover sedan':'Sivilbil',
+  'One of the repo sports cars was lost in Oslofjorden.':'En av sportsbilene gikk tapt i Oslofjorden.','The heist vehicle was lost before delivery.':'Kuppbilen gikk tapt før levering.',
+  'Stealth Tail':'Skygging','Probable Cause':'Skjellig grunn',
+  'Step ashore first':'Gå i land først','Get off the sled first':'Gå av kjelken først','Skipping':'Spoler',
+  'The goods are ruined':'Varene ble ødelagt','Find a new ride':'Finn noe nytt å kjøre','You fell':'Du falt',
+  'The taxi drove into deep water and sank':'Taxien kjørte ut på dypt vann og sank',
+  'The clock is running. Green: waiting passengers. Star: destination. Click to set your own waypoints.':'Klokka går. Grønn: ventende passasjerer. Stjerne: reisemål. Klikk for å sette egne veipunkter.',
+  'Stars: places to visit. Click anywhere on the map to show the route there.':'Stjerner: steder å besøke. Klikk hvor som helst på kartet for å vise veien dit.'
 };
 const WHAT={'a wall':'en vegg','the tunnel wall':'tunnelveggen','the railing':'rekkverket','a bus':'en buss','a tram':'en trikk','a train':'et tog','a lorry':'en lastebil','a car':'en bil','a bike':'en sykkel','a scooter':'en sparkesykkel','the courier car':'kurerbilen','the extortion SUV':'utpresser-SUV-en'};
 const ptsNb=s=>s.replace(/([\d,]+) points?/,(_,n)=>`${n.replace(/,/g,' ')} poeng`);
@@ -1187,7 +1194,8 @@ const P=[
   [/^Suspect booked at (.+)! \+([\d,]+ points?)$/,(_,s,p)=>`Mistenkt levert på ${s}! +${ptsNb(p)}`],
   [/^Call resolved! \+([\d,]+ points?)$/,(_,p)=>`Oppdrag løst! +${ptsNb(p)}`],
   [/^The patrol car is wrecked after a crash into ([^.]+)(\.?)$/,(_,w,dot)=>`Politibilen ble vrak etter krasj i ${WHAT[w]||w}${dot}`],
-  [/^(\d+) calls? handled(?:, (\d+) of them late)?\.(?: (Your first shift with points\.|The same as your best\.|([\d,]+ points?) (better than|behind) your best\.))?(?: (Not a scratch on the patrol car\.|The patrol car is (\d+) % damaged\.))?$/,(_,n,late,cmp,pts,dir,dmg,pct)=>(n==='1'?'1 oppdrag':`${n} oppdrag`)+' løst'+(late?`, ${late} av dem sent`:'')+'.'+(cmp?cmp[0]==='Y'?' Ditt første skift med poeng.':cmp[0]==='T'?' Det samme som bestenoteringen din.':` ${ptsNb(pts)} ${dir==='better than'?'bedre enn':'bak'} bestenoteringen din.`:'')+(dmg?pct?` Politibilen fikk ${pct} % skade.`:' Ikke en skramme på politibilen.':'')],
+  [/^The taxi is wrecked after a crash into ([^.]+)(\.?)$/,(_,w,dot)=>`Taxien ble vrak etter krasj i ${WHAT[w]||w}${dot}`],
+  [/^(\d+) calls? handled(?:, (\d+) of them late)?\.(?: (New record!))?(?: (Your first shift with points\.|The same as your best\.|([\d,]+ points?) (better than|behind) your best\.))?(?: (Not a scratch on the patrol car\.|The patrol car is (\d+) % damaged\.))?$/,(_,n,late,rec,cmp,pts,dir,dmg,pct)=>(n==='1'?'1 oppdrag':`${n} oppdrag`)+' løst'+(late?`, ${late} av dem sent`:'')+'.'+(rec?' Ny rekord!':'')+(cmp?cmp[0]==='Y'?' Ditt første skift med poeng.':cmp[0]==='T'?' Det samme som bestenoteringen din.':` ${ptsNb(pts)} ${dir==='better than'?'bedre enn':'bak'} bestenoteringen din.`:'')+(dmg?pct?` Politibilen fikk ${pct} % skade.`:' Ikke en skramme på politibilen.':'')],
   [/^(.+), ([^,]+ \d+[A-Za-z]?)(?: → (.+))?$/,(all,c,a,st)=>PCASE[c]?`${PCASE[c]}, ${a}${st?' → '+st:''}`:all],
   [/^Lot (\d+) × (\d+) m, estimated from the map\. (Shown to everyone\.|Saved in this browser\.)$/,(_,w,d,s)=>`Tomt ${w} × ${d} m, anslått fra kartet. ${s[1]==='h'?'Vises til alle.':'Lagret i denne nettleseren.'}`],
   [/^(?:Click|Tap) on the lot to place: (.+)\.$/,(_,n)=>`Trykk på tomta for å plassere: ${D[n]||n}.`],
@@ -1317,6 +1325,7 @@ function trNb(s){
   let r=SEEN.get(s);if(r===undefined){r=find(s);if(SEEN.size>600)SEEN.clear();SEEN.set(s,r)}return r}
 function find(s){
   if(D[s])return D[s];const tr=s.trim();if(tr&&D[tr])return s.replace(tr,D[tr]);
+  if(tr.endsWith('.')&&D[tr.slice(0,-1)]){const r=D[tr.slice(0,-1)];return s.replace(tr,r+(r.endsWith('.')?'':'.'))}
   for(const[re,fn]of P)if(re.test(tr)){const r=tr.replace(re,fn);if(r!==tr)return s.replace(tr,()=>r)}
   // lines put together from several parts: each part by itself, and for sentences the first one and then the rest
   if(tr.includes(' · ')){const r=tr.split(' · ').map(trNb).join(' · ');if(r!==tr)return s.replace(tr,()=>r)}

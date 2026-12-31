@@ -59,14 +59,14 @@ const nearSled=(r=5.5)=>world.snow<.35?null:SLEDS.filter(s=>Math.hypot(s.x-pl.x,
 const canHockey=()=>!HK.on&&!race.on&&world.snow>=.35&&!pl.car&&!pl.ride&&inRink(pl.x,pl.y);
 
 // in the race there is no way off the sled but the menu: the clock would go on without it
-const sledRace=()=>!!sled&&race.on&&race.kind==='sled';
+const sledRace=()=>!!sled&&race.on&&race.kind==='sled';const boatRace=()=>!!boat&&race.on&&race.kind==='boat';
 // a stick points where to go on the screen, as for bikes in main.js. Keys turn and give gas as seen from the sled or boat
 function drive(a){
   const X=inp.right-inp.left,Y=inp.up-inp.down;if(!O.touch.x&&!O.touch.y)return[Y,-X];
   const l=Math.hypot(X,Y),df=wrap(Math.atan2(Y,X)-a);return l>.25?[l*(Math.abs(df)>2.2?.5:1),clamp(df*1.8,-1,1)]:[0,0]}
 
 function word(){
-  if(boat)return'Step ashore';
+  if(boat)return boatRace()?'':'Step ashore';
   if(sled)return sledRace()?'':'Get off sled';
   if(!pl.car&&!pl.ride){
     if(nearBoat())return nearBoat().kind==='kayak'?'Paddle kayak':'Drive boat';
@@ -75,7 +75,7 @@ function word(){
   return''}
 
 function hint(){
-  if(boat)return'E  '+tr('Step ashore');
+  if(boat)return boatRace()?'':'E  '+tr('Step ashore');
   if(sled)return sledRace()?'':'E  '+tr('Get off sled');
   if(!pl.car&&!pl.ride){
     const b=nearBoat();if(b)return'E  '+tr(b.kind==='kayak'?'Paddle the kayak':'Take the boat');
@@ -86,17 +86,18 @@ function hint(){
 function boardBoat(id){const b=BOATS.find(x=>x.id===id);if(!b)return false;boat=b;sled=null;pl.fresh=null;pl.swim=false;pl.vx=pl.vy=0;pl.x=b.x;pl.y=b.y;pl.a=b.a;pl.z=FLOAT+.18;return true}
 
 function use(){
+  if(boatRace())return true;
   if(boat){
     // Step ashore onto dry land if near shore, otherwise swim
     const shore=pl.ashore(false);
     if(shore){boat.vx=boat.vy=0;boat=null;say(tr('Back on dry land'),1800);return true}
     for(const r of[2,3.5,5,7,9])for(let i=0;i<16;i++){
       const a=boat.a+i*Math.PI/8,X=boat.x+Math.cos(a)*r,Y=boat.y+Math.sin(a)*r;
-      if(world.mat(X,Y)!==9&&world.mat(X,Y)!==200){pl.x=X;pl.y=Y;pl.z=0;pl.vx=pl.vy=0;pl.swim=false;boat.vx=boat.vy=0;boat=null;say(tr('Back on dry land'),1800);return true}}
+      if(world.mat(X,Y)!==9&&world.mat(X,Y)!==200&&pl.airy(X,Y,false)){pl.x=X;pl.y=Y;pl.z=0;pl.vx=pl.vy=0;pl.swim=false;boat.vx=boat.vy=0;boat=null;say(tr('Back on dry land'),1800);return true}}
     pl.swim=true;pl.z=0;pl.x=boat.x-Math.sin(boat.a)*2;pl.y=boat.y+Math.cos(boat.a)*2;boat.vx=boat.vy=0;boat=null;say(tr('Swimming in the fjord'),1800);return true}
   if(sledRace())return true;
   if(sled){sled.vx=sled.vy=0;sled=null;pl.z=0;say(tr('Off the sled'),1400);return true}
-  if(pl.car||pl.ride)return false;
+  if(pl.car||pl.ride||pl.wait||pl.busy>0)return false;
   const b=nearBoat();
   if(b){boat=b;pl.fresh=null;pl.swim=false;pl.vx=pl.vy=0;pl.x=b.x;pl.y=b.y;pl.a=b.a;pl.z=FLOAT+.18;self.Sound?.paddle?.();say(tr(b.kind==='kayak'?'Kayak ready! W/S paddle, A/D steer, E step ashore':'Boat ready! W/S drive, A/D steer, E step ashore'),3400);return true}
   const s=nearSled();

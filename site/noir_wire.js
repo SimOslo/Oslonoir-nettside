@@ -905,7 +905,7 @@ function step(dt){
       ramTargetCar(F,ch.stars);
       if(F.hp<=0){
         F.done=true;
-        city.idle.push({ty:F.ty,c:[.15,.16,.18],x:F.x,y:F.y,z:F.z,a:F.a,v:0,vx:0,vy:0,om:0,dyn:.5,tun:F.tun,roll:0,pitch:0,locked:true});
+        city.idle.push({ty:F.ty,c:[.15,.16,.18],x:F.x,y:F.y,z:F.z,a:F.a,v:0,vx:0,vy:0,om:0,dyn:.5,tun:F.tun,roll:0,pitch:0,locked:true,wreck:true});
         if(typeof Sound!=='undefined')Sound.safe?.();
         const rem=W.foes.filter(x=>!x.done).length;
         if(rem>0)say(`${tr(ch.sturlaMoral?'Enforcer stopped!':ch.ariMode?'Extortion car stopped!':ch.jordalMode?'Recruiter stopped!':'Stash seized!')} ${rem} ${tr('left')}`,2600);
@@ -1031,7 +1031,7 @@ function step(dt){
             if(typeof Sound!=='undefined')Sound.safe?.();
             say(tr('Guards bailed out! Get out (E) and hijack the armoured van!'),3400);
           }else{
-            city.idle.push({ty:F.ty,c:[.15,.16,.18],x:F.x,y:F.y,z:F.z,a:F.a,v:0,vx:0,vy:0,om:0,dyn:.5,tun:F.tun,roll:0,pitch:0,locked:true});
+            city.idle.push({ty:F.ty,c:[.15,.16,.18],x:F.x,y:F.y,z:F.z,a:F.a,v:0,vx:0,vy:0,om:0,dyn:.5,tun:F.tun,roll:0,pitch:0,locked:true,wreck:true});
             W.step=1;W.foe=null;
             addHeat(1,'Evidence snatched from disabled vehicle!',ch.stars);
             if(typeof Sound!=='undefined')Sound.safe?.();

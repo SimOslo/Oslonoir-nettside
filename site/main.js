@@ -162,18 +162,18 @@ function got(w,o){
 // new parts of the city and new heights are taken in bit by bit while playing
 const coming=[],heights=[];
 function intake(){const all=!st.playing||st.gapNow;let n=all?9:1;while(heights.length&&n-->0)settle(heights.shift());
-  Gfx.pump(all?4e7:1.6e6);while(coming.length&&!coming[0].W.wait){const t=coming.shift();pending.delete(t.k);const old=tiles.get(t.k);if(old){for(const q of city.taken)if(q[0]===old)for(let i=0;i<t.cars.length;i+=6)if(t.cars[i]===q[2]&&t.cars[i+1]===old.cars[q[1]*6+1]){t.cars[i]=-1e6;q[0]=t;q[1]=i/6;break}Gfx.drop(old)}tiles.set(t.k,t);if(t.k===redoing)redoing=null}again();st.jobs=coming.length+heights.length}
+  Gfx.pump(all?4e7:1.6e6);while(coming.length&&!coming[0].W.wait){const t=coming.shift();pending.delete(t.k);const old=tiles.get(t.k);if(old)Gfx.drop(old);for(const q of city.taken)if(q[0]===t.k||q[0]===old){q[0]=t.k;for(let i=0;i<t.cars.length;i+=6)if(t.cars[i]===q[2]&&t.cars[i+1]===q[3]){t.cars[i]=-1e6;q[1]=i/6;break}}tiles.set(t.k,t);if(t.k===redoing)redoing=null}again();st.jobs=coming.length+heights.length}
 // heights and open sky come as pictures of 3 x 3 tiles, unpacked by a worker
 const lands=new Map();
 function fetchLand(f){if(lands.has(f))return;lands.set(f,1);Promise.all([get('h'+f+'.webp',true),get('s'+f+'.webp',true)]).then(async([hb,sb])=>{if(typeof OffscreenCanvas==='undefined'||st.noOff)return landed({dec:f,o:split(await px(hb),await px(sb))});const w=workers.reduce((a,b)=>b.busy<a.busy?b:a);w.postMessage({dec:f,hb,sb})}).catch(e=>{console.warn(f,e.message);setTimeout(()=>lands.delete(f),3000)})}
-const px=async b=>{const i=new Image();i.src=URL.createObjectURL(b);await i.decode();const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(i,0,0);URL.revokeObjectURL(i.src);return[x.getImageData(0,0,i.width,i.height).data,i.width,i.height]};
+const px=async b=>{const i=new Image(),u=URL.createObjectURL(b);try{i.src=u;await i.decode();const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(i,0,0);return[x.getImageData(0,0,i.width,i.height).data,i.width,i.height]}finally{URL.revokeObjectURL(u)}};
 function landed({dec,o,err}){if(err){console.warn(err);st.noOff=true;lands.delete(dec);return}const[I,J]=dec.split('_').map(Number);
   o.forEach((t,q)=>heights.push({t,i:I*3+t.i,j:J*3+t.j,last:q===o.length-1,dec}))}
 function settle({t,i,j,last,dec}){t.used=st.t;land.set(j*32+i,t);for(const w of workers)w.postMessage({land:{i,j,h:t.h,w:t.w}});t.w=null;lk=-1;if(!last)return;
   if(land.size>81){const old=new Map();for(const[k,t]of land){const f=((k&31)/3|0)+'_'+((k>>5)/3|0);old.set(f,Math.max(old.get(f)||0,t.used))}for(const[f]of[...old].sort((a,b)=>a[1]-b[1]).slice(0,old.size-8)){if(f===dec)continue;lands.delete(f);const[I,J]=f.split('_').map(Number);for(let a=0;a<3;a++)for(let b=0;b<3;b++){const i=I*3+a,j=J*3+b;if(land.delete(j*32+i))for(const w of workers)w.postMessage({land:{i,j}})}}lk=-1}}
 // tiles come in files of 3 x 3; each file is fetched once
 const files=new Map();
-function bundle(i,j){const k='b'+(i/3|0)+'_'+(j/3|0)+'.json';if(!files.has(k))files.set(k,get(k).then(t=>new Map(JSON.parse(t))).catch(e=>{files.delete(k);throw e}));return files.get(k).then(m=>m.get(i+'_'+j))}
+function bundle(i,j){const k='b'+(i/3|0)+'_'+(j/3|0)+'.json';let p=files.get(k);if(p){files.delete(k);files.set(k,p)}else{p=get(k).then(t=>new Map(JSON.parse(t))).catch(e=>{files.delete(k);throw e});files.set(k,p);if(files.size>10)files.delete(files.keys().next().value)}return p.then(m=>m.get(i+'_'+j))}
 function stream(cx,cy,r){
   const[X,Y,NX,NY,T]=meta.grid,L=[];for(let j=Math.floor((cy-r-Y)/T);j<=(cy+r-Y)/T;j++)for(let i=Math.floor((cx-r-X)/T);i<=(cx+r-X)/T;i++)if(i>=0&&j>=0&&i<NX&&j<NY)L.push([i,j,Math.hypot(X+(i+.5)*T-cx,Y+(j+.5)*T-cy)]);
   L.sort((a,b)=>a[2]-b[2]);let need=0;const keep=new Set();
@@ -185,7 +185,7 @@ function stream(cx,cy,r){
   const flat=(i,j)=>{for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)if(i+a>=0&&j+b>=0&&i+a<NX&&j+b<NY&&!land.has((j+b)*32+i+a))return true;return false};
   for(const[i,j]of L){const k=i+','+j;keep.add(k);if(tiles.has(k)){const t=tiles.get(k);if(t)t.used=st.t;continue}need++;if(pending.has(k)||flat(i,j))continue;if(pending.size>=4)continue;pending.set(k,1);
     bundle(i,j).then(text=>{const w=workers.reduce((a,b)=>b.busy<a.busy?b:a);w.busy++;w.postMessage({ti:i,tj:j,text})}).catch(e=>{console.warn(k,e.message);setTimeout(()=>pending.delete(k),3000)})}
-  if(tiles.size>20){const old=[...tiles.entries()].filter(([k,t])=>t&&!keep.has(k)).sort((a,b)=>a[1].used-b[1].used);while(tiles.size>17&&old.length){const[k,t]=old.shift();Gfx.drop(t);tiles.delete(k)}}
+  for(const[k,t]of tiles)if(!t&&!keep.has(k))tiles.delete(k);if(tiles.size>20){const old=[...tiles.entries()].filter(([k,t])=>t&&!keep.has(k)).sort((a,b)=>a[1].used-b[1].used);while(tiles.size>17&&old.length){const[k,t]=old.shift();Gfx.drop(t);tiles.delete(k)}}
   return need;
 }
 // ---------- input
@@ -249,7 +249,7 @@ function tick(dt){
   world.snow=st.sn;world.rain=st.rn;world.fog=st.fg;world.wind=[3.4+4.2*st.rn+Math.sin(st.t*.7)*1.6*st.rn,3.4+2.4*st.rn+Math.cos(st.t*.5)*1.2*st.rn];
   st.ti+=((st.tilt?1:0)-st.ti)*(1-Math.exp(-dt*4));
   const here=world.tile(pl.x,pl.y),run=st.playing&&(!st.map||hooks.racing?.());
-  if(run){const f=st.hold?0:((pl.wait||pl.ride||pl.busy>0)&&(inp.brake||st.ff)?6:1);st.rate=f;bus.step(dt*f,cam,!!here||!!pl.ride);
+  if(run){if(!pl.wait&&!pl.ride&&!(pl.busy>0)&&st.ff)st.ff=false;const f=st.hold?0:((pl.wait||pl.ride||pl.busy>0)&&(inp.brake||st.ff)?6:1);st.rate=f;bus.step(dt*f,cam,!!here||!!pl.ride);
     const ev=bus.update(pl,hooks.exit?.());if(ev)hooks.ride?.(ev);if(pl.busy>0)pl.busy=Math.max(0,pl.busy-dt*f);
     // effort: sprinting on foot, bike or board (or Noir car turbo) drains, resting refills
     const turbo=!!(self.OSLO_NOIR&&pl.car&&pl.car.turbo&&!light(pl.car)),can=!pl.car||pl.car.ty===8||turbo;pl.boost=can&&inp.boost&&pl.puff>.02&&(turbo?inp.up>.05||touch.f:(inp.up||inp.down||inp.left||inp.right))?1:0;pl.puff=clamp(pl.puff+(pl.boost?-dt/(turbo?4.5:11):dt/(turbo?9:16)),0,1);if(pl.puff<=.02)inp.boost=0;
@@ -276,7 +276,7 @@ const dock=new Map(),kicks=[];let dockT=0;
 // shared e-scooters stand along the pavements of the inner city
 function spots(){for(const e of city.R.E)if(e.s>1&&e.k>=3&&e.k<=6&&e.L>35&&!(e.f&12)&&!e.up){const x=e.p[0],y=e.p[1],d=Math.hypot(x+300,y-1200),n=e.L/70;for(let i=0;i<n;i++)if(rnd(e.i*13+i*7)<(d<3200?.17:d<6500?.07:.02)){const s=e.L*(.2+.6*rnd(e.i*5+i)),sd=rnd(e.i+i*3)<.5?1:-1,q=city.at(e,s),o=(e.w/2+e.s-.5)*sd;kicks.push([q.x-q.dy*o,q.y+q.dx*o,Math.atan2(q.dy,q.dx),1+(rnd(e.i*3+i)*3|0)])}}bus.kicks=kicks}
 // every bike, scooter and parked car back where it was
-function restock(){city.idle=[];dock.clear();dockT=0;for(const[t,i,x]of city.taken)t.cars[i*6]=x;city.taken=[]}
+function restock(){city.idle=[];dock.clear();dockT=0;for(const[k,i,x]of city.taken){const t=typeof k==='string'?tiles.get(k):k;if(t)t.cars[i*6]=x}city.taken=[]}
 function docks(){if((dockT-=.016)>0)return;dockT=.4;
   for(const[i,b]of kicks.entries()){const id='k'+i,d=Math.max(Math.abs(b[0]-pl.x),Math.abs(b[1]-pl.y));if(d<300&&!dock.has(id)&&world.tile(b[0],b[1])){const L=[];if(world.mat(b[0],b[1])!==200&&!inWay(b[0],b[1],b[2],8))for(let k=0;k<b[3];k++){const c={ty:9,c:rnd(i)<.5?[.02,.35,.20]:[.75,.20,.02],x:b[0]+Math.cos(b[2])*k*.62,y:b[1]+Math.sin(b[2])*k*.62,z:0,a:b[2]+1.35+rnd(i+k)*.3,v:0,vx:0,vy:0,om:0,dyn:0,roll:.1,pitch:0,br:0};city.idle.push(c);L.push(c)}dock.set(id,L)}else if(d>620&&dock.has(id)){const L=dock.get(id);city.idle=city.idle.filter(c=>!L.includes(c));dock.delete(id)}}
   for(const[i,b]of bus.bikes.entries()){const d=Math.max(Math.abs(b[0]-pl.x),Math.abs(b[1]-pl.y));if(d<320&&!dock.has(i)&&world.tile(b[0],b[1])){const n=city.near(b[0],b[1],40,e=>e.k<9),q=n?city.at(n.e,n.s):{dx:1,dy:0},L=[];
@@ -354,7 +354,7 @@ const mpt=new Map();let grab=false;let mm=0,md=0;
 bc.onpointerdown=e=>{bc.setPointerCapture(e.pointerId);if(!mpt.size&&hooks.grab?.(M.x+(e.clientX-innerWidth/2)/M.s,M.y-(e.clientY-innerHeight/2)/M.s,M.s)){grab=true;mm=0;mpt.set(e.pointerId,[e.clientX,e.clientY]);return}mpt.set(e.pointerId,[e.clientX,e.clientY]);if(mpt.size===1)mm=0;md=0};
 bc.onpointermove=e=>{const p=mpt.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];mpt.set(e.pointerId,[e.clientX,e.clientY]);mm+=Math.hypot(dx,dy);if(grab){if(mm>5)hooks.drag(M.x+(e.clientX-innerWidth/2)/M.s,M.y-(e.clientY-innerHeight/2)/M.s);return}if(mpt.size===2){const[a,b]=[...mpt.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(md)zoomAt((a[0]+b[0])/2,(a[1]+b[1])/2,d/md);md=d;mm=99}else{M.x-=dx/M.s;M.y+=dy/M.s;mapDirty=true}};
 bc.oncontextmenu=e=>e.preventDefault();
-bc.onpointerup=e=>{mpt.delete(e.pointerId);if(grab){grab=false;hooks.drop(mm<=5);return}if(mm>7)return;if(hooks.racing?.()){hooks.point(M.x+(e.clientX-innerWidth/2)/M.s,M.y-(e.clientY-innerHeight/2)/M.s,M.s);return}let x=M.x+(e.clientX-innerWidth/2)/M.s,y=M.y-(e.clientY-innerHeight/2)/M.s,n=null;const wantGps=e.shiftKey||e.button===2||hooks.gpsArm?.();if(!wantGps&&hooks.mapTap?.(x,y,M.s))return;const hp=Homes.pins?.().find(p=>Math.hypot(p.x-x,p.y-y)*M.s<15);if(hp){if(!wantGps){act.map(false);Homes.tour(hp.h);return}n=[hp.n,hp.x,hp.y]}if(!n&&bus)for(const l of bus.L)if(l.m==='f')for(const q of l.st)if(q.q&&Math.hypot(q.q[0]-x,q.q[1]-y)*M.s<14)n=[q.n,q.q[0],q.q[1]];if(!n)for(const m of MARK)if(Math.abs((m[1]-x)*M.s-60)<78&&Math.abs((m[2]-y)*M.s)<15||Math.hypot(m[1]-x,m[2]-y)*M.s<16)n=m;if(n)[,x,y]=n;const[X0,Y0,NX,NY,T]=meta.grid;if(x<X0||y<Y0||x>X0+NX*T||y>Y0+NY*T)return;if(wantGps&&hooks.gpsPick?.(x,y,n&&n[0])){begin();return}travel(x,y,n&&n[0]);hooks.free?.();begin()};
+bc.onpointerup=e=>{mpt.delete(e.pointerId);if(grab){grab=false;hooks.drop(mm<=5);return}if(mm>7)return;if(hooks.racing?.()){hooks.point(M.x+(e.clientX-innerWidth/2)/M.s,M.y-(e.clientY-innerHeight/2)/M.s,M.s);return}let x=M.x+(e.clientX-innerWidth/2)/M.s,y=M.y-(e.clientY-innerHeight/2)/M.s,n=null;const wantGps=e.shiftKey||e.button===2||hooks.gpsArm?.()||!!self.OSLO_RACE?.Hu?.active();if(!wantGps&&hooks.mapTap?.(x,y,M.s))return;const hp=Homes.pins?.().find(p=>Math.hypot(p.x-x,p.y-y)*M.s<15);if(hp){if(!wantGps){act.map(false);Homes.tour(hp.h);return}n=[hp.n,hp.x,hp.y]}if(!n&&bus)for(const l of bus.L)if(l.m==='f')for(const q of l.st)if(q.q&&Math.hypot(q.q[0]-x,q.q[1]-y)*M.s<14)n=[q.n,q.q[0],q.q[1]];if(!n)for(const m of MARK)if(Math.abs((m[1]-x)*M.s-60)<78&&Math.abs((m[2]-y)*M.s)<15||Math.hypot(m[1]-x,m[2]-y)*M.s<16)n=m;if(n)[,x,y]=n;const[X0,Y0,NX,NY,T]=meta.grid;if(x<X0||y<Y0||x>X0+NX*T||y>Y0+NY*T)return;if(wantGps&&hooks.gpsPick?.(x,y,n&&n[0])){begin();return}travel(x,y,n&&n[0]);hooks.free?.();begin()};
 bc.onpointercancel=e=>{mpt.delete(e.pointerId);grab=false};
 function travel(x,y,n){pl.place(x,y);city.clear();st.free=null;if(n)say(n);act.map(false);save()}
 // ---------- loop with adaptive resolution
