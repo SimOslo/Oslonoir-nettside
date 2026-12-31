@@ -179,6 +179,7 @@ const D={
   'Saved by goalie!':'Reddet av keeper!',
   'Turn':'Snu',
   'Start':'Start',
+  'Finish':'Mål',
   'Eco':'Strømsparer',
   'Full':'Full',
   'All houses':'Alle hus',
@@ -1003,6 +1004,9 @@ const D={
   'FM 4 · Skravleklassen (B)':'FM 4 · Skravleklassen (B)','FM 5 · 501 G · KingSkurkOne (B)':'FM 5 · 501 G · KingSkurkOne (B)','FM 6 · Løkka · Ari Bajgora (B)':'FM 6 · Løkka · Ari Bajgora (B)',
   'KingSkurkOne tracks':'KingSkurkOne-låter','Ari Bajgora tracks':'Ari Bajgora-låter','Radio stream unavailable offline':'Radiostrøm ikke tilgjengelig uten nett',
   'No episodes loaded — check connection.':'Ingen episoder lastet — sjekk nettforbindelsen.','No tracks loaded — check connection.':'Ingen låter lastet — sjekk nettforbindelsen.',
+  'Opera House Roof':'Operataket','City Hall Square':'Rådhusplassen','Sørenga Quay':'Sørengakaia',
+  'All 25 briefcases found!':'Alle 25 kofferter funnet!','All 12 stunt jumps cleared!':'Alle 12 stunthopp fullført!',
+  'Finish or leave the current job before taking transit':'Fullfør eller avslutt oppdraget før du tar kollektivt','Tap a departure to board.':'Trykk på en avgang for å gå om bord.',
   'Stealth Tail':'Skygging','Probable Cause':'Skjellig grunn'
 };
 const WHAT={'a wall':'en vegg','the tunnel wall':'tunnelveggen','the railing':'rekkverket','a bus':'en buss','a tram':'en trikk','a train':'et tog','a lorry':'en lastebil','a car':'en bil','a bike':'en sykkel','a scooter':'en sparkesykkel','the courier car':'kurerbilen','the extortion SUV':'utpresser-SUV-en'};

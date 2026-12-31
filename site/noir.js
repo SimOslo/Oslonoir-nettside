@@ -222,12 +222,25 @@ function ensurePlaces(){
     ari:snapCurb(409,1547,150),
     sturla:snapCurb(-1310,3220,170)};
   CASES=CASES_RAW.map(([x,y,n,roof],id)=>{
-    if(roof)return{id,x,y,n,roof:true};
-    const m=world.mat(x,y);if(m!==9&&m!==200)return{id,x,y,n,roof:false};
+    if(roof)return{id,x,y,n,roof:true,snapped:true};
+    const hasT=!!world.tile(x,y),m=world.mat(x,y);
+    if(hasT&&m!==9&&m!==200&&!world.roof(x,y))return{id,x,y,n,roof:false,snapped:true};
     const q=snapRoad(x,y,180),ox=q.x+Math.sin(q.a)*3.2,oy=q.y-Math.cos(q.a)*3.2,m2=world.mat(ox,oy);
-    return{id,x:m2!==9&&m2!==200?ox:q.x,y:m2!==9&&m2!==200?oy:q.y,n,roof:false};
+    return{id,x:m2!==9&&m2!==200&&(!hasT||!world.roof(ox,oy))?ox:q.x,y:m2!==9&&m2!==200&&(!hasT||!world.roof(ox,oy))?oy:q.y,rx:x,ry:y,n,roof:false,snapped:hasT};
   });
   RAMPS=RAMPS_RAW.map(([x,y,n],id)=>{const q=snapRoad(x,y,200);return{id,x:q.x,y:q.y,a:q.a,n}});
+}
+function snapCaseTile(cs){
+  if(cs.snapped||cs.roof||!world.tile(cs.x,cs.y))return;
+  cs.snapped=true;
+  const m=world.mat(cs.x,cs.y);
+  if(m!==9&&m!==200&&!world.roof(cs.x,cs.y))return;
+  const q=snapRoad(cs.rx??cs.x,cs.ry??cs.y,180);
+  for(const s of[3.2,-3.2]){
+    const ox=q.x+Math.sin(q.a)*s,oy=q.y-Math.cos(q.a)*s,m2=world.mat(ox,oy);
+    if(m2!==9&&m2!==200&&!world.roof(ox,oy)){cs.x=ox;cs.y=oy;return}
+  }
+  cs.x=q.x;cs.y=q.y;
 }
 const loadAddr=()=>ADDR?Promise.resolve(ADDR):fetch(self.osloUrl?self.osloUrl('data/ambulance.json'):'data/ambulance.json').then(r=>r.json()).then(j=>{ADDR=Rounds.places(j).A;return ADDR}).catch(()=>[]);
 
@@ -307,11 +320,13 @@ function streetNear(x,y){
 // ---------- clean teardown
 function dropHeat(){
   if(G.fiveT>(mem.survBest||0)){mem.survBest=Math.round(G.fiveT);keep()}
-  G.stars=0;G.cool=0;G.los=false;G.bust=0;G.fiveT=0;G.smokeT=0;G.gadgetCd=0;G.underCallT=0;
+  G.stars=0;G.cool=0;G.los=false;G.bust=0;G.fiveT=0;G.smokeT=0;G.gadgetCd=0;G.underCallT=0;G.boardSeen=false;
   G.cops=[];G.blocks=[];G.pboats=[];G.heli=null;G.puffs=[];G.spikes=[];
+  if(!G.jump&&pl)pl.air=false;
   O.noirAudio=null;city.siren=!!(isPoliceRide(pl.car)&&!pl.car?.dark);
 }
 function clearPursuit(){
+  G.jump=null;if(pl)pl.air=false;
   dropHeat();
   G.autoBoat=false;G.autoHeli=false;
   G.van=null;G.yacht=null;G.raid=null;G.omar=null;G.sturla=null;G.ari=null;G.ostli=null;G.metroOrigin=null;G.rodeTransit=false;G.targets=[];
@@ -626,7 +641,7 @@ function nightTaxiTo(x,y,label){
     if(He.on)He.stop();if(Fn.on())Fn.stop();
     const q=snapRoad(x,y,180);
     const car=pl.car&&!light(pl.car)?pl.car:spawnFromSpec(pickedGarageCar()||mem.garage?.[0]||STARTER_CAR);
-    panel(null);st.ff=false;G.jump=null;
+    panel(null);st.ff=false;G.jump=null;pl.air=false;
     pl.reset();city.clear();O.restock();
     Object.assign(pl,{x:q.x,y:q.y,z:0,a:q.a,vx:0,vy:0,om:0,jump:true,puff:1,car});
     city.siren=!!(isPoliceRide(car)&&!car.dark);
@@ -1128,7 +1143,7 @@ function openMapPinCard(hub){
   });
 }
 
-hooks.free=()=>{G.launchTok=(G.launchTok||0)+1;stopGpsFollow(true);if(He.on)He.stop();if(Fn.on())Fn.stop();clearPursuit();Wire?.reset();G.heist=null;G.shift=null;G.spaner=null;G.vig=null;G.event=null;G.raid=null;G.omar=null;G.sturla=null;G.ari=null;G.ostli=null;G.jump=null;G.body=100;S.mode='free';armPlayerHooks()};
+hooks.free=()=>{G.launchTok=(G.launchTok||0)+1;stopGpsFollow(true);if(He.on)He.stop();if(Fn.on())Fn.stop();clearPursuit();Wire?.reset();G.heist=null;G.shift=null;G.spaner=null;G.vig=null;G.event=null;G.raid=null;G.omar=null;G.sturla=null;G.ari=null;G.ostli=null;G.jump=null;pl.air=false;G.body=100;S.mode='free';armPlayerHooks()};
 
 // ---------- 6-channel Night FM + Skravleklassen (FM 4) + 501 G · KingSkurkOne (FM 5) + Løkka · Ari Bajgora (FM 6)
 const coolNeed=()=>(16+G.stars*6)*(mem.jammer?.7:1)*(mem.choices?.law_angle==='kari'?.82:1);
@@ -1656,7 +1671,7 @@ if($('bSkrNext'))$('bSkrNext').onclick=e=>{e.currentTarget.blur();nextSkravle(fa
 if($('bSkrList'))$('bSkrList').onclick=e=>{e.currentTarget.blur();openSkravleList()};
 
 function toggleLights(){
-  if(!st.playing||st.hold||He.on||Fn.on()||pl.ride||!pl.car||light(pl.car))return false;
+  if(!st.playing||st.hold||He.on||Fn.on()||pl.ride||!pl.car||light(pl.car)||pl.down||pl.wet)return false;
   pl.car.dark=!pl.car.dark;
   city.siren=!!(isPoliceRide(pl.car)&&!pl.car.dark);
   if(typeof Sound!=='undefined')Sound.tap?.();
@@ -1666,7 +1681,7 @@ function toggleLights(){
 if($('bLite'))$('bLite').onclick=e=>{e.currentTarget.blur();toggleLights()};
 
 function triggerTurbo(hold){
-  if(!st.playing||st.hold||He.on||Fn.on()||pl.ride||!pl.car||light(pl.car)||!pl.car.turbo)return false;
+  if(!st.playing||st.hold||He.on||Fn.on()||pl.ride||!pl.car||light(pl.car)||!pl.car.turbo||pl.down||pl.wet)return false;
   if(pl.puff<=.05){say(tr('Turbo spooling — let the boost bar recharge'),1600);return true}
   G.turboT=hold?99:2.2;O.touch.f=1;O.inp.boost=1;
   if(typeof Sound!=='undefined')(Sound.whoosh||Sound.tap)?.();
@@ -1679,7 +1694,7 @@ if($('bTurbo')){
 }
 
 function deploySpike(){
-  if(!st.playing||st.hold||He.on||Fn.on()||pl.ride||!pl.car||light(pl.car)||G.gadgetCd>0)return false;
+  if(!st.playing||st.hold||He.on||Fn.on()||pl.ride||!pl.car||light(pl.car)||G.gadgetCd>0||pl.down||pl.wet)return false;
   if((mem.spikes||0)<=0){say(tr('Out of spike strips — restock in menu or at a workshop'),2000);return true}
   mem.spikes--;keep();G.gadgetCd=.45;
   const x=pl.x-Math.cos(pl.a)*3.4,y=pl.y-Math.sin(pl.a)*3.4;
@@ -1690,7 +1705,7 @@ function deploySpike(){
 }
 
 function deploySmoke(){
-  if(!st.playing||st.hold||He.on||pl.ride||!((pl.car&&!light(pl.car))||Fn.on())||G.gadgetCd>0)return false;
+  if(!st.playing||st.hold||He.on||pl.ride||!((pl.car&&!light(pl.car))||Fn.on())||G.gadgetCd>0||pl.down||pl.wet)return false;
   if((mem.smoke||0)<=0){say(tr('Out of smoke screens — restock in menu or at a workshop'),2000);return true}
   mem.smoke--;keep();G.gadgetCd=.6;
   G.smokeT=6.5;G.los=false;
@@ -1948,10 +1963,10 @@ function stepCops(dt){
   if(!incognito){
     for(const c of G.cops){
       const d=hyp(c.x-pl.x,c.y-pl.y);
-      if(!He.on&&d<seeCar&&!!c.tun===!!(pl.tun||pl.sub)){saw=true;break}
+      if((!He.on||He.G.z-world.hg(pl.x,pl.y)<18)&&d<seeCar&&!!c.tun===!!(pl.tun||pl.sub)){saw=true;break}
     }
     if(!He.on&&!pl.tun&&!pl.sub)for(const b of G.pboats)if(hyp(b.x-pl.x,b.y-pl.y)<(smoked?18:inWater?135:72)){saw=true;break}
-    if(!smoked&&G.heli&&!pl.tun&&!pl.sub&&!world.roof(pl.x,pl.y)){
+    if(!smoked&&G.heli&&!pl.tun&&!pl.sub&&(He.on||!world.roof(pl.x,pl.y))){
       if(hyp(G.heli.sx-pl.x,G.heli.sy-pl.y)<(mem.jammer?38:52)*(stealth?.68:1))saw=true;
     }
   }
@@ -2119,7 +2134,7 @@ function stepCops(dt){
   // Arrest ("Busted") check when boxed in or caught on foot
   const nearUnit=G.cops.some(c=>!!c.tun===!!pl.tun&&hyp(c.x-pl.x,c.y-pl.y)<5.8)||G.pboats.some(b=>hyp(b.x-pl.x,b.y-pl.y)<7.2);
   const mySpd=hyp(pl.vx,pl.vy);
-  if(nearUnit&&mySpd<2.4&&!pl.ride&&!He.on){
+  if(nearUnit&&mySpd<2.4&&!pl.ride&&!He.on&&!(pl.busy>0)&&!pl.down&&!pl.wet){
     G.bust=Math.min(1,G.bust+dt/2.5);
     if(G.bust>=1){onBusted();return}
   }else G.bust=Math.max(0,G.bust-dt*1.4);
@@ -2630,57 +2645,67 @@ function collectBriefcase(cs){
   const n=mem.cases.length,all=n>=CASES_RAW.length,mile=n===10||all;
   const pay=15000+(all?100000:n===10?40000:0);
   mem.cash=(mem.cash||0)+pay;
-  if(mile)stashSpec(CASE_TROPHY);
+  const hadGt=(mem.garage||[]).some(x=>x.kind==='midgt');
+  if(mile&&!hadGt)stashSpec(CASE_TROPHY);
   keep();
   if(typeof Sound!=='undefined')(mile?Sound.noirWin:Sound.magic||Sound.safe)?.();
-  say(`${tr('Noir briefcase')} ${n}/${CASES_RAW.length} (${cs.n}) · +${kr(pay)}`+(mile?' · '+tr('Midnight GT unlocked!'):''),3400);
+  const tagTxt=(all?' · '+tr('All 25 briefcases found!'):'')+(mile&&!hadGt?' · '+tr('Midnight GT unlocked!'):'');
+  say(`${tr('Noir briefcase')} ${n}/${CASES_RAW.length} (${tr(cs.n)}) · +${kr(pay)}`+tagTxt,3400);
   return true;
 }
 
 function stepCollectibles(dt){
-  if(S.mode!=='free'&&S.mode!=='vig'){G.jump=null;return}
+  if(S.mode!=='free'&&S.mode!=='vig'){G.jump=null;pl.air=false;return}
   ensurePlaces();
   // 1. Check 25 hidden Noir briefcases
-  if(!pl.tun&&!pl.ride&&CASES){
+  if(!pl.tun&&!pl.ride&&!(pl.busy>0)&&!pl.down&&!pl.wet&&CASES){
     for(const cs of CASES){
       if(mem.cases.includes(cs.id))continue;
+      snapCaseTile(cs);
       if(hyp(cs.x-pl.x,cs.y-pl.y)<8.5){
-        if(cs.roof&&!He.on&&pl.z+world.hgt(pl.x,pl.y)<6)continue;
+        if(cs.roof){
+          if(He.on?(He.G.z-world.top(cs.x,cs.y)>5.5):(pl.z+world.hgt(pl.x,pl.y)<6))continue;
+        }else{
+          if(He.on?(!He.G.down&&He.G.z-world.hg(cs.x,cs.y)>5.5):(pl.z>(pl.on?pl.on.z:0)+4.5))continue;
+        }
         collectBriefcase(cs);break;
       }
     }
   }
   // 2. Step active 3D car stunt jump arc
   if(G.jump){
-    const J=G.jump;J.t+=dt;J.vz-=15.5*dt;J.z+=J.vz*dt;
-    const floor=pl.on?pl.on.z:0;
-    if(!pl.car||light(pl.car)||pl.tun){G.jump=null;return}
+    const J=G.jump;
+    if(!pl.car||light(pl.car)||pl.tun||pl.down||pl.wet||He.on||Fn.on()||pl.ride){G.jump=null;pl.air=false;return}
+    pl.air=true;J.t+=dt;J.vz-=15.5*dt;J.z+=J.vz*dt;
+    const onWall=!pl.on&&world.mat(pl.x,pl.y)===200,roofZ=onWall?Math.max(0,world.top(pl.x,pl.y)-world.hg(pl.x,pl.y)):0,floor=Math.max(pl.on?pl.on.z:0,roofZ);
     if(J.z>floor||J.t<.16){
       pl.z=Math.max(floor+.26,J.z);
       pl.pitch=clamp(J.vz*.026,-.22,.26);
       return;
     }
-    pl.z=floor;pl.pitch=0;pl.shake=Math.max(pl.shake,.3);
+    G.jump=null;pl.air=false;pl.z=floor;pl.pitch=0;pl.shake=Math.max(pl.shake,.3);
+    if(!pl.tun&&!pl.on&&world.mat(pl.x,pl.y)===9&&pl.overboard()){pl.sink();return}
     const dist=Math.round(hyp(pl.x-J.x0,pl.y-J.y0));
-    G.jump=null;
-    if(dist>=15){
+    if(!onWall&&dist>=15){
       const first=!mem.jumps.includes(J.id);
       if(first)mem.jumps.push(J.id);
-      const pay=first?20000:4000;
+      const allJ=first&&mem.jumps.length>=RAMPS_RAW.length,pay=(first?20000:4000)+(allJ?75000:0);
       mem.cash=(mem.cash||0)+pay;keep();
       if(typeof Sound!=='undefined')(first?Sound.noirWin:Sound.cheer||Sound.safe)?.();
-      say(`${tr('STUNT JUMP!')} ${dist} m (${J.t.toFixed(1)} s) · +${kr(pay)}`,3200);
+      say(`${tr('STUNT JUMP!')} ${dist} m (${J.t.toFixed(1)} s) · +${kr(pay)}`+(allJ?' · '+tr('All 12 stunt jumps cleared!'):''),3200);
     }
     return;
   }
   // 3. Check 12 stunt ramps when driving fast
-  if(pl.car&&!light(pl.car)&&!pl.tun&&!He.on&&RAMPS){
+  if(pl.car&&!light(pl.car)&&!pl.tun&&!He.on&&!Fn.on()&&!pl.ride&&!pl.down&&!pl.wet&&RAMPS){
     const sp=hyp(pl.vx,pl.vy);
     if(sp>=12){
+      const va=Math.atan2(pl.vy,pl.vx);
       for(const r of RAMPS){
         if(hyp(r.x-pl.x,r.y-pl.y)<7.2){
+          if(Math.abs(wrap(va-r.a))>1.15||Math.abs(wrap(pl.a-r.a))>1.25)continue;
           G.jump={id:r.id,x0:pl.x,y0:pl.y,z:(pl.on?pl.on.z:0)+.35,vz:Math.min(13.5,5.2+sp*.34),t:0};
-          pl.z=G.jump.z;pl.pitch=.18;
+          pl.air=true;pl.z=G.jump.z;pl.pitch=.18;
           if(typeof Sound!=='undefined')(Sound.whoosh||Sound.boing)?.();
           break;
         }
@@ -2892,7 +2917,7 @@ function onBusted(){
   if(He.on)He.stop();if(Fn.on())Fn.stop();
   if(S.mode==='vig')S.mode='free';
   else if(wch||h||sh||spn)S.mode='busted';
-  clearPursuit();Wire?.reset();G.vig=null;G.spaner=null;G.event=null;G.raid=null;G.jump=null;st.hold=true;
+  clearPursuit();city.siren=false;Wire?.reset();G.vig=null;G.spaner=null;G.event=null;G.raid=null;G.jump=null;st.hold=true;
   $('rh').style.display='none';$('nObj').style.display='none';
   document.body.classList.remove('hotchase');
   if(st.map)O.act.map(false);
@@ -2934,7 +2959,7 @@ function onWrecked(why){
   if(He.on)He.stop();if(Fn.on())Fn.stop();
   if(wasVig)S.mode='free';
   else if(wch||h||sh||spn)S.mode='wrecked';
-  clearPursuit();Wire?.reset();G.vig=null;G.spaner=null;G.event=null;G.raid=null;G.jump=null;st.hold=true;
+  clearPursuit();city.siren=false;Wire?.reset();G.vig=null;G.spaner=null;G.event=null;G.raid=null;G.jump=null;st.hold=true;
   $('rh').style.display='none';$('nObj').style.display='none';
   document.body.classList.remove('hotchase');
   if(st.map)O.act.map(false);
@@ -3849,11 +3874,19 @@ function openFrontPage(opts,onBack){
 if($('bPaper'))$('bPaper').onclick=e=>{e.currentTarget.blur();openFrontPage()};
 
 // ---------- public transport boarding (metro, tram, bus, ferry — great for incognito escapes!)
+const canTransit=()=>{
+  if(He.on||Fn.on()||G.jump||pl.down||pl.wet)return false;
+  if(S.mode==='vig'||S.mode==='spaner'||S.mode==='shift')return false;
+  if(S.mode==='heist')return G.heist?.id==='metro';
+  if(S.mode==='wire')return Wire?.activeChapter()?.kind==='transit';
+  return true;
+};
 function openStops(){
-  if(He.on)return;if(pl.swim){say('Climb ashore first');return}
-  if(pl.ride||pl.busy>0||pl.down)return;
+  if(He.on||Fn.on()||G.jump)return;if(pl.swim){say('Climb ashore first');return}
+  if(pl.ride||pl.busy>0||pl.down||pl.wet)return;
   if(pl.wait){pl.wait=null;panel(null);return}
   if(pan==='dep'){panel(null);return}
+  if(!canTransit()){say(tr('Finish or leave the current job before taking transit'),2400);return}
   bus.me=[pl.x,pl.y];near=bus.here(pl.x,pl.y);
   if(!near.length){say('No stop here. Look for the T, train, tram, bus and ferry signs');return}
   if(pl.car){const m=pl.toggle();if(m||pl.car){say(m||'Brake first');return}}
@@ -3877,15 +3910,16 @@ function drawPanel(){
     if(!openP){const i=r.off??n,t=el('span','pn');t.append(el('small','',r.off===null||r.off===undefined?'Next stop':'You get off at'),el('b','',l.st[i].n||l.to),el('em','',at(i)));P.append(badge(l.m,l.r),t,bit('Stops','fold',()=>unfold(true),'Choose where to get off'),skipB());return}
     {const h=el('h3','');h.append(badge(l.m,l.r),el('span','','To '+l.to),bit('Hide','fold',()=>unfold(false)));P.append(h,el('p','dim',PHONE?'Tap the stop where you want to get off':'Pick where to get off, or press E for the next stop.'))}
     offs.forEach((i,q)=>{const b=el('button','dep'+(r.off===i?' on':''));b.append(el('kbd','',q+1),el('span','',l.st[i].n),el('em','',at(i)));b.onclick=()=>{r.off=i;if(PHONE)openP=false;drawPanel()};P.append(b)});P.append(ffB());P.scrollTop=y;return}
-  if(pan==='dep'){deps=bus.departures(near,14).slice(0,9);P.append(el('h3','',near[0][0].st[near[0][1]].n));deps.forEach((d,q)=>{const b=el('button','dep'),t=el('span','',d.l.to);b.append(el('kbd','',(q+1)%10),badge(d.l.m,d.l.r),t,el('em','',d.at-bus.t<2?'now':fmt(d.at-bus.t,0)));b.onclick=()=>{pl.wait=d;drawPanel()};P.append(b)});P.append(el('p','dim','Choose a departure. R closes this.'))}
+  if(pan==='dep'){deps=bus.departures(near,14).slice(0,9);const h=el('h3','');h.append(el('span','',near[0][0].st[near[0][1]].n),bit('Close','fold',()=>panel(null)));P.append(h);deps.forEach((d,q)=>{const b=el('button','dep'),t=el('span','',d.l.to);b.append(el('kbd','',(q+1)%10),badge(d.l.m,d.l.r),t,el('em','',d.at-bus.t<2?'now':fmt(d.at-bus.t,0)));b.onclick=()=>{pl.wait=d;drawPanel()};P.append(b)});P.append(el('p','dim',PHONE?'Tap a departure to board.':'Choose a departure. R closes this.'))}
 }
 hooks.ride=e=>{
   if(e==='on'){
-    G.boardSeen=G.cops.some(c=>hyp(c.x-pl.x,c.y-pl.y)<28&&!!c.tun===!!pl.tun);
+    G.boardSeen=G.cops.some(c=>hyp(c.x-pl.x,c.y-pl.y)<28&&!!c.tun===!!pl.tun)||(!pl.tun&&((G.heli&&G.smokeT<=0&&hyp(G.heli.sx-pl.x,G.heli.sy-pl.y)<(mem.jammer?38:52))||G.pboats.some(b=>hyp(b.x-pl.x,b.y-pl.y)<72)));
     if(G.stars>0&&!G.boardSeen)say(tr('Slipped onto transit unseen — laying low!'),2600);
     openP=!PHONE&&wideP;panel('ride');drawPanel();
-  }else{st.ff=false;panel(null);say(pl.busy>0?pl.why:'You got off',1800)}
+  }else{G.boardSeen=false;st.ff=false;panel(null);say(pl.busy>0?pl.why:'You got off',1800)}
 };
+hooks.exit=()=>{const g=activeGoals()[0]||S.gps;return g?[g.x,g.y]:null};
 $('pR').onclick=openStops;
 
 // ---------- GPS route on map
@@ -4191,6 +4225,7 @@ hooks.frame=({add,who,beams,li,see,cx,cy,dt})=>{
   if((S.mode==='free'||S.mode==='vig')&&!pl.tun){
     if(CASES)for(const cs of CASES){
       if(mem.cases.includes(cs.id))continue;
+      snapCaseTile(cs);
       const d=hyp(cs.x-pl.x,cs.y-pl.y);
       if(see(cs.x,cs.y)){
         const z0=cs.roof?Math.max(0,world.top(cs.x,cs.y)-world.hgt(cs.x,cs.y)):0;
@@ -4377,7 +4412,7 @@ hooks.hud=()=>{
     if(G.bust>.02)ab.firstChild.style.width=Math.min(100,Math.round(G.bust*100))+'%';
   }
   if(gear){
-    const showG=st.playing&&!st.hold&&!He.on&&!pl.ride&&(hasCar||onBoat);
+    const showG=st.playing&&!st.hold&&!He.on&&!pl.ride&&!pl.down&&!pl.wet&&(hasCar||onBoat);
     gear.classList.toggle('on',showG);
     if(showG){
       if($('nSpikeN'))$('nSpikeN').textContent='×'+(mem.spikes||0);
@@ -4466,9 +4501,9 @@ hooks.hud=()=>{
     else if(fh)h=fh;
     else if(pl.swim&&pl.ashore(true))h='E  Climb ashore';
     else if(nearHub&&slow)h='E  '+nearHub.hint;
-    else if(!pl.swim&&s.length&&slow)h='R  '+[...new Set(s.map(q=>q[0].M.n))].join(' and ')+' at '+s[0][0].st[s[0][1]].n;
+    else if(!pl.swim&&canTransit()&&s.length&&slow)h='R  '+[...new Set(s.map(q=>q[0].M.n))].join(' and ')+' at '+s[0][0].st[s[0][1]].n;
     else if(!pl.car&&!pl.swim){if((S.heistHeli||vb>1.6)&&He.near())h='E  Fly the helicopter';else if(vn)h='E  '+vn}
-    const R=$('pR');R.style.display=!pl.swim&&s.length?'':'none';
+    const R=$('pR');R.style.display=!pl.swim&&canTransit()&&s.length?'':'none';
   }else $('pR').style.display='none';
 
   if(PHONE)h=self.OSLO_LANG?.phoneHint(h)??h;
@@ -4613,5 +4648,5 @@ initWire();
 if(!own&&isSecureContext&&'serviceWorker'in navigator){const arm=()=>{if(!st.ready)return setTimeout(arm,1200);navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(r=>r.active?.postMessage({keep:[location.href,...performance.getEntriesByType('resource').map(e=>e.name)]})).catch(()=>{})};setTimeout(arm,800)}}
 renderDossier();
 self.OSLO_RACE={Fn,He,S,G,mem,keep,toMenu};
-self.OSLO_NOIR_API={G,S,mem,HEISTS,PAINTS,FRONTS_RAW,FRONTS:()=>FRONTS,DISTRICTS,NOIR_CHOICES,HUBS:getWorldHubs,CASES:()=>CASES,RAMPS:()=>RAMPS,SKR,KS1,ARI,wire:Wire,ensureWire,makeNoirChoice,districtAt,distHeatOf,isHotDistrict,addDistrictHeat,quashDistrictHeat,frontPrice,lawyerPrice,heistPayOf,spawnFrontRaid,gpsToMetres,insideOsloGrid,toggleGpsFollow,stopGpsFollow,setGpsFollowCoords,shareNoirHash,applyNoirHash,renderNoirSceneCanvas,startFreeNight,startAtCoords,startAtGps,backToStreet,nightTaxiTo,openGronlandHub,openDossierCard,openAkersgataHub,openTinghusetHub,openNightShiftHub,openFrontCard,openMapPinCard,startHeist,briefHeist,startNightShift,startSpanerShift,buyFront,callLawyer,openFrontPage,renderFrontPageCanvas,addHeat,spawnCop,deploySpike,deploySmoke,setRadio,syncSkravle,toggleFm,nextSkravle,openSkravleList,tuneSkravleMatch,nextKs1,openKs1List,nextAri,openAriList,tuneAri,toggleLights,triggerTurbo,toggleVigilante,spawnNightEvent,spawnOmar,spawnSturla,spawnAri,spawnOstli,openWorkshop,stashCar,toMenu};
+self.OSLO_NOIR_API={G,S,mem,HEISTS,PAINTS,FRONTS_RAW,FRONTS:()=>FRONTS,DISTRICTS,NOIR_CHOICES,HUBS:getWorldHubs,CASES:()=>CASES,RAMPS:()=>RAMPS,SKR,KS1,ARI,wire:Wire,ensureWire,makeNoirChoice,districtAt,distHeatOf,isHotDistrict,addDistrictHeat,quashDistrictHeat,frontPrice,lawyerPrice,heistPayOf,spawnFrontRaid,gpsToMetres,insideOsloGrid,toggleGpsFollow,stopGpsFollow,setGpsFollowCoords,shareNoirHash,applyNoirHash,renderNoirSceneCanvas,startFreeNight,startAtCoords,startAtGps,backToStreet,nightTaxiTo,openGronlandHub,openDossierCard,openAkersgataHub,openTinghusetHub,openNightShiftHub,openFrontCard,openMapPinCard,startHeist,briefHeist,startNightShift,startSpanerShift,buyFront,callLawyer,openFrontPage,renderFrontPageCanvas,addHeat,spawnCop,deploySpike,deploySmoke,setRadio,syncSkravle,toggleFm,nextSkravle,openSkravleList,tuneSkravleMatch,nextKs1,openKs1List,nextAri,openAriList,tuneAri,toggleLights,triggerTurbo,toggleVigilante,spawnNightEvent,spawnOmar,spawnSturla,spawnAri,spawnOstli,openWorkshop,stashCar,canTransit,openStops,toMenu};
 }

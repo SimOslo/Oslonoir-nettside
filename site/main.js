@@ -253,7 +253,7 @@ function tick(dt){
     const ev=bus.update(pl,hooks.exit?.());if(ev)hooks.ride?.(ev);if(pl.busy>0)pl.busy=Math.max(0,pl.busy-dt*f);
     // effort: sprinting on foot, bike or board (or Noir car turbo) drains, resting refills
     const turbo=!!(self.OSLO_NOIR&&pl.car&&pl.car.turbo&&!light(pl.car)),can=!pl.car||pl.car.ty===8||turbo;pl.boost=can&&inp.boost&&pl.puff>.02&&(turbo?inp.up>.05||touch.f:(inp.up||inp.down||inp.left||inp.right))?1:0;pl.puff=clamp(pl.puff+(pl.boost?-dt/(turbo?4.5:11):dt/(turbo?9:16)),0,1);if(pl.puff<=.02)inp.boost=0;
-    if(pl.fresh&&here)pl.settle(dt);pl.noSwim=!!hooks.racing?.()&&!self.OSLO_RACE?.Ow?.active();
+    if(pl.fresh&&here)pl.settle(dt);pl.noSwim=!self.OSLO_NOIR&&!!hooks.racing?.()&&!self.OSLO_RACE?.Ow?.active();
     if(hooks.flying?.());else if(self.OSLO_RACE?.Fn?.on()&&here&&!st.hold)self.OSLO_RACE.Fn.step(dt);else if(here&&!st.hold&&!pl.fresh&&!pl.wait&&!pl.ride&&!(pl.busy>0)){pl.step(dt,inp);self.OSLO_RACE?.Fn?.step(dt)}else if(!pl.ride)pl.vx=pl.vy=0;
     docks();hooks.tick?.(dt*f,dt)}else bus.step(st.playing?0:dt,cam,!!here);
   const v=Math.hypot(pl.vx,pl.vy),base=pl.tun?48:st.playing?(pl.ride?105:pl.wait?60:pl.car?(light(pl.car)?50+v*1.7:(pl.car.amb?74:62)+v*1.5):44):118;
@@ -320,7 +320,7 @@ function frame(dt=.016){
 const mc=$('mini').firstChild,mx=mc.getContext('2d');let hudT=0,lastName='';
 const RC=['#ffc65c','#ffc65c','#fff6e0','#fff6e0','#f4efe4','#e6e1d8','#e6e1d8','#c9c4ba','#e8dcc6','#e6e1d8','#b5a888','#2f7fc4','#3a3a40','#e0702c'];
 function hud(){
-  const sp=Math.round(Math.hypot(pl.vx,pl.vy)*3.6);$('speed').firstChild.textContent=sp;$('speed').children[1].textContent='km/h · '+(pl.ride?pl.ride.l.M.n.toLowerCase()+' '+pl.ride.l.r:pl.car?pl.car.label||(pl.car.police?'police car':pl.car.fire?'fire engine':pl.car.amb?'ambulance':CAR[pl.car.ty].n.toLowerCase()):pl.swim?'swimming':'on foot');{const k=pl.car&&!light(pl.car);if(st.rvb!==k){st.rvb=k;document.body.classList.toggle('car',!!k);$('pV').style.display=k?'':'none';$('pF').style.display=k?'none':'';if(!k)touch.r=0}}$('puff').style.display=!pl.ride&&(!pl.car||pl.car.ty===8||pl.car.turbo)?'block':'none';$('puff').firstChild.style.width=pl.puff*100+'%';hooks.hud?.();
+  const sp=Math.round(Math.hypot(pl.vx,pl.vy)*3.6);$('speed').firstChild.textContent=sp;{const u='km/h · '+(self.OSLO_RACE?.He?.on?'helicopter':pl.ride?pl.ride.l.M.n.toLowerCase()+' '+pl.ride.l.r:pl.car?pl.car.label||(pl.car.police?'police car':pl.car.fire?'fire engine':pl.car.amb?'ambulance':CAR[pl.car.ty].n.toLowerCase()):pl.swim?'swimming':'on foot'),el=$('speed').children[1];if((el.firstChild?._en??el.textContent)!==u)el.textContent=u}{const k=pl.car&&!light(pl.car);if(st.rvb!==k){st.rvb=k;document.body.classList.toggle('car',!!k);$('pV').style.display=k?'':'none';$('pF').style.display=k?'none':'';if(!k)touch.r=0}}$('puff').style.display=!pl.ride&&(!pl.car||pl.car.ty===8||pl.car.turbo)?'block':'none';$('puff').firstChild.style.width=pl.puff*100+'%';hooks.hud?.();
   const px=st.free?st.free.x:pl.x,py=st.free?st.free.y:pl.y,n=(!st.free&&!st.air&&pl.on&&pl.on.e.n?{e:pl.on.e}:city.near(px,py,45,e=>e.n>0&&e.k<=8&&!!(e.f&4)===pl.tun)),dn=pl.tun||!!pl.sub&&!st.free,nm=n&&!(pl.sub&&dn)?meta.names[n.e.n]:'';
   let a=null,bd=1e9;for(const p of meta.places){const d=Math.hypot(p[1]-px,p[2]-py)/(p[3]===3?1.35:p[3]===2?1.1:1);if(d<bd){bd=d;a=p[0]}}
   let lm=null,ld=170;for(const m of MARK){const d=Math.hypot(m[1]-px,m[2]-py);if(d<ld){ld=d;lm=m[0]}}

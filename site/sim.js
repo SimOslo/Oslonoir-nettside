@@ -387,7 +387,7 @@ const FOOT={k:8,f:0,w:3,s:0,n:0,v:15,a:-1,b:-2,p:[]};
 // how far below the surface after t seconds: a splash, a moment afloat, then down
 const sunk=(t,big)=>big?.5*(1-Math.exp(-t*5))+.05*Math.sin(t*7)*Math.exp(-t)+Math.max(0,t-.75)**1.4*1.1:.85*(1-Math.exp(-t*8))+.14*Math.sin(t*6)*Math.exp(-t*.8)+Math.max(0,t-1.1)**1.4*.95;
 class Player{
-  constructor(city,world){this.city=city;this.world=world;this.x=this.y=this.z=this.vz=0;this.a=0;this.vx=this.vy=this.om=0;this.car=null;this.tun=false;this.ph=0;this.steer=0;this.road=null;this.skids=[];this.wait=this.ride=null;this.busy=0;this.puff=1;this.boost=0;this.roll=this.pitch=0;this.hurt=null;this.down=0;this.shake=0}
+  constructor(city,world){this.city=city;this.world=world;this.x=this.y=this.z=this.vz=0;this.a=0;this.vx=this.vy=this.om=0;this.car=null;this.tun=false;this.ph=0;this.steer=0;this.road=null;this.skids=[];this.wait=this.ride=null;this.busy=0;this.puff=1;this.boost=0;this.roll=this.pitch=0;this.hurt=null;this.down=0;this.shake=0;this.air=false}
   body(){const b=this._b||(this._b={me:true});b.x=this.x;b.y=this.y;b.z=this.z;b.a=this.a;b.vx=this.vx;b.vy=this.vy;b.om=this.om;b.ty=this.car.ty;b.tun=this.tun;b.road=this.road;b.own=b;return b}
   place(x,y){const ok=e=>e.k<=7&&!(e.f&4),ped=e=>(e.k===8||e.k===10)&&!(e.f&4),n=this.city.near(x,y,18,e=>ok(e)||ped(e));this.reset();this.fresh={x,y,t:0};
     if(n){const q=this.city.lane(n.e,1,clamp(n.s,2,Math.max(2,n.e.L-2)),n.e.k>7?0:n.e.w/2+Math.max(.6,n.e.s*.5));this.x=q.x;this.y=q.y;this.z=q.z;this.a=Math.atan2(q.dy,q.dx);this.road=n.e}else{this.x=x;this.y=y;this.z=0;this.road=null}}
@@ -404,7 +404,7 @@ class Player{
     for(const r of[4,8,14,22,34,50,75,110,150])for(let i=0;i<16;i++){const a=i*Math.PI/8,X=f.x+Math.cos(a)*r,Y=f.y+Math.sin(a)*r;if(near(X,Y,20)&&this.airy(X,Y)){this.x=X;this.y=Y;this.z=0;this.vx=this.vy=0;this.jump=true;return}}
     for(const R of[160,500,2500]){const L=[],seen=new Set();C.scan(this.x,this.y,R,e=>{if(seen.has(e)||e.f&4||e.k>10||e.k===9)return;seen.add(e);for(let s=2;s<e.L;s+=6)for(const o of e.k>7?[0]:[1,-1]){const q=C.lane(e,1,s,o*(e.w/2+Math.max(.6,e.s*.5)));if(q.z<.4)L.push([hyp(q.x-f.x,q.y-f.y)*.5+hyp(q.x-this.x,q.y-this.y),q])}});
       L.sort((a,b)=>a[0]-b[0]);for(const m of[7,0]){let n=0;for(const[,q]of L){if(!near(q.x,q.y,35)||!this.airy(q.x,q.y,false)||m&&[0,1,2,3,4,5,6,7].some(i=>W.roof(q.x+Math.cos(i*.785)*m,q.y+Math.sin(i*.785)*m)))continue;if(this.airy(q.x,q.y)){this.x=q.x;this.y=q.y;this.z=q.z;this.a=Math.atan2(q.dy,q.dx);this.vx=this.vy=0;this.jump=true;return}if(++n>40)break}}}}
-  reset(){this.tun=false;this.vx=this.vy=this.vz=this.om=0;this.wait=this.ride=null;this.busy=0;this.hurt=this.wet=null;this.swim=false;this.down=0;this.roll=this.pitch=0;this.car=null;this.on=null;this.steer=0;this.slipT=0;this.fresh=null}
+  reset(){this.tun=false;this.air=false;this.vx=this.vy=this.vz=this.om=0;this.wait=this.ride=null;this.busy=0;this.hurt=this.wet=null;this.swim=false;this.down=0;this.roll=this.pitch=0;this.car=null;this.on=null;this.steer=0;this.slipT=0;this.fresh=null}
   // an injury: thrown off, sliding, and the race decides what happens next
   injure(why,kmh){if(this.hurt)return;this.hurt={why,kmh:Math.round(kmh)};this.down=.001;this.shake=1;if(this.car&&light(this.car)){this.city.idle.push({...this.car,x:this.x,y:this.y,z:this.z,a:this.a,vx:this.vx*.7,vy:this.vy*.7,om:3*(Math.random()-.5),v:0,dyn:1,roll:1.2,lie:true,pitch:0});this.car=null}}
   // out over deep water, with at least half of the wheels, or the feet, past the edge
@@ -442,18 +442,19 @@ class Player{
     if(this.wet)return this.under(dt);
     if(this.down>0){this.down+=dt;const f=hyp(this.vx,this.vy),k=f>0?Math.max(0,f-6.5*dt)/f:0;this.vx*=k;this.vy*=k;this.x+=this.vx*dt;this.y+=this.vy*dt;this.a+=this.om*dt;this.om*=Math.exp(-3*dt);if(this.car){this.vehicles(CAR[this.car.ty],true);if(!this.tun&&this.z<2.4)this.hitWalls()}else{this.roll+=(1.5-this.roll)*Math.min(1,dt*9);if(!this.tun&&this.z<2.4)this.world.walls(this.x,this.y,.36,(nx,ny,d)=>{this.x+=nx*d;this.y+=ny*d})}if(!this.tun&&this.z<.7&&this.world.mat(this.x,this.y)===9&&!this.support().b&&this.overboard())this.sink();return}
     const g0=GND.h(this.x,this.y),n=this.car&&!light(this.car)?4:2;for(let i=0;i<n&&!this.down;i++)this.car?light(this.car)?this.cycle(dt/n,inp):this.drive(dt/n,inp):this.walk(dt/n,inp);
-    if(!this.tun)this.z=Math.max(0,this.z+clamp(g0-GND.h(this.x,this.y),-3,3));
+    if(!this.tun&&!this.air)this.z=Math.max(0,this.z+clamp(g0-GND.h(this.x,this.y),-3,3));
     const{b,o,H}=this.support(),share=(p,q)=>p&&q&&(p.a===q.a||p.a===q.b||p.b===q.a||p.b===q.b);
     if(this.car||this.tun||this.swim)this.vz=0;
     const tr=!this.car&&!this.tun&&!this.swim&&!this.noSwim&&typeof Homes!=='undefined'&&Homes.trampoline?.(this.x,this.y);
     // a car is in the tunnel from the opening on, and out of it from there too
     if(b&&H&&H.d<b.d-.3&&this.car&&!light(this.car)&&(b.e===this.road||share(b.e,this.road))&&[b.e.a,b.e.b].some(q=>(H.e.a===q||H.e.b===q)&&hyp(b.x-this.city.R.nx[q],b.y-this.city.R.ny[q])<.6)){this.tun=!this.tun;this.road=H.e;this.on=null;this.z=this.tun?0:H.z}
     else if(tr||this.vz){if(tr&&this.z<.95&&this.vz<=0){this.z=.82;this.vz=this.boost>0?9.4:7.4;if(typeof Sound!=='undefined')Sound.boing?.()}else{this.vz-=16*dt;this.z+=this.vz*dt;const f=b?b.z:0;if(this.z<=f){this.z=f;this.vz=0}}if(b){this.road=b.e;this.on=b}}
+    else if(this.air){if(b){this.road=b.e;this.on=b;this.swim=false}else this.on=null}
     else if(b){this.road=b.e;this.z+=(b.z-this.z)*Math.min(1,dt*14);this.on=b;this.swim=false}
     else if(this.car&&!light(this.car)&&H&&share(H.e,this.road)){this.tun=!this.tun;this.road=H.e;this.on=null;this.z=this.tun?0:H.z}
     else if(o&&(this.tun||this.z>(this.car&&!light(this.car)?1.4:2.8))){const l=o.d||1,k=(o.d-o.h)/l,nx=(this.x-o.x)/l,ny=(this.y-o.y)/l;this.x-=(this.x-o.x)*k;this.y-=(this.y-o.y)*k;const v=this.vx*nx+this.vy*ny;if(v>0)this.knock(-nx,-ny,v,this.tun?'the tunnel wall':'the railing')}
     else{this.z=Math.max(0,this.z-dt*9);this.on=null}
-    if(!this.tun&&this.z<1.2&&!this.down){const m=this.world.mat(this.x,this.y);
+    if(!this.air&&!this.tun&&this.z<1.2&&!this.down){const m=this.world.mat(this.x,this.y);
       if(m===9&&!b){if(this.z<.7&&this.overboard())this.sink();else if(this.swim&&!this.world.deep(this.x,this.y))this.swim=false;
         if((this.swim?hyp(this.vx,this.vy)>.25:hyp(this.vx,this.vy)>1)&&(this.wk=(this.wk||0)-dt)<=0){this.wk=this.swim?.42:.28;this.world.wave(this.x,this.y,this.swim?.34:.26)}}
       else{if(this.swim)this.swim=false;if(m===206&&light(this.car)&&!b&&hyp(this.vx,this.vy)>4.6)this.injure('You fell on the stairs',hyp(this.vx,this.vy)*3.6)}}
@@ -509,7 +510,7 @@ class Player{
     for(const b of this.city.bodies())if(!b.me)push(b);if(!this.down)this.world.parked(this.x,this.y,3.4,(t,i,b)=>push(b))}
   toggle(){
     const C=this.city,noir=!!self.OSLO_NOIR;if(this.down)return null;if(this.swim)return this.ashore()?'Back on dry land':null;
-    if(this.car){if(hyp(this.vx,this.vy)>(light(this.car)?4:noir?7:3))return'Brake first';const q=CAR[this.car.ty],lt=light(this.car);C.idle.push({...this.car,road:this.road,x:this.x,y:this.y,z:this.z,a:this.a,v:0,vx:0,vy:0,om:0,dyn:0,tun:this.tun,roll:lt?.12:0,pitch:0});const o=q.w+.55;let x=this.x-Math.sin(this.a)*o,y=this.y+Math.cos(this.a)*o;const no=(x,y)=>this.world.mat(x,y)===200||this.world.deep(x,y);if(no(x,y)){x=this.x+Math.sin(this.a)*o;y=this.y-Math.cos(this.a)*o}this.x=x;this.y=y;this.vx=this.vy=this.om=0;this.roll=0;this.car=null;return null}
+    if(this.car){if(this.air||this.z>(this.on?this.on.z:0)+.6)return'Land first';if(hyp(this.vx,this.vy)>(light(this.car)?4:noir?7:3))return'Brake first';const q=CAR[this.car.ty],lt=light(this.car);C.idle.push({...this.car,road:this.road,x:this.x,y:this.y,z:this.z,a:this.a,v:0,vx:0,vy:0,om:0,dyn:0,tun:this.tun,roll:lt?.12:0,pitch:0});const o=q.w+.55;let x=this.x-Math.sin(this.a)*o,y=this.y+Math.cos(this.a)*o;const no=(x,y)=>this.world.mat(x,y)===200||this.world.deep(x,y);if(no(x,y)){x=this.x+Math.sin(this.a)*o;y=this.y-Math.cos(this.a)*o}this.x=x;this.y=y;this.vx=this.vy=this.om=0;this.roll=0;this.car=null;return null}
     let b=null,bd=noir?4.2:3.6,live=false;const D=c=>{const f=Math.cos(c.a),g=Math.sin(c.a),q=CAR[c.ty],u=clamp((this.x-c.x)*f+(this.y-c.y)*g,-q.l/2,q.l/2);return hyp(this.x-c.x-f*u,this.y-c.y-g*u)-q.w+(c.lie?1:0)};
     for(const c of C.idle){if(this.only&&c.ty<8||c.locked)continue;const d=D(c);if(d<bd&&hd(c,this)<2&&!!c.tun===this.tun){bd=d;live=false;b=[c,()=>C.idle.splice(C.idle.indexOf(c),1)]}}
     if(!this.only)for(const c of C.traffic){const d=D(c);if(d<bd&&c.v<(noir?12:3)&&hd(c,this)<2&&!!c.tun===this.tun){bd=d;live=true;b=[c,()=>{C.traffic.splice(C.traffic.indexOf(c),1);if(!this.tun){const e=c.e,q=C.near(c.x,c.y,20,z=>z===e),fx=-Math.sin(c.a),fy=Math.cos(c.a);C.peds.push({p:{c:e.c,p:e.p,L:e.L},e,sd:1,d:1,s:q?q.s:0,o:e.w/2+Math.max(.8,e.s*.5),x:c.x+fx*1.6,y:c.y+fy*1.6,z:c.z,a:c.a,vx:0,vy:0,g:1.8,ph:0,c:[.3,.3,.32],st:noir?1:0,fx,fy,fv:5.2,t:noir?2.6:0,tk:0,roll:0,nerve:1})}}]}}
