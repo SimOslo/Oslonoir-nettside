@@ -7,21 +7,22 @@ const{st,mem,keep,el,tr,kr,card,say,plotGpsTo,renderNoirSceneCanvas,gainSkill,ad
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 
 const DEF_TOPICS=['fjordvask','code501','nmt86','toiletbrush','lovebakken'];
+const numOr=(v,d)=>typeof v==='number'&&Number.isFinite(v)?v:typeof v==='string'&&v.trim()&&Number.isFinite(+v)?+v:d;
 function syncMem(){
-  if(!mem.rpg||typeof mem.rpg!=='object')mem.rpg={stealth:15,drive:15,signal:15,street:15,honor:50,hits:0,arch:'',paladin:false};
-  for(const[k,d]of[['stealth',15],['drive',15],['signal',15],['street',15],['honor',50]])mem.rpg[k]=Number.isFinite(+mem.rpg[k])?clamp(+mem.rpg[k],0,100):d;
-  mem.rpg.hits=Number.isFinite(+mem.rpg.hits)?Math.max(0,mem.rpg.hits|0):0;
+  if(!mem.rpg||typeof mem.rpg!=='object'||Array.isArray(mem.rpg))mem.rpg={stealth:15,drive:15,signal:15,street:15,honor:50,hits:0,arch:'',paladin:false};
+  for(const[k,d]of[['stealth',15],['drive',15],['signal',15],['street',15],['honor',50]])mem.rpg[k]=clamp(numOr(mem.rpg[k],d),0,100);
+  mem.rpg.hits=Math.max(0,numOr(mem.rpg.hits,0)|0);
   if(typeof mem.rpg.arch!=='string')mem.rpg.arch='';
   mem.rpg.paladin=!!mem.rpg.paladin;
-  if(!mem.talk||typeof mem.talk!=='object')mem.talk={topics:DEF_TOPICS.slice(),asked:{},drops:[],guild:false,tools:[],prep:'',fenced:0,charity:0};
+  if(!mem.talk||typeof mem.talk!=='object'||Array.isArray(mem.talk))mem.talk={topics:DEF_TOPICS.slice(),asked:{},drops:[],guild:false,tools:[],prep:'',fenced:0,charity:0};
   mem.talk.topics=Array.isArray(mem.talk.topics)?mem.talk.topics.filter(x=>typeof x==='string'):DEF_TOPICS.slice();
   for(const t of DEF_TOPICS)if(!mem.talk.topics.includes(t))mem.talk.topics.push(t);
-  if(!mem.talk.asked||typeof mem.talk.asked!=='object')mem.talk.asked={};
+  if(!mem.talk.asked||typeof mem.talk.asked!=='object'||Array.isArray(mem.talk.asked))mem.talk.asked={};
   mem.talk.drops=Array.isArray(mem.talk.drops)?mem.talk.drops.filter(x=>typeof x==='string'):[];
   mem.talk.tools=Array.isArray(mem.talk.tools)?mem.talk.tools.filter(x=>typeof x==='string'):[];
   if(typeof mem.talk.prep!=='string')mem.talk.prep='';
-  mem.talk.fenced=Number.isFinite(+mem.talk.fenced)?Math.max(0,mem.talk.fenced|0):0;
-  mem.talk.charity=Number.isFinite(+mem.talk.charity)?Math.max(0,mem.talk.charity|0):0;
+  mem.talk.fenced=Math.max(0,numOr(mem.talk.fenced,0)|0);
+  mem.talk.charity=Math.max(0,numOr(mem.talk.charity,0)|0);
 }
 syncMem();
 
@@ -271,7 +272,7 @@ function openTalk(nodeId,onBack){
         renderNoirSceneCanvas(sp.scene||'vaterland'),
         el('p','over',`${tr('Night Interrogation · Ask About')} · ${badge}`),
         el('h2','',sp.n),
-        el('p','ask',`${tr(sp.role)} · ${tr('Streetwise')} ${Math.round(mem.rpg.street||15)} · ${tr('Signal')} ${Math.round(mem.rpg.signal||15)} · ${tr('Stealth')} ${Math.round(mem.rpg.stealth||15)} · ${tr('Honor')} ${Math.round(mem.rpg.honor||50)}`));
+        el('p','ask',`${tr(sp.role)} · ${tr('Streetwise')} ${Math.round(mem.rpg.street??15)} · ${tr('Signal')} ${Math.round(mem.rpg.signal??15)} · ${tr('Stealth')} ${Math.round(mem.rpg.stealth??15)} · ${tr('Honor')} ${Math.round(mem.rpg.honor??50)}`));
       const log=el('div','talkBox');
       if(!last){
         log.append(el('div','tapLine',`«${tr(sp.greet)}»`));
@@ -319,7 +320,7 @@ function openTalk(nodeId,onBack){
         B.append(gb);
       }
       const tb=el('button','sec','The Wire Board');tb.type='button';
-      tb.onclick=()=>ensureWire?.().then(w=>w?.openBoard(id==='kraka'?'omar':id,()=>openTalk(id,onBack)));
+      tb.onclick=()=>{const tok=G.launchTok||0;ensureWire?.().then(w=>{if(w&&(G.launchTok||0)===tok)w.openBoard(id==='kraka'?'omar':id,()=>openTalk(id,onBack))})};
       const cl=el('button','sec','Back');cl.type='button';cl.onclick=closeIt;
       B.append(tb,cl);c.append(B);
       return k=>{if(k==='Escape'&&performance.now()-t0>180){closeIt();return true}};
@@ -446,7 +447,7 @@ function openGuild(onBack){
       c.append(
         el('p','over','Vaterland Cellar · Underground Fence & Guild'),
         el('h2','','The Night Guild · «Kråka»'),
-        el('p','ask',`${tr('Total stash')}: ${kr(mem.cash||0)} · ${tr('Stealth')} ${Math.round(mem.rpg.stealth||15)} · ${tr('Signal')} ${Math.round(mem.rpg.signal||15)} · ${tr('Honor')} ${Math.round(mem.rpg.honor||50)}`),
+        el('p','ask',`${tr('Total stash')}: ${kr(mem.cash||0)} · ${tr('Stealth')} ${Math.round(mem.rpg.stealth??15)} · ${tr('Signal')} ${Math.round(mem.rpg.signal??15)} · ${tr('Honor')} ${Math.round(mem.rpg.honor??50)}`),
         el('p','rules','Lantern light flickers on brick arches under Vaterland bridge. Fence copied ledger intel from your briefcases and cleared chapters, pick up Night Guild infiltration tools, or question «Kråka» about Oslo’s hidden locks.'));
 
       const fBtn=el('button','gbtn'+(fCount===0?' own':''));fBtn.type='button';fBtn.style.width='100%';fBtn.style.margin='6px 0';
@@ -518,11 +519,11 @@ function buildRpgBox(onPick){
   box.append(grid);
   const sg=el('div','rpgGrid');
   for(const[lbl,val,col]of[
-    ['Stealth',Math.round(mem.rpg.stealth||15),'#38bdf8'],
-    ['Driving',Math.round(mem.rpg.drive||15),'#e8b23a'],
-    ['Signal & Locks',Math.round(mem.rpg.signal||15),'#a855f7'],
-    ['Streetwise',Math.round(mem.rpg.street||15),'#37d67a'],
-    ['501 Honor',Math.round(mem.rpg.honor||50),pal?'#fde047':'#f8fafc'],
+    ['Stealth',Math.round(mem.rpg.stealth??15),'#38bdf8'],
+    ['Driving',Math.round(mem.rpg.drive??15),'#e8b23a'],
+    ['Signal & Locks',Math.round(mem.rpg.signal??15),'#a855f7'],
+    ['Streetwise',Math.round(mem.rpg.street??15),'#37d67a'],
+    ['501 Honor',Math.round(mem.rpg.honor??50),pal?'#fde047':'#f8fafc'],
     ['Leads Found',mem.talk.topics.length+' / '+TOPICS.length,'#cbd5e1']]){
     const cell=el('div','distCell');
     const b=el('b','',String(val));b.style.color=col;

@@ -5,8 +5,8 @@ function NoirWire(C){
 const{O,st,city,pl,world,say,He,Fn,S,G,mem,keep,el,$,tr,fmt,km,kr,card,panel,enter,clearPursuit,armPlayerHooks,setRadio,addHeat,snapRoad,streetNear,stepAICar,stashSpec,toMenu}=C;
 const hyp=Math.hypot,clamp=(v,a,b)=>v<a?a:v>b?b:v,light=c=>c.ty>=8;
 
-if(!mem.wire||typeof mem.wire!=='object')mem.wire={done:{},sel:'omar'};
-if(!mem.wire.done||typeof mem.wire.done!=='object')mem.wire.done={};
+if(!mem.wire||typeof mem.wire!=='object'||Array.isArray(mem.wire))mem.wire={done:{},sel:'omar'};
+if(!mem.wire.done||typeof mem.wire.done!=='object'||Array.isArray(mem.wire.done))mem.wire.done={};
 if(mem.wire.sel==='ola'||mem.wire.sel==='mona')mem.wire.sel='ostli';
 if(!mem.tab)mem.tab='wire';
 
@@ -710,6 +710,7 @@ function startChapter(ch){
   G.launchTok=(G.launchTok||0)+1;G.unplaced=false;self.OSLO_NOIR_API?.stopGpsFollow?.(true);G.raid=null;
   C.ensurePlaces();
   if(He.on)He.stop();if(Fn.on())Fn.stop();
+  if(st.map)O.act.map(false);
   $('card')?.classList.remove('boardCard');
   clearPursuit();card(null);panel(null);
   pl.wait=pl.ride=null;pl.busy=0;document.body.classList.remove('ride','ptp');
@@ -1079,7 +1080,7 @@ function step(dt){
     }
   }
   else if(ch.kind==='stops'){
-    if(ch.id==='w12'&&!pl.car?.under&&!findWireCar('spanercar')&&isWireCarSunk('spanercar')){C.onWrecked('The heist vehicle was lost before delivery');return}
+    if(ch.id==='w12'&&!pl.car?.under&&(!findWireCar('spanercar')||isWireCarSunk('spanercar'))){C.onWrecked('The heist vehicle was lost before delivery');return}
     if(ch.peil){
       const sp=hyp(pl.vx,pl.vy);
       const sigMul=(1-clamp(mem.rpg?.signal||15,0,100)*.0022)*(mem.rpg?.arch==='hacker'?.8:1);
@@ -1204,7 +1205,8 @@ function step(dt){
     }else if(W.step===1&&W.pier){
       if(Fn.on()||(!pl.tun&&hyp(W.pier.x-pl.x,W.pier.y-pl.y)<W.pier.r)){
         if(!Fn.on()){
-          if(pl.car){pl.z=0;pl.vx=pl.vy=0;pl.down=0;pl.toggle();pl.car=null}
+          pl.air=false;pl.on=null;pl.z=0;pl.vx=pl.vy=0;pl.down=0;pl.hurt=pl.wet=null;pl.swim=false;
+          if(pl.car){pl.toggle();pl.car=null}
           Fn.resetBoats?.();C.tuneViceBoats?.(true);
           Fn.boardBoat?.(W.pier.boatId||'rb1');
         }
