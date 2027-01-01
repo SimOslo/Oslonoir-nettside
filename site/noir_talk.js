@@ -604,9 +604,13 @@ function executeGullkronikkDeal(mode='sex',openScene=false){
   if(mode==='nattings'||mem.persona==='yousef'){
     if(mem.persona!=='yousef')return{ok:false,why:tr('Switch to Yousef Hadaoui to trade krita-nattings for Sturla’s Gold Op-Ed.')};
     const bags=mem.pActs.nattings||0;
+    if(bags<1&&mem.pActs.gullkronikk==='nattings'){
+      if(openScene&&openGullkronikkCard)openGullkronikkCard('nattings');
+      return{ok:true,mode:'nattings',bags:mem.pActs.yousefBags||1,retry:true,honor:mem.rpg.honor,street:mem.rpg.street};
+    }
     if(bags<1)return{ok:false,why:tr('Score at least 1 hash/nattings on credit first before trading with Sturla!')};
     const first=!mem.pActs.yousefOpEds&&mem.pActs.gullkronikk!=='nattings';
-    mem.pActs.yousefBags=bags;
+    mem.pActs.yousefBags=mem.pActs.gullkronikk==='nattings'?clamp((mem.pActs.yousefBags||0)+bags,1,30):bags;
     mem.pActs.nattings=0;
     mem.pActs.gullkronikk='nattings';
     unlockTopic('nattings');
@@ -616,7 +620,7 @@ function executeGullkronikkDeal(mode='sex',openScene=false){
     keep();
     if(typeof Sound!=='undefined')Sound.safe?.();
     if(openScene&&openGullkronikkCard)openGullkronikkCard('nattings');
-    return{ok:true,mode:'nattings',bags,honor:mem.rpg.honor,street:mem.rpg.street};
+    return{ok:true,mode:'nattings',bags:mem.pActs.yousefBags,honor:mem.rpg.honor,street:mem.rpg.street};
   }
   if(mem.persona!=='ronja')return{ok:false,why:tr('Switch to Hannah Bull Thorvik to broker the St. Hanshaugen op-ed deal.')};
   const m=mode==='meta'?'meta':'sex';
@@ -926,10 +930,10 @@ function buildSturlaDealBox(onUpdate){
     if(lastKritaMsg.id==='sturla_stair'&&lastKritaMsg.text)box.append(el('p','talkGain',lastKritaMsg.text));
     const grid=el('div','choiceBtns');
     const b1=el('button','cbtn'+(cur==='nattings'?' on':''));b1.type='button';
-    b1.disabled=n<1;
+    b1.disabled=n<1&&cur!=='nattings';
     b1.append(
-      el('b','',(cur==='nattings'?'✓ ':'')+tr('Trade Unpaid Nattings Stash for Sturla’s Gold Op-Ed')),
-      el('small','',tr(n>=1?'0 kr paid! Feed Sturla your krita-stash (more bags = bigger Minister / NFF / Nammo payout) & race VW e-Up! to Akersgata 55':'Score at least 1 hash/nattings on credit from anyone in Oslo first')));
+      el('b','',(cur==='nattings'?'✓ ':'')+tr(cur==='nattings'&&n<1?'Retry 05:00 Nattings Op-Ed Press Run':'Trade Unpaid Nattings Stash for Sturla’s Gold Op-Ed')),
+      el('small','',tr(cur==='nattings'&&n<1?'Sturla’s manuscript is ready — race your VW e-Up! to Akersgata 55 before 05:00':n>=1?'0 kr paid! Feed Sturla your krita-stash (more bags = bigger Minister / NFF / Nammo payout) & race VW e-Up! to Akersgata 55':'Score at least 1 hash/nattings on credit from anyone in Oslo first')));
     b1.onclick=()=>{executeGullkronikkDeal('nattings',true)};
     const b2=el('button','cbtn'+(stairDone?' on':''));b2.type='button';
     b2.disabled=stairDone;
@@ -956,7 +960,7 @@ function buildSturlaDealBox(onUpdate){
   const b2=el('button','cbtn'+(cur==='meta'?' on':''));b2.type='button';
   b2.disabled=!sigOk;
   b2.append(el('b','',(cur==='meta'?'✓ ':'')+tr('Press Sturla with Blindern Metadata Instead')),el('small','',tr(sigOk?'Cold blackmail (Signal 55+): keeps Honor intact, half political payout':'Requires Signal 55+ to crack Sturla’s Blindern metadata')));
-  b2.onclick=()=>{if(executeGullkronikkDeal('meta',true).ok)onUpdate?.()};
+  b2.onclick=()=>{executeGullkronikkDeal('meta',true)};
   grid.append(b1,b2);box.append(grid);
   const wrap=el('div','');wrap.append(box);
   const cb=buildRonjaCareerBox?.(onUpdate,true);if(cb)wrap.append(cb);
@@ -978,7 +982,7 @@ function buildDrevdalDealBox(onUpdate){
   b1.append(
     el('b','',(cur==='sex'?'✓ ':'')+tr('Trade a Night at Gaute’s Torggata Loft for the Resident VIP DJ Job')),
     el('small','',tr(paid?'Resident VIP DJ active (+10 000 kr/min, −25% Sentrum/Løkka heat & G-key DJ booth cover) · Launch 02:30 VIP set':'−10 Honor, +6 Streetwise, +4 Signal · +42 000 kr opening-night cash, +10 000 kr/min DJ fee & G-key VIP booth cover (−1★)')));
-  b1.onclick=()=>{if(executeDrevdalDjDeal('sex',true).ok)onUpdate?.()};
+  b1.onclick=()=>{executeDrevdalDjDeal('sex',true)};
   grid.append(b1);box.append(grid);
   return box;
 }
@@ -1028,7 +1032,7 @@ function buildAnneHoltBox(onUpdate){
   b1.append(
     el('b','',(done?'✓ ':'')+tr('Ambush Anne Holt in a Brutal Revolver Interview')),
     el('small','',tr(paid?'Instant Oslo Fame active (Streetwise 75, +8 000 kr/min royalty, +20% Press/Brage/Løvebakken pay & G-key celebrity pass) · Reprint VG page one':'+85 000 kr viral scoop, instant Streetwise 75 (unlocks all VIP guards), +8 000 kr/min royalty, +20% Press/Løvebakken pay & G-key fame (−4 Honor)')));
-  b1.onclick=()=>{if(executeAnneHoltInterview(true).ok)onUpdate?.()};
+  b1.onclick=()=>{executeAnneHoltInterview(true)};
   grid.append(b1);box.append(grid);
   return box;
 }
@@ -1046,12 +1050,12 @@ function buildVibekeAffairBox(onUpdate){
   b1.append(
     el('b','',(cur==='shred'?'✓ ':'')+tr('Intercept & Shred the Bhatti PST Tape Courier')),
     el('small','',tr('Cover-up (−12 Honor, +6 Streetwise, +4 Stealth) · −25% all-Oslo district heat, G-key rival courier hunt & +148 000 kr tape intercept')));
-  b1.onclick=()=>{if(executeVibekeAffairChoice('shred',true).ok)onUpdate?.()};
+  b1.onclick=()=>{executeVibekeAffairChoice('shred',true)};
   const b2=el('button','cbtn'+(cur==='confess'?' on':''));b2.type='button';
   b2.append(
     el('b','',(cur==='confess'?'✓ ':'')+tr('Confess Bhatti Affair on Page One & Expose Henlegg')),
     el('small','',tr(paid?'Confession printed (+65 000 kr claimed) · +11 000 kr/min circulation royalty, +10 Honor & G-key PST leak audit':'+10 Honor, +65 000 kr circulation surge, +11 000 kr/min syndicate royalty, halves Oslo district heat & prints 05:00 Confession')));
-  b2.onclick=()=>{if(executeVibekeAffairChoice('confess',true).ok)onUpdate?.()};
+  b2.onclick=()=>{executeVibekeAffairChoice('confess',true)};
   grid.append(b1,b2);box.append(grid);
   return box;
 }
@@ -1086,7 +1090,7 @@ function openTalk(nodeId,onBack){
   let last=null;
   const closeIt=()=>{
     if(onBack){onBack();return}
-    card(null);st.hold=st.playing?wasHold:false;
+    card(null);st.hold=false;
   };
   const draw=focusInp=>{
     const t0=performance.now();

@@ -306,6 +306,7 @@ const D={
   // the start page
   'Playing as':'Spiller som','Oslo seen from above':'Oslo sett ovenfra','), adapted · Colours from':'), bearbeidet · Farger fra','and':'og','or read':'eller les','Use the map files':'Bruk kartfilene','Anyone can':'Alle kan','download the map files':'laste ned kartfilene','and use them under the Open Database License (ODbL).':'og bruke dem under Open Database License (ODbL).','Stops, bike lanes and streets come from':'Holdeplasser, sykkelfelt og gater kommer fra','The game is plain HTML, CSS and JavaScript with no build step. Pick a':'Spillet er ren HTML, CSS og JavaScript uten byggesteg. Velg en',
   ...PL,
+  '1930s':'1930-årene',
   'Station':'Stasjon',
   'Hub':'Knutepunkt',
   'Low':'Lav',
@@ -1347,7 +1348,6 @@ const D={
   'The chalk raven opens for those who know the old Shapeir ways. Fence your briefcases, pick up a 49.4 MHz dazzler or master lockpicks, and keep patrols blind.':'Krittravnen åpner seg for dem som kjenner de gamle Shapeir-skikkene. Omsett koffertfunnene dine, plukk med deg en 49,4 MHz blender eller mesterdirker, og hold patruljene blinde.',
   'Hannah Bull Thorvik tuned our 49.4 MHz Signal Dazzler herself — carry it into any Oslo Heist briefing to spoof dispatch and shave a full wanted star off the alarm!':'Hannah Bull Thorvik kalibrerte 49,4 MHz-signalblenderen vår selv — ta den med inn i ethvert kupp for å lure operasjonssentralen og kutte en hel stjerne av startalarmen!',
   'Thieves and Paladins rarely share a cellar, yet out here against Sindre Snusk and Kjell T. Ring, even the Night Guild respects the 501 Oath. Fund Jørgen’s boxing kids if you seek true Honor.':'Tyver og paladiner deler sjelden kjeller, men her ute mot Sindre Snusk og Kjell T. Ring respekterer selv Nattelauget 501-eden. Støtt bokseungdommen til Jørgen hvis du søker ekte ære.',
-  'Hannah Bull Thorvik · Løvebakken':'Hannah Bull Thorvik · Løvebakken','Hannah Bull Thorvik · Løvebakken (H1–H3)':'Hannah Bull Thorvik · Løvebakken (H1–H3)',
   'Sports car':'Sportsbil','armoured van':'verditransport','Need':'Trenger','car':'bil',
   'Unlocked':'Låst opp','Paused':'På pause','Free':'Gratis','OFF':'AV','Chapter blown':'Oppdraget glapp',
   'Litteraturhuset & Oslo Plaza':'Litteraturhuset og Oslo Plaza','Brage Mystery':'Brage-mysteriet',
@@ -1703,7 +1703,6 @@ const D={
   'Play as Gaute Drevdal':'Spill som Gaute Drevdal',
   'Ask Gaute Drevdal …':'Spør Gaute Drevdal …',
   'GPS: Peder Paragraf · Oslo Courthouse':'GPS: Peder Paragraf · Oslo tinghus',
-  'Peder Paragraf · Oslo Courthouse':'Peder Paragraf · Oslo tinghus',
   'Youngstorget VIP · «Kulturprofilen»':'Youngstorget VIP · «Kulturprofilen»',
   'Talk to Gaute Drevdal (Youngstorget VIP Backdoor · Nightclub Contact)':'Snakk med Gaute Drevdal (Youngstorget VIP-bakdør · Nattklubb-kontakt)',
   'Torggata & Youngstorget · Velvet-rope guestlists, press secrets & night talk':'Torggata & Youngstorget · Fløyelsbånd, VIP-gjestelister, pressehemmeligheter og nattprat',
@@ -2067,7 +2066,13 @@ const D={
   'Overlege-datter from Frogner crossing the river to back up East-Side working folks with her own checkbook and alibi? That’s pure 501 Honor, «Baby».':'Overlegedatter fra Frogner som krysser elva for å stille opp for arbeidsfolk på østkanten med både sjekkhefte og alibi? Det er ren 501-ære, «Baby».',
   '*Frowns over his champagne glass.* Dr. Husmann’s daughter?! Your father is an honoured Bygdøy member, Francesca — stop associating with East-Side waiters and getaway drivers at once!':'*Rynker pannen over champagneglasset.* Datteren til overlege Husmann?! Faren din er æresmedlem på Bygdøy, Francesca — slutt å omgås servitører og fluktsjåfører fra østkanten øyeblikkelig!',
   'Magnificent class-crossing sociology, «Baby»! A chief surgeon’s daughter from Frogner carries a watermelon across Akerselva, masters the forbidden mambo lift on Løkka, and shatters West-End hypocrisy!':'Storslått klassereise-sosiologi, «Baby»! En overlegedatter fra Frogner bærer en vannmelon over Akerselva, mestrer det forbudte mamboløftet på Løkka og knuser vestkanthykleriet!',
-  'Vehicle':'Kjøretøy'
+  '501 Whistle':'501-plystring','Hidden Mic':'Skjult mik','Gold Tip':'Gulltips','VIP Door':'VIP-bakdør','Frogner Alibi':'Frogner-alibi','Press Pass':'Pressekort',
+  'Vehicle':'Kjøretøy',
+  '«Nobody puts Baby in a corner!» — Overlege Husmann’s Frogner daughter gave the driver her midnight alibi and patrol stood down!':'«Ingen setter Baby i et hjørne!» — Overlege Husmanns Frogner-datter ga sjåføren nattalibi, og patruljen trakk seg tilbake!',
+  'A Tjuvholmen yacht-club snob framed an East-Side dancer for stolen wallets at Aker Brygge — ram his coupé to clear Johnny’s name!':'En yachtklubbsnobb fra Tjuvholmen la skylda for stjålne lommebøker på Aker Brygge på en danser fra østkanten — ramm coupéen hans for å renvaske Johnny!',
+  'Retry 05:00 Nattings Op-Ed Press Run':'Kjør 05:00-trykkefristen for nattings-kronikken på nytt',
+  'Sturla’s manuscript is ready — race your VW e-Up! to Akersgata 55 before 05:00':'Sturlas manus er klart — ræs VW e-Up!-en din ned til Akersgata 55 før kl. 05:00',
+  'VW e-Up! quick-charged to 100%!':'VW e-Up! hurtigladet til 100 %!'
 };
 const WHAT={'a wall':'en vegg','the tunnel wall':'tunnelveggen','the railing':'rekkverket','a bus':'en buss','a tram':'en trikk','a train':'et tog','a lorry':'en lastebil','a car':'en bil','a bike':'en sykkel','a scooter':'en sparkesykkel','the courier car':'kurerbilen','the extortion SUV':'utpresser-SUV-en'};
 const ptsNb=s=>s.replace(/([\d,]+) points?/,(_,n)=>`${n.replace(/,/g,' ')} poeng`);
@@ -2227,7 +2232,7 @@ const P=[
   [/^Sturla Tip: Fjordvask Cash Car \((\d+)%\)$/,(_,p)=>`Sturla-tips: Kassererbilen til Fjordvask (${p} %)`],
   [/^Løkka Run: Ari’s Master Van \((\d+)%\)$/,(_,p)=>`Løkka-raid: Turnébilen med Aris master-disk (${p} %)`],
   [/^Scoop Duel: Beat Aslak Nore \((.+)\)$/,(_,d)=>`Scoop-duell: Slå Aslak Nore (${trNb(d)})`],
-  [/^Play ([OSAPLJHV]\d|\d+): (.+)$/,(_,n,t)=>`Spill ${n}: ${trNb(t)}`],
+  [/^Play ([OSAPLJHVD]\d|\d+): (.+)$/,(_,n,t)=>`Spill ${n}: ${trNb(t)}`],
   [/^Law · (L\d)$/,(_,n)=>`Jus · ${n}`],
   [/^Press · (P\d)$/,(_,n)=>`Presse · ${n}`],
   [/^Lawyer Retainer \(×(\d+)\)$/,(_,n)=>`Advokatfullmakt (×${n})`],
@@ -2244,7 +2249,7 @@ const P=[
   [/^(?:Buy Front|Kjøp dekkbedrift): (.+)$/,(_,t)=>`Kjøp dekkbedrift: ${trNb(t)}`],
   [/^(?:Inspect Front|Sjekk dekkbedrift): (.+)$/,(_,t)=>`Sjekk dekkbedrift: ${trNb(t)}`],
   [/^(?:Enter Workshop|Kjør inn på verksted): (.+)$/,(_,t)=>`Verksted: ${trNb(t)}`],
-  [/^Line 0 \((\d+|[OSAPLJHV]\d): (.+)\)$/,(_,n,t)=>`Linje 0 (${n}: ${trNb(t)})`],
+  [/^Line 0 \((\d+|[OSAPLJHVD]\d): (.+)\)$/,(_,n,t)=>`Linje 0 (${n}: ${trNb(t)})`],
   [/^This front launders night earnings every minute in Free Night, repairs \+25% bodywork when you roll past, and covers all resprays and repairs at (.+)\.$/,(_,w)=>`Denne dekkbedriften hvitvasker utbytte hvert minutt i Frinatt, reparerer +25 % karosseri når du ruller forbi, og dekker all omlakkering og reparasjon hos ${trNb(w)}.`],
   [/^Acquire this Oslo cash business through Peder Paragraf’s holding structure to launder passive income in Free Night and unlock 0 kr resprays and bodywork at (.+)\.$/,(_,w)=>`Kjøp denne kontantbedriften gjennom Peder Paragrafs holdingstruktur for å hvitvaske løpende inntekt i Frinatt og få 0 kr omlakkering og reparasjon hos ${trNb(w)}.`],
   [/^(.+) \((\d+)%\)$/,(all,a,p)=>/^(Kasserer|Stash |Moralvakt|Moral |Utpresser|Extortion |Verver|Recruiter )/.test(a)?`${trNb(a)} (${p} %)`:all],
