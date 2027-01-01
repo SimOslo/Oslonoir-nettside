@@ -27,24 +27,27 @@ const PALADIN_TROPHY={id:'paladingt_88_92_99',n:'Rakeesh Night Paladin',ty:0,c:[
 const GARAGE_MAX=20;
 let mem={alias:'',cash:25000,heists:{},shiftBest:0,survBest:0,vigBest:0,spanerBest:0,spawn:'gronland',spikes:2,smoke:2,lawyer:0,fronts:[],jammer:false,armor:false,vice:false,fm:1,skrIdx:0,skrT:0,ks1Idx:0,ariIdx:0,cases:[],jumps:[],ride:'',lastStory:null,distHeat:{...DEF_DIST},choices:{...DEF_CHOICES},rpg:{...DEF_RPG},talk:{topics:DEF_TALK_TOPICS.slice(),asked:{},drops:[],guild:false,tools:[],prep:'',fenced:0,charity:0},garage:[STARTER_CAR]};
 try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'{}');if(s&&typeof s==='object'){
-  const fm=typeof s.fm==='number'?clamp(s.fm|0,0,7):s.fm===false?0:1;
+  const fm=Number.isFinite(+s.fm)?clamp(s.fm|0,0,7):s.fm===false?0:1;
   const dh={...DEF_DIST};if(s.distHeat&&typeof s.distHeat==='object')for(const d of DISTRICTS)dh[d.id]=clamp(+s.distHeat[d.id]||0,0,100);
   const ch={...DEF_CHOICES};if(s.choices&&typeof s.choices==='object')for(const k of Object.keys(DEF_CHOICES))if(typeof s.choices[k]==='string')ch[k]=s.choices[k];
   const rp={...DEF_RPG};if(s.rpg&&typeof s.rpg==='object'){
-    for(const k of['stealth','drive','signal','street','honor'])if(typeof s.rpg[k]==='number')rp[k]=clamp(+s.rpg[k],0,100);
+    for(const k of['stealth','drive','signal','street','honor'])if(Number.isFinite(+s.rpg[k]))rp[k]=clamp(+s.rpg[k],0,100);
     rp.hits=Math.max(0,s.rpg.hits|0);rp.arch=typeof s.rpg.arch==='string'?s.rpg.arch:'';rp.paladin=!!s.rpg.paladin;
   }
   const tk0=s.talk&&typeof s.talk==='object'?s.talk:{};
   const tkTopics=Array.isArray(tk0.topics)?[...new Set([...DEF_TALK_TOPICS,...tk0.topics.filter(x=>typeof x==='string')])]:DEF_TALK_TOPICS.slice();
   const tk={topics:tkTopics,asked:tk0.asked&&typeof tk0.asked==='object'?{...tk0.asked}:{},drops:Array.isArray(tk0.drops)?tk0.drops.filter(x=>typeof x==='string'):[],guild:!!tk0.guild,tools:Array.isArray(tk0.tools)?tk0.tools.filter(x=>typeof x==='string'):[],prep:typeof tk0.prep==='string'?tk0.prep:'',fenced:Math.max(0,tk0.fenced|0),charity:Math.max(0,tk0.charity|0)};
-  mem={...mem,...s,spikes:s.spikes??2,smoke:s.smoke??2,lawyer:clamp(s.lawyer|0,0,3),
+  const gar=Array.isArray(s.garage)?s.garage.filter(g=>g&&typeof g==='object'&&typeof g.id==='string'&&Array.isArray(g.c)&&g.c.length>=3).slice(0,GARAGE_MAX):[];
+  mem={...mem,...s,alias:typeof s.alias==='string'?s.alias.slice(0,20):'',
+    cash:Number.isFinite(+s.cash)?Math.max(0,Math.round(+s.cash)):25000,
+    spikes:Number.isFinite(+s.spikes)?clamp(s.spikes|0,0,99):2,smoke:Number.isFinite(+s.smoke)?clamp(s.smoke|0,0,99):2,lawyer:clamp(s.lawyer|0,0,3),
     fronts:Array.isArray(s.fronts)?[...new Set(s.fronts.filter(k=>typeof k==='string'))]:[],
-    jammer:!!s.jammer,armor:!!s.armor,vice:!!s.vice,fm,skrIdx:Math.max(0,s.skrIdx|0),skrT:Math.max(0,+s.skrT||0),ks1Idx:Math.max(0,s.ks1Idx|0),ariIdx:Math.max(0,s.ariIdx|0),vigBest:s.vigBest|0,spanerBest:Math.max(0,s.spanerBest|0),
+    jammer:!!s.jammer,armor:!!s.armor,vice:!!s.vice,fm,skrIdx:Math.max(0,s.skrIdx|0),skrT:Math.max(0,+s.skrT||0),ks1Idx:Math.max(0,s.ks1Idx|0),ariIdx:Math.max(0,s.ariIdx|0),shiftBest:Math.max(0,s.shiftBest|0),survBest:Math.max(0,s.survBest|0),vigBest:Math.max(0,s.vigBest|0),spanerBest:Math.max(0,s.spanerBest|0),
     lastStory:s.lastStory&&typeof s.lastStory==='object'?s.lastStory:null,
     distHeat:dh,choices:ch,rpg:rp,talk:tk,
     cases:Array.isArray(s.cases)?[...new Set(s.cases.filter(i=>Number.isInteger(i)&&i>=0&&i<25))]:[],
     jumps:Array.isArray(s.jumps)?[...new Set(s.jumps.filter(i=>Number.isInteger(i)&&i>=0&&i<12))]:[],
-    ride:s.ride||'',garage:Array.isArray(s.garage)&&s.garage.length?s.garage.slice(0,GARAGE_MAX):[STARTER_CAR],heists:{...(s.heists||{})}};
+    ride:typeof s.ride==='string'?s.ride:'',garage:gar.length?gar:[STARTER_CAR],heists:s.heists&&typeof s.heists==='object'?{...s.heists}:{}};
 }}catch(e){}
 const keep=()=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify(mem))}catch(e){}};
 
@@ -75,10 +78,18 @@ function spawnFromSpec(g){
   const label=g.kind==='proto'||g.kind==='midgt'||g.kind==='ringgt'||g.kind==='omargt'||g.kind==='paladingt'||g.kind==='vicegt'||g.kind==='ronjagt'||g.kind==='arigt'||g.kind==='ostligt'||g.kind==='pedergt'?'prototype GT':g.kind==='sturlagt'?'heavy SUV':g.kind==='under'?'undercover sedan':g.kind==='sports'||g.kind==='jordalgt'?'luxury sports car':g.kind==='van'?'armoured van':g.kind==='lorry'?'gold lorry':g.kind==='delta'?'Delta SUV':g.kind==='police'?'police car':'night sedan';
   return{ty:g.ty||0,c:g.c.slice(),br:0,police:!!g.police,...(g.under&&{under:true}),...(g.dark&&{dark:true}),...(g.grip&&{grip:g.grip}),...(g.turbo&&{turbo:true}),...(q&&{q}),label,noirBody:100,garageId:g.id,gName:g.n};
 }
+function trimGarage(L){
+  while(L.length>GARAGE_MAX){
+    let ev=-1;for(let i=L.length-1;i>0;i--)if(!L[i].kind||L[i].kind==='std'){ev=i;break}
+    if(ev<0)for(let i=L.length-1;i>0;i--)if(!/gt$/.test(L[i].kind||'')){ev=i;break}
+    L.splice(ev>=0?ev:L.length-1,1);
+  }
+  return L;
+}
 function stashSpec(sp){
   const L=(mem.garage||[]).filter(x=>x.id!==sp.id&&(sp.kind==='std'||x.kind!==sp.kind));
   L.unshift(sp);
-  mem.garage=L.slice(0,GARAGE_MAX);
+  mem.garage=trimGarage(L);
   if(mem.ride&&!mem.garage.some(x=>x.id===mem.ride))mem.ride=sp.id;
   keep();
 }
@@ -87,8 +98,8 @@ function syncGarageCar(c){
   const prev=c.garageId,sp=carSpec(c),L=(mem.garage||[]).slice();
   const idx=L.findIndex(x=>x.id===prev||x.id===sp.id);
   if(idx>=0)L[idx]=sp;
-  else{const F=L.filter(x=>sp.kind==='std'||x.kind!==sp.kind);F.unshift(sp);L.length=0;L.push(...F.slice(0,GARAGE_MAX))}
-  mem.garage=L.slice(0,GARAGE_MAX);
+  else{const F=trimGarage([sp,...L.filter(x=>sp.kind==='std'||x.kind!==sp.kind)]);L.length=0;L.push(...F)}
+  mem.garage=trimGarage(L);
   if(!mem.ride||mem.ride===prev||!mem.garage.some(x=>x.id===mem.ride))mem.ride=sp.id;
   c.garageId=sp.id;c.gName=sp.n;
   keep();
@@ -470,9 +481,10 @@ function openTalkWith(nodeId,onBack){
 function openNightGuildHub(){
   if(!st.ready)return;
   ensurePlaces();
-  st.hold=true;if(pl.car){pl.vx=pl.vy=pl.om=0}
+  if(st.playing&&pl.car){pl.vx=pl.vy=pl.om=0}
   const closeIt=()=>{card(null);st.hold=false;G.hubCd=4.5};
-  if(!Talk){ensureTalk().then(t=>{if(t)t.openGuild(closeIt)});return}
+  if(!Talk){const tok=G.launchTok||0;ensureTalk().then(t=>{if(t&&(G.launchTok||0)===tok){if(st.playing)st.hold=true;t.openGuild(closeIt)}});return}
+  if(st.playing)st.hold=true;
   Talk.openGuild(closeIt);
 }
 function initWire(){
@@ -581,8 +593,8 @@ function applyNoirHash(raw){
     return true;
   }
   if(kind==='hub'){
-    if(!Wire&&(val==='gronland_hq'||val==='akersgata'||val==='tinghuset'||val.startsWith('wire_'))){ensureWire().then(w=>{if(w)applyNoirHash(raw)});return true}
-    if(!Talk&&val==='night_guild'){ensureTalk().then(t=>{if(t)applyNoirHash(raw)});return true}
+    if(!Wire&&(val==='gronland_hq'||val==='akersgata'||val==='tinghuset'||val.startsWith('wire_'))){const tok=G.launchTok||0;ensureWire().then(w=>{if(w&&(G.launchTok||0)===tok)applyNoirHash(raw)});return true}
+    if(!Talk&&val==='night_guild'){const tok=G.launchTok||0;ensureTalk().then(t=>{if(t&&(G.launchTok||0)===tok)applyNoirHash(raw)});return true}
     const hub=getWorldHubs().find(x=>x.id===val);
     if(!hub)return false;
     if(st.map)O.act.map(false);
@@ -596,7 +608,8 @@ addEventListener('hashchange',()=>{if(st.ready)applyNoirHash()});
 
 hooks.ready=()=>{
   ensurePlaces();renderDossier();
-  ensureWire().then(()=>{if(location.hash)applyNoirHash()});
+  const tok=G.launchTok||0;
+  ensureWire().then(()=>{if((G.launchTok||0)===tok&&location.hash)applyNoirHash()});
 };
 
 function armPlayerHooks(){
@@ -953,8 +966,7 @@ function buildDistrictGrid(){
 
 // ---------- In-world Oslo Location Hubs (Grønland Basement, Akersgata 55, Tinghuset, Løvebakken, Aker Brygge ’86, Vaterland Night Guild, Oslo S, Line 0 corners, 10 Heists, 4 Fronts & 4 Workshops)
 function openDossierCard(onBack){
-  st.hold=true;
-  if(!Talk)ensureTalk().then(t=>{if(t&&document.body.classList.contains('carded')&&document.querySelector('#card .aliasBox'))openDossierCard(onBack)});
+  if(st.playing)st.hold=true;
   const closeIt=()=>{if(onBack){onBack();return}card(null);st.hold=false;G.hubCd=4};
   let clearedH=0;for(const h of HEISTS)if(mem.heists[h.id])clearedH++;
   const clearedW=Wire?Wire.clearedCount():0,totW=Wire?Wire.CHAPTERS.length:39;
@@ -968,8 +980,15 @@ function openDossierCard(onBack){
     const ab=el('div','aliasBox'),lb=el('label','','Callsign'),inpEl=el('input','');
     inpEl.maxLength=20;inpEl.placeholder=tr('Night driver');inpEl.value=mem.alias||'';inpEl.spellcheck=false;
     inpEl.oninput=inpEl.onchange=()=>{mem.alias=inpEl.value.trim().slice(0,20);keep()};
+    inpEl.addEventListener('keydown',e=>{
+      if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeIt()}
+      else if(e.key==='Enter'){e.preventDefault();inpEl.blur()}
+    });
     ab.append(lb,inpEl);c.append(ab);
-    if(Talk)c.append(Talk.buildRpgBox(()=>openDossierCard(onBack)));
+    const rpgSlot=el('div','');
+    if(Talk)rpgSlot.append(Talk.buildRpgBox(()=>openDossierCard(onBack)));
+    else ensureTalk().then(t=>{if(t&&rpgSlot.isConnected&&!rpgSlot.childElementCount)rpgSlot.append(t.buildRpgBox(()=>openDossierCard(onBack)))});
+    c.append(rpgSlot);
     const sg=el('div','statGrid');
     for(const[v,l]of[
       [clearedW+' / '+totW,'Line 0 chapters'],
@@ -4614,6 +4633,7 @@ hooks.mapTap=(x,y,s)=>{
 };
 
 hooks.use=()=>{
+  if(cardKeys)return true;
   if(He.pick)return He.fly();
   if(!He.on&&astray()){backMe();return true}
   if(He.on){He.use();return true}
@@ -4634,8 +4654,8 @@ hooks.use=()=>{
 };
 
 hooks.key=e=>{
-  const k=e.code;if(st.map){if(cardKeys)return cardKeys(k)||true;return false}
-  if(cardKeys&&st.playing)return cardKeys(k)||!/^Key[TNCVY]$/.test(k);
+  const k=e.code;if(st.map){if(cardKeys){if((k==='Enter'||k==='Space')&&document.activeElement?.tagName==='BUTTON'&&document.activeElement.closest('#card')&&(!document.activeElement.classList.contains('pri')||!cardKeys(k)))return false;return cardKeys(k)||true}return false}
+  if(cardKeys){if((k==='Enter'||k==='Space')&&document.activeElement?.tagName==='BUTTON'&&document.activeElement.closest('#card')&&(!document.activeElement.classList.contains('pri')||!cardKeys(k)))return false;return cardKeys(k)||!st.playing||!/^Key[TNCVY]$/.test(k)}
   if(!st.playing){if(k==='KeyY'){toggleViceMode();return true}return true}
   if(k==='KeyY'){toggleViceMode();return true}
   if(k==='KeyR'){openStops();return true}
@@ -4928,5 +4948,5 @@ if(!own&&isSecureContext&&'serviceWorker'in navigator){const arm=()=>{if(!st.rea
 r.active?.postMessage({ver,keep:[location.href,wu,tu,...performance.getEntriesByType('resource').map(e=>e.name)]})}).catch(()=>{})};setTimeout(arm,800)}}
 renderDossier();
 self.OSLO_RACE={Fn,He,S,G,mem,keep,toMenu};
-self.OSLO_NOIR_API={G,S,mem,HEISTS,PAINTS,SLIPS,FRONTS_RAW,FRONTS:()=>FRONTS,DISTRICTS,NOIR_CHOICES,HUBS:getWorldHubs,CASES:()=>CASES,RAMPS:()=>RAMPS,SKR,KS1,ARI,wire:Wire,ensureWire,talk:Talk,ensureTalk,openTalkWith,openNightGuildHub,gainSkill,addHonor,isPaladin,checkPaladin,quashHalfHeat,viceOn,toggleViceMode,setTempVice,makeNoirChoice,districtAt,distHeatOf,isHotDistrict,addDistrictHeat,quashDistrictHeat,frontPrice,lawyerPrice,heistPayOf,spawnFrontRaid,gpsToMetres,insideOsloGrid,toggleGpsFollow,stopGpsFollow,setGpsFollowCoords,shareNoirHash,applyNoirHash,renderNoirSceneCanvas,startFreeNight,startAtCoords,startAtGps,backToStreet,nightTaxiTo,openGronlandHub,openDossierCard,openAkersgataHub,openTinghusetHub,openNightShiftHub,openFrontCard,openMapPinCard,startHeist,briefHeist,startNightShift,startSpanerShift,buyFront,callLawyer,openFrontPage,renderFrontPageCanvas,addHeat,spawnCop,deploySpike,deploySmoke,setRadio,syncSkravle,toggleFm,nextSkravle,openSkravleList,tuneSkravleMatch,nextKs1,openKs1List,nextAri,openAriList,tuneAri,toggleLights,triggerTurbo,toggleVigilante,spawnNightEvent,spawnOmar,spawnSturla,spawnAri,spawnOstli,openWorkshop,stashCar,canTransit,openStops,toMenu};
+self.OSLO_NOIR_API={G,S,mem,HEISTS,PAINTS,SLIPS,FRONTS_RAW,FRONTS:()=>FRONTS,DISTRICTS,NOIR_CHOICES,HUBS:getWorldHubs,CASES:()=>CASES,RAMPS:()=>RAMPS,SKR,KS1,ARI,wire:Wire,ensureWire,talk:Talk,ensureTalk,openTalkWith,openNightGuildHub,gainSkill,addHonor,isPaladin,checkPaladin,quashHalfHeat,viceOn,toggleViceMode,setTempVice,makeNoirChoice,districtAt,distHeatOf,isHotDistrict,addDistrictHeat,quashDistrictHeat,frontPrice,lawyerPrice,heistPayOf,spawnFrontRaid,gpsToMetres,insideOsloGrid,toggleGpsFollow,stopGpsFollow,setGpsFollowCoords,shareNoirHash,applyNoirHash,renderNoirSceneCanvas,startFreeNight,startAtCoords,startAtGps,backToStreet,nightTaxiTo,openGronlandHub,openDossierCard,openAkersgataHub,openTinghusetHub,openNightShiftHub,openFrontCard,openMapPinCard,startHeist,briefHeist,startNightShift,startSpanerShift,buyFront,callLawyer,openFrontPage,renderFrontPageCanvas,addHeat,spawnCop,deploySpike,deploySmoke,setRadio,syncSkravle,toggleFm,nextSkravle,openSkravleList,tuneSkravleMatch,nextKs1,openKs1List,nextAri,openAriList,tuneAri,toggleLights,triggerTurbo,toggleVigilante,spawnNightEvent,spawnOmar,spawnSturla,spawnAri,spawnOstli,openWorkshop,stashCar,stashSpec,canTransit,openStops,toMenu};
 }

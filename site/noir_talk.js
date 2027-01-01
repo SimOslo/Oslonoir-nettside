@@ -9,14 +9,19 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const DEF_TOPICS=['fjordvask','code501','nmt86','toiletbrush','lovebakken'];
 function syncMem(){
   if(!mem.rpg||typeof mem.rpg!=='object')mem.rpg={stealth:15,drive:15,signal:15,street:15,honor:50,hits:0,arch:'',paladin:false};
+  for(const[k,d]of[['stealth',15],['drive',15],['signal',15],['street',15],['honor',50]])mem.rpg[k]=Number.isFinite(+mem.rpg[k])?clamp(+mem.rpg[k],0,100):d;
+  mem.rpg.hits=Number.isFinite(+mem.rpg.hits)?Math.max(0,mem.rpg.hits|0):0;
+  if(typeof mem.rpg.arch!=='string')mem.rpg.arch='';
+  mem.rpg.paladin=!!mem.rpg.paladin;
   if(!mem.talk||typeof mem.talk!=='object')mem.talk={topics:DEF_TOPICS.slice(),asked:{},drops:[],guild:false,tools:[],prep:'',fenced:0,charity:0};
-  if(!Array.isArray(mem.talk.topics))mem.talk.topics=DEF_TOPICS.slice();
+  mem.talk.topics=Array.isArray(mem.talk.topics)?mem.talk.topics.filter(x=>typeof x==='string'):DEF_TOPICS.slice();
   for(const t of DEF_TOPICS)if(!mem.talk.topics.includes(t))mem.talk.topics.push(t);
   if(!mem.talk.asked||typeof mem.talk.asked!=='object')mem.talk.asked={};
-  if(!Array.isArray(mem.talk.drops))mem.talk.drops=[];
-  if(!Array.isArray(mem.talk.tools))mem.talk.tools=[];
-  if(typeof mem.talk.fenced!=='number')mem.talk.fenced=0;
-  if(typeof mem.talk.charity!=='number')mem.talk.charity=0;
+  mem.talk.drops=Array.isArray(mem.talk.drops)?mem.talk.drops.filter(x=>typeof x==='string'):[];
+  mem.talk.tools=Array.isArray(mem.talk.tools)?mem.talk.tools.filter(x=>typeof x==='string'):[];
+  if(typeof mem.talk.prep!=='string')mem.talk.prep='';
+  mem.talk.fenced=Number.isFinite(+mem.talk.fenced)?Math.max(0,mem.talk.fenced|0):0;
+  mem.talk.charity=Number.isFinite(+mem.talk.charity)?Math.max(0,mem.talk.charity|0):0;
 }
 syncMem();
 
@@ -191,12 +196,12 @@ function matchTopic(raw){
 function defaultLine(nodeId,tp){
   const sp=SPEAKERS[nodeId]||SPEAKERS.kari;
   if(!tp)return'«Keep your voice low — names and numbers only. Try asking about Fjordvask, 1986 NMT, Løvebakken, 501 Code or the Night Guild.»';
-  if(nodeId==='sturla')return`Sturla leans back: «${tr(tp.n)}? Notice how everyone in Oslo believes the version of ${tr(tp.n)} that flatters their own moral position!»`;
-  if(nodeId==='preben')return`Preben lowers his NMT-450 antenna: «${tr(tp.n)}? Everything in this city traces back to Aker Brygge credit in June ’86, darling.»`;
-  if(nodeId==='omar')return`KingSkurkOne glances down the alley: «${tr(tp.n)} doesn’t change the 501 Code — protect working folks and follow the syndicate money.»`;
-  if(nodeId==='ronja')return`Ronja checks her encrypted terminal: «I’ve seen metadata on ${tr(tp.n)} bouncing between Stortinget T and Tjuvholmen. Keep digging.»`;
-  if(nodeId==='peder')return`Peder Paragraf smiles thinly: «Regarding ${tr(tp.n)}, my clients neither confirm nor deny any operational familiarity.»`;
-  return`${sp.n} glances into the rain: «${tr(tp.n)} connects straight back to the same money trail between Grønland, Tjuvholmen and Akersgata 55.»`;
+  if(nodeId==='sturla')return`Sturla leans back: «${tp.n}? Notice how everyone in Oslo believes the version of ${tp.n} that flatters their own moral position!»`;
+  if(nodeId==='preben')return`Preben lowers his NMT-450 antenna: «${tp.n}? Everything in this city traces back to Aker Brygge credit in June ’86, darling.»`;
+  if(nodeId==='omar')return`KingSkurkOne glances down the alley: «${tp.n} doesn’t change the 501 Code — protect working folks and follow the syndicate money.»`;
+  if(nodeId==='ronja')return`Ronja checks her encrypted terminal: «I’ve seen metadata on ${tp.n} bouncing between Stortinget T and Tjuvholmen. Keep digging.»`;
+  if(nodeId==='peder')return`Peder Paragraf smiles thinly: «Regarding ${tp.n}, my clients neither confirm nor deny any operational familiarity.»`;
+  return`${sp.n} glances into the rain: «${tp.n} connects straight back to the same money trail between Grønland, Tjuvholmen and Akersgata 55.»`;
 }
 
 function askTopic(nodeId,rawQuery){
@@ -212,7 +217,7 @@ function askTopic(nodeId,rawQuery){
   }
   if(!mem.talk.topics.includes(tp.id))mem.talk.topics.push(tp.id);
   mem.talk.asked[askKey]=1;
-  let reply=entry?tr(entry[0]):defaultLine(id,tp),unlockedTopic='',rewardParts=[];
+  let reply=entry?tr(entry[0]):tr(defaultLine(id,tp)),unlockedTopic='',rewardParts=[];
   const fx=entry?.[1]||{};
   if(first){
     const sk=fx.skill||['street',2];
@@ -249,13 +254,13 @@ function askTopic(nodeId,rawQuery){
 function openTalk(nodeId,onBack){
   syncMem();
   const id=SPEAKERS[nodeId]?nodeId:'kari',sp=SPEAKERS[id];
-  const wasHold=!!st.hold;st.hold=true;
+  const wasHold=!!st.hold;if(st.playing)st.hold=true;
   let last=null;
   const closeIt=()=>{
     if(onBack){onBack();return}
-    card(null);st.hold=wasHold;
+    card(null);st.hold=st.playing?wasHold:false;
   };
-  const draw=()=>{
+  const draw=focusInp=>{
     const t0=performance.now();
     card(c=>{
       c.classList.remove('boardCard');
@@ -291,19 +296,20 @@ function openTalk(nodeId,onBack){
       inp.placeholder=tr('Ask about a topic or whisper a password …');
       inp.maxLength=48;inp.spellcheck=false;
       const askBtn=el('button','pri','Ask');askBtn.type='button';
-      const submit=()=>{
+      const submit=reFocus=>{
         const v=inp.value.trim();if(!v)return;
         const r=askTopic(id,v);
         const tp=TOPICS.find(x=>x.id===r.topicId);
         last={q:tp?tr(tp.n):v,...r};
-        draw();
+        draw(reFocus);
       };
-      askBtn.onclick=submit;
+      askBtn.onclick=()=>submit(false);
       inp.addEventListener('keydown',e=>{
-        if(e.key==='Enter'){e.preventDefault();e.stopPropagation();submit()}
+        if(e.key==='Enter'){e.preventDefault();e.stopPropagation();submit(true)}
         else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeIt()}
       });
       row.append(inp,askBtn);c.append(row);
+      if(focusInp)setTimeout(()=>inp.focus(),0);
 
       const B=el('div','btns');
       if(mem.talk.topics.includes('krakesolv')||mem.talk.guild){
@@ -391,13 +397,13 @@ function donateJordal(){
 
 function openGuild(onBack){
   syncMem();
-  const wasHold=!!st.hold;st.hold=true;
+  const wasHold=!!st.hold;if(st.playing)st.hold=true;
   let gateMsg='';
   const closeIt=()=>{
     if(onBack){onBack();return}
-    card(null);st.hold=wasHold;
+    card(null);st.hold=st.playing?wasHold:false;
   };
-  const draw=()=>{
+  const draw=focusInp=>{
     const t0=performance.now();
     card(c=>{
       c.classList.remove('boardCard');
@@ -412,16 +418,17 @@ function openGuild(onBack){
         inp.placeholder=tr('Whisper password (or ask Sturla / KingSkurkOne) …');
         inp.maxLength=40;inp.spellcheck=false;
         const wb=el('button','pri','Whisper');wb.type='button';
-        const tryPass=()=>{
+        const tryPass=reFocus=>{
           if(tryUnlockGuild(inp.value)){gateMsg='';draw()}
-          else{gateMsg=tr('The peephole slams shut: "Wrong word. Ask KingSkurkOne, Ari, Børre or Sturla on the street — or train Stealth to 32."');draw()}
+          else{gateMsg=tr('The peephole slams shut: "Wrong word. Ask KingSkurkOne, Ari, Børre or Sturla on the street — or train Stealth to 32."');draw(reFocus)}
         };
-        wb.onclick=tryPass;
+        wb.onclick=()=>tryPass(false);
         inp.addEventListener('keydown',e=>{
-          if(e.key==='Enter'){e.preventDefault();e.stopPropagation();tryPass()}
+          if(e.key==='Enter'){e.preventDefault();e.stopPropagation();tryPass(true)}
           else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeIt()}
         });
         row.append(inp,wb);c.append(row);
+        if(focusInp)setTimeout(()=>inp.focus(),0);
         const B=el('div','btns'),
           sg=el('button','sec','Make the Thief Sign'),
           cl=el('button','sec','Back to the street');
@@ -560,6 +567,6 @@ function buildHeistPrepBox(h,onPick){
 
 return{
   TOPICS,ARCHETYPES,GUILD_TOOLS,SPEAKERS,
-  openTalk,askTopic,openGuild,tryUnlockGuild,fenceLoot,buyGuildTool,donateJordal,setArchetype,
+  openTalk,askTopic,openGuild,tryUnlockGuild,fenceableCount,fenceLoot,buyGuildTool,donateJordal,setArchetype,
   hasTool,canSpoofHeist,canSilentFence,buildRpgBox,buildHeistPrepBox};
 }
