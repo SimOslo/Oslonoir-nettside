@@ -618,6 +618,11 @@ function openBoard(focusId,onBack){
         gp.onclick=()=>{card(null);st.hold=false;C.plotGpsTo(loc[0],loc[1],sel.n)};
         B.append(gp);
       }
+      if(selOpen&&C.openTalkWith){
+        const tk=el('button','sec','Ask About …');tk.type='button';
+        tk.onclick=()=>C.openTalkWith(sel.id,()=>openBoard(sel.id,onBack));
+        B.append(tk);
+      }
       if(sel.id==='preben'){
         const fm=el('button','sec','FM 7 · Oslo Vice ’86');fm.type='button';
         fm.onclick=()=>C.toggleFm?.(7);
@@ -894,6 +899,8 @@ function finishChapter(){
   if(ch.trophy==='vice'&&!(mem.garage||[]).some(x=>x.id===VICE_TROPHY.id)){stashSpec(VICE_TROPHY);unlocked=VICE_TROPHY.n}
   const story={paper:ch.node==='nore'||ch.node==='peder'||ch.node==='ring'||ch.node==='frank'||ch.node==='preben'?'vg':'aften',head:`${ch.num}: ${tr(ch.n)}`.toUpperCase(),sub:tr(ch.sub),headPre:ch.num+': ',headKey:ch.n,subKey:ch.sub,pay,stars:ch.stars,time:fmt(t),area:streetNear(pl.x,pl.y),car:endCar||unlocked||'Night Coupé',mode:'Line 0'};
   mem.lastStory=story;
+  C.gainSkill?.('drive',2.5);C.gainSkill?.('street',2);
+  if(ch.omarCode||ch.jordalMode||ch.ariMode)C.addHonor?.(6);
   keep();
   clearPursuit();S.mode='wdone';st.hold=true;
   document.body.classList.remove('hotchase');
@@ -978,7 +985,7 @@ function ramTargetCar(F,chStars){
   const j=collide(me,F,{...h2},false,.22);
   pl.x=me.x;pl.y=me.y;pl.vx=me.vx;pl.vy=me.vy;pl.om=me.om;
   pl.shake=Math.max(pl.shake,Math.min(1,j/9));
-  F.hp=Math.max(0,F.hp-Math.max(12,j*6.8));
+  F.hp=Math.max(0,F.hp-Math.max(12,j*6.8)*(mem.rpg?.arch==='muscle'?1.2:1));
   C.onCarKnock(j*.32,'the target vehicle');
   for(let k=0;k<5;k++)G.puffs.push({x:F.x+(Math.random()-.5)*1.4,y:F.y+(Math.random()-.5)*1.4,z:F.z+.4,vx:(Math.random()-.5)*2,vy:(Math.random()-.5)*2,vz:1.3,t:0,life:.6,fire:k<2});
   if(G.stars<chStars)addHeat(1,'High-speed interception reported on '+streetNear(F.x,F.y)+'!',Math.min(chStars,G.stars+1));
@@ -1072,7 +1079,8 @@ function step(dt){
     if(ch.id==='w12'&&!pl.car?.under&&!findWireCar('spanercar')&&isWireCarSunk('spanercar')){C.onWrecked('The heist vehicle was lost before delivery');return}
     if(ch.peil){
       const sp=hyp(pl.vx,pl.vy);
-      W.peil=clamp(W.peil+dt*(pl.tun?-18:(sp<4?9:3.2)*(mem.choices?.whip_leak==='ronja'?.8:1)),0,100);
+      const sigMul=(1-clamp(mem.rpg?.signal||15,0,100)*.0022)*(mem.rpg?.arch==='hacker'?.8:1);
+      W.peil=clamp(W.peil+dt*(pl.tun?-18:(sp<4?9:3.2)*(mem.choices?.whip_leak==='ronja'?.8:1)*sigMul),0,100);
       if(W.peil>=100){failChapter('Police IMSI-catcher triangulated your burner signal!');return}
     }
     const p=W.pts[W.step];if(!p)return;
