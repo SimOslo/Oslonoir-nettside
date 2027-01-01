@@ -502,7 +502,7 @@ function nextJorgenChapter(){return CHAPTERS.find(c=>c.act===-5&&!mem.wire.done[
 function nextRonjaChapter(){return CHAPTERS.find(c=>c.act===-6&&!mem.wire.done[c.id])||CHAPTERS.find(c=>c.act===-6)||CHAPTERS[0]}
 function nextViceChapter(){return CHAPTERS.find(c=>c.act===-7&&!mem.wire.done[c.id])||CHAPTERS.find(c=>c.act===-7)||CHAPTERS[0]}
 function nextDehliChapter(){return CHAPTERS.find(c=>c.act===-8&&!mem.wire.done[c.id])||CHAPTERS.find(c=>c.act===-8)||CHAPTERS[0]}
-const payOf=ch=>Math.round(ch.pay*(mem.choices?.whip_leak==='frank'?1.15:1)*(mem.choices?.vice_1986==='pastell86'&&(ch.act===-7||ch.kind==='fjord'||ch.kind==='fjord_vice'||ch.kind==='vice_cross')?1.2:1)*(mem.choices?.brage_psy==='eriksen'&&(ch.act===-3||ch.act===-8)?1.15:1));
+const payOf=ch=>Math.round(ch.pay*(mem.choices?.whip_leak==='frank'?1.15:1)*((mem.choices?.vice_1986==='pastell86'||mem.persona==='preben'||mem.persona==='astrid')&&(ch.act===-7||ch.kind==='fjord'||ch.kind==='fjord_vice'||ch.kind==='vice_cross')?1.2:1)*((mem.choices?.brage_psy==='eriksen'||mem.persona==='monica'||mem.persona==='vibeke'||mem.persona==='ostli')&&(ch.act===-3||ch.act===-6||ch.act===-8)?1.15:1));
 function reset(){const had=!!W?.ch?.vice86;W=null;if(had)C.setTempVice?.(false)}
 const findWireCar=id=>city.idle.find(c=>c.wireId===id);
 const isWireCarSunk=id=>!!city.sunk?.some(c=>c.wireId===id);

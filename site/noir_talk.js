@@ -3,13 +3,15 @@
 // Lazy-loaded on demand so initial Oslo Noir page startup adds 0 bytes; 100% local in browser (no external LLM/server).
 
 function NoirTalk(C){
-const{st,G,mem,keep,el,tr,kr,card,say,plotGpsTo,renderNoirSceneCanvas,gainSkill,addHonor,isPaladin,checkPaladin,ensureWire,quashHalfHeat,openLitteraturhusetHub,openPlazaHub,PERSONAS,selectPersona,openGullkronikkCard}=C;
+const{st,G,mem,keep,el,tr,kr,card,say,plotGpsTo,renderNoirSceneCanvas,gainSkill,addHonor,isPaladin,checkPaladin,ensureWire,quashHalfHeat,openLitteraturhusetHub,openPlazaHub,PERSONAS,selectPersona,openPersonaMatcher,openGullkronikkCard}=C;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 
-const DEF_TOPICS=['fjordvask','code501','nmt86','toiletbrush','lovebakken','brage'];
+const DEF_TOPICS=['fjordvask','code501','nmt86','toiletbrush','lovebakken','brage','svarthumor'];
+const VALID_PERSONAS=['shadow','ronja','omar','ari','kari','monica','yousef','dehli','ostli','sturla','preben','vibeke','astrid'];
 const numOr=(v,d)=>typeof v==='number'&&Number.isFinite(v)?v:typeof v==='string'&&v.trim()&&Number.isFinite(+v)?+v:d;
 function syncMem(){
-  if(typeof mem.persona!=='string'||!['shadow','ronja','omar','kari'].includes(mem.persona))mem.persona='shadow';
+  const pIds=Array.isArray(PERSONAS)&&PERSONAS.length?PERSONAS.map(p=>p.id):VALID_PERSONAS;
+  if(typeof mem.persona!=='string'||!pIds.includes(mem.persona))mem.persona='shadow';
   if(!mem.pActs||typeof mem.pActs!=='object'||Array.isArray(mem.pActs))mem.pActs={gullkronikk:'',gullPrinted:''};
   if(typeof mem.pActs.gullkronikk!=='string')mem.pActs.gullkronikk='';
   if(typeof mem.pActs.gullPrinted!=='string')mem.pActs.gullPrinted='';
@@ -45,6 +47,7 @@ const TOPICS=[
   {id:'toiletbrush',n:'The Toilet-Brush Myth',re:kw('toilet|brush|dobørst|børst|eia|willy|blindern|sosiolog|myte|myth')},
   {id:'lovebakken',n:'Løvebakken & Whip',re:kw('løvebakken|lovebakken|storting|whip|innpisker|frank|ronja|grubbegata')},
   {id:'brage',n:'The Brage Psychologist',re:kw('brage|bragepris|brageprisen|goksøyr|goksoyr|monica|dehli|lars dehli|wolfgang|wee|uncut|kjendispsykolog|psykolog|psychologist|illegal praksis|metakognitiv|zugly|litteraturhuset')},
+  {id:'svarthumor',n:'Svart Humor · Hidden Mic',re:kw('svart humor|hadaoui|hadoui|yousef|bøler|boler|skjult kamera|hidden camera|satiriks|storbynatt|fleksnes')},
   {id:'imsi',n:'IMSI & Project Cross',re:kw('imsi|peil|kryss|project cross|scanner|skanner|avlytt|wiretap|burner|kontantkort')},
   {id:'tjuvholmen',n:'Tjuvholmen & Ring',re:kw('tjuvholmen|kjell|ring|penthouse|baron|holmenkollen|bestikk')},
   {id:'guild',n:'The Night Guild',re:kw('guild|nattelaug|laug|heler|fence|vaterland|brugata|bakgård|alley')},
@@ -63,6 +66,8 @@ const TOPICS=[
 const SPEAKERS={
   kari:{n:'Kari Spaner',role:'Wiretap Investigator · Grønland Basement',scene:'gronland_hq',
     greet:'Coffee is from midnight and Henlegg cut our overtime, so make it count. What lead did you bring down to the basement?'},
+  yousef:{n:'Yousef Hadaoui',role:'Comedian & Svart Humor Creator · Bøler & Grønland Torg',scene:'vaterland',
+    greet:'Relax, brother — hidden camera is rolling for Svart Humor! From Bøler football pitches to Grønland Torg, half this city drops its guard the second you smile with a microphone. What are you asking?'},
   borre:{n:'Børre Brekk',role:'Street Logistics Boss · Grønland',scene:'vaterland',
     greet:'Twelve burners in my coat and none of them ring for small talk. Speak fast before a grey sedan rolls past.'},
   ring:{n:'Kjell T. Ring',role:'Chairman · Fjordvask Utvikling AS',scene:'front',
@@ -106,6 +111,7 @@ const SPEAKERS={
 const LINES={
   sturla:{
     toiletbrush:['In A4 Oslo, institutions enforce trust. Outside the law, hyper-morality is your only credit score — miss the toilet brush in Tøyen and Sindre assumes you’ll crack under interrogation!',{unlock:'gullkronikk',skill:['street',4]}],
+    svarthumor:['Yousef Hadaoui got his start on Storbynatt with Harald Eia and Bård Tufte! His hidden-camera interviews on Grønland Torg expose more real Oslo sociology in two minutes than an entire Blindern seminar!',{skill:['street',4]}],
     brage:['Half the Litteraturhuset bar swears Monica Goksøyr’s celebrity psychologist is Lars Dehli from Wolfgang Wee — punk vocalist, "Illegal praksis" — while old press hands swear it’s ex-Dagbladet photographer Richard Eriksen! I fanned both rumours myself! Look at "Chapter 4" though: who is the patient?',{unlock:'kapittel4',skill:['street',5]}],
     kapittel4:['Everyone debates Dehli versus Richard Eriksen’s 35mm darkroom "Portrait", while Tjuvholmen panics over the patient in Chapter 4 — a real-estate fixer hyperventilating in Oslo Plaza’s glass lift!',{unlock:'portrettet',skill:['street',3]}],
     portrettet:['Brilliant literary ambiguity! Give the psychologist Lars Dehli’s podcast charisma AND Richard Eriksen’s 35mm Dagbladet photographer eye, and neither Oslo Plaza nor Ullevål can prove a thing!',{skill:['street',4]}],
@@ -115,6 +121,12 @@ const LINES={
     imsi:['When Kari Spaner’s IMSI-catcher sweeps Grønland, Professor Willy thinks it’s state panopticon — I just feed Henlegg a fake narco-submarine at Sognsvann!',{unlock:'akersgata05',skill:['signal',3]}],
     guild:['Every good sociologist knows Oslo’s night economy has an underground guild. Whisper "Crow Silver" at the iron cellar door in Vaterland Alley — tell Kråka I sent you.',{unlock:'krakesolv',skill:['street',4]}],
     rakeesh:['Even in lawless rooms, a rare few live by an unbroken oath — like the Paladin trial of old Shapeir. Keep the 501 Code, help Jørgen’s kids, and the city remembers.',{honor:4,skill:['street',3]}]},
+  yousef:{
+    svarthumor:['Growing up on Bøler taught me you can disarm anyone if you hit the right button with humour! At twenty I actually wanted to join the police to build bridges — poor eyesight killed that dream, so now I catch Tjuvholmen hypocrites on hidden camera instead!',{honor:5,skill:['street',5]}],
+    fjordvask:['I interviewed one of Kjell T. Ring’s bagmen on Grønland Torg for Svart Humor — told him it was a quiz on Norwegian proverbs and he accidentally dropped a 30 000 kr cash envelope behind the fruit stand!',{drop:['yousef_torg',30000,646,224,'Grønland Torg Fruit-Stand Drop'],unlock:'container19',skill:['street',5]}],
+    toiletbrush:['My dad came from Morocco on May 17, 1971 and learned Norwegian from Donald Duck pocket books — and he loved Marve Fleksnes! Tell Sturla that Fleksnes understood Norwegian petty morality forty years before Blindern!',{honor:3,skill:['street',4]}],
+    code501:['KingSkurkOne and I agree on one thing: punch upwards at Tjuvholmen and Løvebakken, never downwards at ordinary folks on Grønland.',{honor:5,skill:['street',4]}],
+    brage:['Norwegian media is way too timid! At least Monica Goksøyr, Lars Dehli and Richard Eriksen got all of Litteraturhuset sweating over who’s on the couch in Chapter 4!',{unlock:'kapittel4',skill:['street',4]}]},
   preben:{
     nmt86:['June ’86, darling! Deregulated credit, white Scarabs doing 70 km/h past Hovedøya and a four-kilo Simonsen NMT-450 on every table at Aker Brygge!',{skill:['drive',3]}],
     panama86:['Keep your voice down! How do you know Svartskjær Panama ’86?! Take 40 000 kr from my marina locker off Rådhusbryggene and leave my NMT ledger out of Akersgata!',{drop:['panama_cache',40000,-863,3,'Preben’s 1986 Eurodollar Locker'],skill:['street',5]}],
@@ -131,6 +143,7 @@ const LINES={
     signet:['If Ronja Ravn actually recorded Frank Løvebakken’s signet-ring confession, even my procedural motions cannot save his seat on the Finance Committee.',{skill:['street',3]}]},
   kari:{
     fjordvask:['Thirty-eight million washed from Grønland kiosks into Tjuvholmen concrete — and all of it came ashore inside "Container 19" at Filipstad. Ask dock foreman Svein Smuge about Container 19!',{unlock:'container19',skill:['signal',4]}],
+    svarthumor:['Yousef Hadaoui filmed a Svart Humor hidden-camera segment right outside our Grønland station — half the patrol laughed so hard they missed Børre’s courier rolling past!',{honor:3,skill:['street',3]}],
     brage:['Half of Grønland basement thinks Monica Goksøyr’s Brage psychologist is Lars Dehli on Wolfgang Wee; the older detectives swear the 35mm darkroom eye is ex-Dagbladet photographer Richard Eriksen. Either way, Chapter 4 nails a Fjordvask suit!',{unlock:'kapittel4',skill:['street',3]}],
     portrettet:['Richard Eriksen shot gritty 1990s Oslo street portraits for Dagbladet before becoming a psychologist at Ullevål — if he photographed young Kjell T. Ring back then, Tjuvholmen has double reason to sweat.',{skill:['signal',4]}],
     gullkronikk:['Ronja Ravn trading a night on St. Hanshaugen for Sturla Haugsgjerd’s gold pen? Dirty politics, sure — but that op-ed forced Løvebakken off our backs in one morning.',{skill:['street',3]}],
@@ -166,6 +179,7 @@ const LINES={
     signet:['Ronja has Frank and me on tape at Theatercaféen?! Please — take 30 000 kr from my campaign tin and don’t hand that file to Kjetil Østli!',{drop:['lasse_tin',30000,-675,-95,'City Hall Campaign Tin'],heatHalf:true,skill:['street',4]}]},
   omar:{
     code501:['A man has got to have a code. Never touch working people, never let sixteen-year-olds take a fall, and strip every armoured van Kjell T. Ring rolls out.',{honor:6,unlock:'rakeesh',skill:['stealth',4]}],
+    svarthumor:['Yousef Hadaoui from Bøler? Man walks onto Grønland Torg with a microphone and makes everyone smile while exposing every prejudice in town. Respect.',{honor:3,skill:['street',3]}],
     gullkronikk:['Politicians and hackers trading bedsheets for newspaper columns on St. Hanshaugen? Out here on Vaterland we keep it simpler: stick to the 501 Code.',{honor:2,skill:['street',3]}],
     guild:['Need a quiet fence in Vaterland Alley? Knock twice under the chalk bird behind Brugata and say "Crow Silver" — Kråka respects the 501 Code.',{unlock:'krakesolv',skill:['stealth',4]}],
     jordal_kids:['Jørgen «Jordal» keeps the gym lights on so kids throw hooks instead of running Sindre’s packages. Back Jørgen up and your name rings clean on every block.',{honor:5,skill:['street',3]}],
@@ -200,6 +214,7 @@ const LINES={
     guild:['Vaterland Alley behind Brugata — iron cellar door, chalk raven, password "Crow Silver". Don’t tell Sindre Snusk.',{unlock:'krakesolv',skill:['stealth',4]}]},
   ring:{
     tjuvholmen:['Look at the fjord reflection off these glass towers. History remembers builders, not basement detectives.',{skill:['street',2]}],
+    svarthumor:['Keep Yousef Hadaoui and his NRK hidden cameras off Tjuvholmen! My board members do not participate in street satire!',{skill:['street',3]}],
     brage:['I don’t care whether Goksøyr’s psychologist is Lars Dehli on Wolfgang Wee or some former Dagbladet press photographer! Boardroom psychology is purely academic!',{unlock:'kapittel4',skill:['street',3]}],
     kapittel4:['*Narrows eyes.* I take the private penthouse lift at Tjuvholmen, never Oslo Plaza! If Lasse Bestikk babbled during exposure therapy, speak to Peder Paragraf!',{guardStreet:22,skill:['street',4]}],
     panama86:['*Narrows eyes.* Preben «Pastell» talks too much when he drinks champagne. My 1986 maritime credit lines were completely legal under deregulation!',{guardStreet:30,skill:['street',5]}],
@@ -228,7 +243,7 @@ const LINES={
     toiletbrush:['Sturla and Harald Eia love over-analysing street norms! In metacognitive therapy we keep it simple: stop ruminating for three hours and step into the glass elevator.',{metacog:true,skill:['street',3]}],
     tjuvholmen:['I talked on Wolfgang Wee Uncut for three hours about high-functioning boardroom psychopaths and sigma brokers — half of Tjuvholmen assumed it was a personal portrait!',{unlock:'kapittel4',skill:['street',4]}]}};
 
-// First-person greetings & overrides when playing as a named Oslo Noir persona (Ronja Ravn, KingSkurkOne, Kari Spaner)
+// First-person greetings & overrides when playing as a named Oslo Noir persona
 const GREET_AS={
   ronja:{
     sturla:'Ronja? It’s two in the morning and Frank Løvebakken chairs the harbour hearing at nine. You didn’t climb the stairs at St. Hanshaugen for sociology lectures.',
@@ -239,10 +254,39 @@ const GREET_AS={
     jorgen:'SkurkOne! Kids just finished heavy-bag rounds — always good having the 501 Code watching our corner.',
     kraka:'The 501 Whistler himself! The chalk-raven cellar is always open to you without a password, KingSkurkOne.',
     sindre:'*Steps back toward his coupe.* Keep your whistle off Ring 2, SkurkOne — my drivers aren’t scared of street legends!'},
+  ari:{
+    jorgen:'Ari! Kids down at Jordal have "Oslo, 30. aug" on repeat — keep showing Løkka there’s a clean road out!',
+    omar:'Ari! Markveien to Vaterland — keep the Løkka booth loud while we strip Kjell T. Ring’s couriers.'},
   kari:{
     aslak:'Detective Spaner?! Your basement unit was supposed to be off the clock — keep this off the statistics sheet!',
     peder:'Detective Spaner. Unless you brought a signed search warrant from Tinghuset, my clients have nothing to add.',
-    ring:'*Checks watch coldly.* Detective Spaner, Peder Paragraf handles all police inquiries regarding Fjordvask Utvikling.'}};
+    ring:'*Checks watch coldly.* Detective Spaner, Peder Paragraf handles all police inquiries regarding Fjordvask Utvikling.'},
+  monica:{
+    peder:'*Clears throat stiffly.* Ms. Goksøyr! A jurist AND a Brage laureate — my clients still insist Chapter 4 is pure coincidence!',
+    dehli:'Monica! Half of Oslo thinks I’m the psychologist in your book and the other half swears it’s Richard Eriksen — brilliant trap!'},
+  yousef:{
+    kari:'Yousef?! Please tell me you don’t have a hidden Svart Humor camera pointed at our unmarked car right now!',
+    sturla:'Yousef Hadaoui! From Storbynatt with Harald Eia to Grønland Torg — your hidden microphone does sharper fieldwork than Blindern!',
+    omar:'The Berber from Bøler himself! Keep making Grønland smile and making Tjuvholmen sweat, Yousef!',
+    ring:'*Covers his lapel.* Turn that NRK microphone off, Hadaoui! Fjordvask does not do hidden-camera comedy!'},
+  dehli:{
+    monica:'Lars! Stepping out of Oslo Plaza’s glass lift to check if Chapter 4 is about you or Richard Eriksen?',
+    lasse:'*Breathing into a paper bag.* Dr. Dehli! Tell me how to let the panic thought-train pass before Akersgata prints at 05:00!'},
+  ostli:{
+    nore:'Kjetil! Chasing Tveita wheelmen all the way to Theatercaféen? Let’s see who locks the 05:00 front page tonight.',
+    kari:'Kjetil — off the record only. Henlegg will have my badge if this Grønland log hits Aftenposten.'},
+  sturla:{
+    ronja:'Sturla. Keep your voice low — Stortinget’s whip is still hunting whoever wrote that morning op-ed.',
+    nore:'Sturla Haugsgjerd! Still serving Blindern professors and Akersgata editors whichever myth shines brightest?'},
+  preben:{
+    ring:'Preben, lower that four-kilo Simonsen NMT phone! 1986 was forty years ago!',
+    nore:'Preben «Pastell»! Still wearing linen at midnight like June ’86 never ended on Aker Brygge.'},
+  vibeke:{
+    frank:'*Bows slightly.* Chief Editor Vika! Surely Akersgata won’t run unverified harbour committee rumours at 05:00?',
+    ostli:'Boss! Front-page layout is wide open — give the word and we roll the rotary presses at 05:00!'},
+  astrid:{
+    nore:'Astrid! When a Bygdøy shipping heiress drives out after midnight, even Tjuvholmen pays attention.',
+    ring:'Astrid! Tell your family board on Bygdøy that Fjordvask’s waterfront yields have never been stronger.'}};
 
 const LINES_AS={
   ronja:{
@@ -258,6 +302,12 @@ const LINES_AS={
       guild:['For KingSkurkOne, the Vaterland cellar never locks. Fence whatever you stripped off Kjell T. Ring’s vans, brother.',{skill:['stealth',4]}]},
     ring:{
       code501:['*Takes a step back from the terrace rail.* Security! How did KingSkurkOne get up here?!',{skill:['street',5]}]}},
+  yousef:{
+    ring:{
+      svarthumor:['*Shields his face from Yousef’s mic.* Stop asking me Norwegian proverbs on hidden camera, Hadaoui! Tell Peder Paragraf to handle this!',{skill:['street',5]}],
+      panama86:['*Flustered by the Svart Humor microphone.* What?! Who told NRK Satiriks about Svartskjær Panama ’86?! No comment!',{skill:['street',5]}]},
+    monica:{
+      svarthumor:['Oslo’s Artist Award meets the Brage Prize, Yousef — you poke prejudices with a hidden mic on Grønland Torg, I trap Tjuvholmen in nynorsk prose.',{honor:4,skill:['street',4]}]}},
   kari:{
     ring:{
       panama86:['*Flashes Grønland detective badge — Ring pales.* Svartskjær Panama ’86 is in an active police file?! Speak to Peder Paragraf immediately!',{skill:['street',5]}],
@@ -268,9 +318,11 @@ const GUILD_TOOLS=[
   {id:'dazzler',n:'49.4 MHz Signal Dazzler',cost:38000,sub:'Unlocks OSINT Signal Spoof (−1★ initial heist heat) & +12 Signal/Locks'},
   {id:'pass',n:'Forged Harbour & Transit Pass',cost:24000,sub:'Cuts all 5 Oslo district heat meters in half & +10 Stealth'}];
 
-const toolCost=base=>{syncMem();return Math.round(base*(1-clamp(mem.rpg.street||15,0,100)*.002))};
+const toolCost=base=>{syncMem();return Math.round(base*(1-clamp(effStreet(),0,100)*.002))};
 const hasTool=id=>{syncMem();return mem.talk.tools.includes(id)};
 const effSignal=()=>{syncMem();return Math.max(mem.rpg.signal||15,mem.persona==='ronja'?60:0)};
+const effStreet=()=>{syncMem();return Math.max(mem.rpg.street||15,mem.persona==='yousef'||mem.persona==='sturla'?65:0)};
+const effDrive=()=>{syncMem();return Math.max(mem.rpg.drive||15,mem.persona==='ari'?65:0)};
 
 function executeGullkronikkDeal(mode='sex',openScene=false){
   syncMem();
@@ -316,6 +368,7 @@ function defaultLine(nodeId,tp){
   if(nodeId==='peder')return`Peder Paragraf smiles thinly: «Regarding ${tp.n}, my clients neither confirm nor deny any operational familiarity.»`;
   if(nodeId==='monica')return`Monica Goksøyr taps her notebook: «${tp.n}? Write it clean enough and the guilty ones in Oslo always out themselves.»`;
   if(nodeId==='dehli')return`Lars Dehli grins by the glass lift: «${tp.n}? Notice the thought, don’t feed the panic — let that train roll straight past!»`;
+  if(nodeId==='yousef')return`Yousef Hadaoui holds out his Svart Humor mic: «${tp.n}? Ask that straight on Grønland Torg with a smile and people tell you the whole truth!»`;
   return`${sp.n} glances into the rain: «${tp.n} connects straight back to the same money trail between Grønland, Tjuvholmen and Akersgata 55.»`;
 }
 
@@ -328,8 +381,8 @@ function askTopic(nodeId,rawQuery){
   }
   const pEntry=LINES_AS[mem.persona]?.[id]?.[tp.id];
   const entry=pEntry||LINES[id]?.[tp.id],askKey=mem.persona+':'+id+':'+tp.id,first=!mem.talk.asked[askKey]&&!mem.talk.asked[id+':'+tp.id];
-  if(entry?.[1]?.guardStreet&&mem.persona!=='kari'&&(mem.rpg.street||15)<entry[1].guardStreet){
-    return{ok:true,guarded:true,topicId:tp.id,speaker:sp.n,reply:`${tr('Streetwise too low')} (${Math.round(mem.rpg.street||15)}/${entry[1].guardStreet}): ${tr('Talk to more street contacts before pressing this target.')}`,unlockedTopic:'',reward:''};
+  if(entry?.[1]?.guardStreet&&mem.persona!=='kari'&&effStreet()<entry[1].guardStreet){
+    return{ok:true,guarded:true,topicId:tp.id,speaker:sp.n,reply:`${tr('Streetwise too low')} (${Math.round(effStreet())}/${entry[1].guardStreet}): ${tr('Talk to more street contacts before pressing this target.')}`,unlockedTopic:'',reward:''};
   }
   if(!mem.talk.topics.includes(tp.id))mem.talk.topics.push(tp.id);
   mem.talk.asked[askKey]=1;mem.talk.asked[id+':'+tp.id]=1;
@@ -347,10 +400,11 @@ function askTopic(nodeId,rawQuery){
   }
   if(fx.drop&&!mem.talk.drops.includes(fx.drop[0])){
     const[did,cash,dx,dy,dlbl]=fx.drop;
+    const dropCash=Math.round(cash*(mem.persona==='yousef'?1.2:1));
     mem.talk.drops.push(did);
-    mem.cash=(mem.cash||0)+cash;
+    mem.cash=(mem.cash||0)+dropCash;
     plotGpsTo?.(dx,dy,tr(dlbl),true);
-    rewardParts.push('+'+kr(cash)+' · GPS: '+tr(dlbl));
+    rewardParts.push('+'+kr(dropCash)+' · GPS: '+tr(dlbl));
     if(typeof Sound!=='undefined')Sound.safe?.();
   }
   if(fx.metacog&&!mem.talk.metacog){
@@ -408,12 +462,12 @@ function openTalk(nodeId,onBack){
       const pObj=PERSONAS?.find(p=>p.id===mem.persona);
       const archObj=ARCHETYPES.find(a=>a.id===mem.rpg.arch);
       const badge=mem.persona!=='shadow'&&pObj?`${tr('Playing as')}: ${tr(pObj.n)}`:isPaladin?.()?tr('501 Paladin · Night Watch'):archObj?tr(archObj.n):tr('Freelance Night Driver');
-      const sigV=effSignal(),stlV=Math.max(Math.round(mem.rpg.stealth??15),mem.persona==='omar'?60:0);
+      const sigV=effSignal(),stlV=Math.max(Math.round(mem.rpg.stealth??15),mem.persona==='omar'?60:0),strV=Math.round(effStreet());
       c.append(
         renderNoirSceneCanvas(sp.scene||'vaterland'),
         el('p','over',`${tr('Night Interrogation · Ask About')} · ${badge}`),
         el('h2','',sp.n),
-        el('p','ask',`${tr(sp.role)} · ${tr('Streetwise')} ${Math.round(mem.rpg.street??15)} · ${tr('Signal')} ${Math.round(sigV)} · ${tr('Stealth')} ${stlV} · ${tr('Honor')} ${Math.round(mem.rpg.honor??50)}`));
+        el('p','ask',`${tr(sp.role)} · ${tr('Streetwise')} ${strV} · ${tr('Signal')} ${Math.round(sigV)} · ${tr('Stealth')} ${stlV} · ${tr('Honor')} ${Math.round(mem.rpg.honor??50)}`));
       const log=el('div','talkBox');
       if(!last){
         const gr=GREET_AS[mem.persona]?.[id]||sp.greet;
@@ -465,12 +519,13 @@ function openTalk(nodeId,onBack){
         gb.onclick=()=>openGuild(()=>openTalk(id,onBack));
         B.append(gb);
       }
-      if(id==='monica'||id==='dehli'){
-        const lb=el('button','sec',id==='monica'?'GPS: Lars Dehli · Oslo Plaza':'GPS: Monica Goksøyr · Litteraturhuset');lb.type='button';
+      if(id==='monica'||id==='dehli'||id==='yousef'){
+        const lb=el('button','sec',id==='monica'?'GPS: Lars Dehli · Oslo Plaza':id==='dehli'?'GPS: Monica Goksøyr · Litteraturhuset':'GPS: Grønland Torg · Svart Humor');lb.type='button';
         lb.onclick=()=>{
           card(null);st.hold=false;
           if(id==='monica')plotGpsTo?.(274,290,tr('Lars Dehli · Oslo Plaza'),true);
-          else plotGpsTo?.(-1152,1215,tr('Monica Goksøyr · Litteraturhuset'),true);
+          else if(id==='dehli')plotGpsTo?.(-1152,1215,tr('Monica Goksøyr · Litteraturhuset'),true);
+          else plotGpsTo?.(646,224,tr('Grønland Torg · Svart Humor'),true);
         };
         B.append(lb);
       }else{
@@ -513,7 +568,7 @@ function fenceLoot(){
   syncMem();
   if(!mem.talk.guild)return 0;
   const n=fenceableCount();if(n<=0)return 0;
-  const per=Math.round(6500*(mem.rpg.arch==='thief'?1.25:1));
+  const per=Math.round(6500*(mem.rpg.arch==='thief'?1.25:1)*(mem.persona==='sturla'?1.25:mem.persona==='yousef'?1.2:1));
   const pay=n*per;
   mem.talk.fenced=(mem.talk.fenced||0)+n;
   mem.cash=(mem.cash||0)+pay;
@@ -600,7 +655,7 @@ function openGuild(onBack){
         return k=>{if(k==='Escape'&&performance.now()-t0>180){closeIt();return true}};
       }
 
-      const fCount=fenceableCount(),per=Math.round(6500*(mem.rpg.arch==='thief'?1.25:1));
+      const fCount=fenceableCount(),per=Math.round(6500*(mem.rpg.arch==='thief'?1.25:1)*(mem.persona==='sturla'?1.25:mem.persona==='yousef'?1.2:1));
       c.append(
         el('p','over','Vaterland Cellar · Underground Fence & Guild'),
         el('h2','','The Night Guild · «Kråka»'),
@@ -666,6 +721,13 @@ function buildRpgBox(onPick){
     box.append(
       el('strong','',tr('Playable Character · Switch Oslo Perspective')),
       el('p','',tr('Step into a named Oslo Noir character in the same shared night — with their own car, corner, skills and first-person street deals.')));
+    if(openPersonaMatcher){
+      const mb=el('button','gbtn');mb.type='button';mb.style.width='100%';mb.style.margin='6px 0 8px';
+      const inf=el('div','');inf.append(el('span','',tr('Who are you tonight? · Match by Gender, Age & Location')),el('small','',tr('Assign your Oslo character locally from gender, age & GPS / district')));
+      mb.append(inf,el('em','',tr('Match')));
+      mb.onclick=()=>openPersonaMatcher(false,onPick);
+      box.append(mb);
+    }
     const pGrid=el('div','choiceBtns');
     for(const p of PERSONAS){
       const cur=mem.persona===p.id,b=el('button','cbtn'+(cur?' on':''));b.type='button';
@@ -690,9 +752,9 @@ function buildRpgBox(onPick){
   const sg=el('div','rpgGrid');
   for(const[lbl,val,col]of[
     ['Stealth',Math.max(Math.round(mem.rpg.stealth??15),mem.persona==='omar'?60:0),'#38bdf8'],
-    ['Driving',Math.round(mem.rpg.drive??15),'#e8b23a'],
+    ['Driving',Math.round(effDrive()),'#e8b23a'],
     ['Signal & Locks',Math.round(effSignal()),'#a855f7'],
-    ['Streetwise',Math.round(mem.rpg.street??15),'#37d67a'],
+    ['Streetwise',Math.round(effStreet()),'#37d67a'],
     ['501 Honor',Math.round(mem.rpg.honor??50),pal?'#fde047':'#f8fafc'],
     ['Leads Found',mem.talk.topics.length+' / '+TOPICS.length,'#cbd5e1']]){
     const cell=el('div','distCell');
@@ -714,7 +776,7 @@ function canSilentFence(){
 }
 function canMetacog(){
   syncMem();
-  return !!mem.talk.metacog||mem.talk.topics.includes('kapittel4')||!!mem.wire?.done?.d1;
+  return mem.persona==='dehli'||!!mem.talk.metacog||mem.talk.topics.includes('kapittel4')||!!mem.wire?.done?.d1;
 }
 function trainMetacog(){
   syncMem();
