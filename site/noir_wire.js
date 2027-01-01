@@ -25,7 +25,7 @@ const DEHLI_TROPHY={id:'dehligt_14_11_18',n:'Zugly Uncut Wagon',ty:1,c:[.14,.11,
 const ACTS=[
   {id:-7,n:'Oslo Vice 1986 · Summer on the Fjord',place:'Aker Brygge ’86 · Hovedøya · Lindøya · Gressholmen · Bygdøynes'},
   {id:0,n:'The Street Code · KingSkurkOne',place:'Grønland 10 · Oslo Courthouse · Bjerkebanen · St. Hanshaugen'},
-  {id:-6,n:'House of Cards on Løvebakken · Ronja Ravn',place:'Stortinget T · Theatercaféen · Regjeringskvartalet · Akersgata'},
+  {id:-6,n:'House of Cards on Løvebakken · Hannah Bull Thorvik',place:'Stortinget T · Theatercaféen · Regjeringskvartalet · Akersgata'},
   {id:-1,n:'The Gold Informant · Sturla Haugsgjerd',place:'Blindern · Ullevål · Tøyen · Ring 2'},
   {id:-2,n:'The Choice to Walk Away · Ari Bajgora',place:'Grünerløkka · Oslo City · Torggata · Sentrum Scene'},
   {id:-3,n:'Politi og røver vs. Oslo Noir · Østli & Nore',place:'Akersgata · Tveita · Old Munch · Bygdøy'},
@@ -52,17 +52,17 @@ const NODES=[
   {id:'svein',n:'Svein Smuge',org:'Filipstad Crane & Pier Union',role:'Dock Foreman',x:14,y:38,col:'#2dd4bf',at:3,
     bio:'Veteran crane foreman squeezed by waterfront gentrification. Waves one unregistered container too many through the night fog to keep the dockworkers paid.'},
   {id:'sturla',n:'Sturla Haugsgjerd',org:'Blindern Café & Skravleklassen · St. Hanshaugen',role:'The Gold Informant',x:38,y:38,col:'#fb923c',at:0,
-    bio:'Velvet-voiced nocturnal raconteur and sociology’s legendary "gold informant" at Blindern. Serves Professor Willy and Police Command whichever underworld myth confirms their own biases — while decoding how a forgotten toilet brush triggers moral war in lawless rooms.'},
+    bio:'Velvet-voiced nocturnal raconteur and sociology’s legendary "gold informant" at Blindern. Discovered hungry young reporter Hannah Bull Thorvik out in a small town and brought her into Oslo’s salons — while decoding how a forgotten toilet brush triggers moral war in lawless rooms.'},
   {id:'aslak',n:'Aslak Henlegg',org:'Oslo Police Command',role:'Deputy Chief of Statistics',x:62,y:38,col:'#94a3b8',at:2,
     bio:'Loves tidy clearance charts and quiet donors. Wants Project Cross dismissed for lack of evidence before Thursday’s City Hall budget vote.'},
   {id:'nore',n:'Aslak Nore',org:'VG & Rederhaugen · Oslo Noir & Falck',role:'Oslo Noir · Rival Author',x:86,y:38,col:'#a3e635',at:0,
     bio:'Former Telemark Battalion soldier, VG commentator and Riverton Prize novelist behind "Oslo Noir", "Ulvefellen" and the Falck dynasty saga. Reads Oslo from the top down — old West-End shipping money on Bygdøy and intelligence whispers at Akershus Fortress — racing Kjetil Østli for tonight’s scoop.'},
   {id:'preben',n:'Preben «Pastell»',org:'Aker Brygge Marina ’86 · Offshore Yacht Credit',role:'1986 Yacht Broker',x:14,y:63,col:'#00f0ff',at:0,
     bio:'Pastel-pink linen blazer with rolled sleeves, white espadrilles without socks and a four-kilo Simonsen NMT-450 mobile phone on the quay. Turned the summer 1986 opening of Aker Brygge and Norway’s credit boom into a midnight offshore runway of Eurodollar briefcases and 70 km/h Scarab speedboats for a young Kjell T. Ring.'},
-  {id:'ronja',n:'Ronja Ravn',org:'Stortinget T & Night OSINT · Encrypted Drops',role:'Shadow Hacker · OSINT',x:50,y:63,col:'#f43f5e',at:0,
-    bio:'Raven-fringed OSINT hacker and midnight political muckraker in a worn black leather coat. Meets parliamentary sources behind the tiled pillars at Stortinget T-bane, cracks encrypted committee drafts before breakfast, and refuses to be anyone’s disposable pawn on Løvebakken.'},
+  {id:'ronja',n:'Hannah Bull Thorvik',org:'Bygda → Stortinget T & Akersgata · Zoe Barnes',role:'Bygda Prodigy · OSINT',x:50,y:63,col:'#f43f5e',at:0,
+    bio:'Ambitious young reporter from bygda discovered in a small town by Sturla Haugsgjerd and unleashed on Oslo like Zoe Barnes. Trades midnight favours on St. Hanshaugen and Torggata, navigates MDMA afterparties, ambushes Anne Holt in a viral revolver interview, and cracks encrypted Løvebakken drafts under Stortinget T.'},
   {id:'frank',n:'Frank Løvebakken',org:'Stortinget · Standing Finance & Harbour Caucus',role:'Parliamentary Whip',x:86,y:63,col:'#a78bfa',at:0,
-    bio:'Soft-spoken Stortinget party whip with a gold signet ring he taps twice on mahogany tables before burying a minister. Feeds Ronja Ravn calculated leaks at Theatercaféen to topple rivals while quietly shielding Kjell T. Ring’s waterfront bill — until she turns his own signal against him.'},
+    bio:'Soft-spoken Stortinget party whip with a gold signet ring he taps twice on mahogany tables before burying a minister. Feeds bygda newcomer Hannah Bull Thorvik calculated leaks at Theatercaféen thinking she’s an easy pawn — until Oslo’s Zoe Barnes turns his own signal against him.'},
   {id:'sindre',n:'Sindre Snusk',org:'Ring 2 Scooter & Coupe Crew',role:'Ruthless Challenger',x:11,y:87,col:'#fb7185',at:8,
     bio:'Ice-cold upstart who scorns Børre’s suit meetings at Tjuvholmen, recruits sixteen-year-old scooter runners around Tøyen, and moves to seize Ring 2 by force.'},
   {id:'jorgen',n:'Jørgen «Jordal»',org:'Jordal & Tøyen Night Boxing',role:'Boxing Coach · Cutty',x:30,y:87,col:'#4ade80',at:0,
@@ -306,33 +306,33 @@ const CHAPTERS=[
     foe:{ty:2,col:[.18,.08,.10],hp:98,v:15.6,spawn:[920,240],wps:[[1854,-92],[1980,620],[2780,-1420]]},
     dropShop:'ensjo'},
 
-  // HOUSE OF CARDS ON LØVEBAKKEN: RONJA RAVN & FRANK LØVEBAKKEN (act -6 — playable immediately!)
+  // HOUSE OF CARDS ON LØVEBAKKEN: HANNAH BULL THORVIK & FRANK LØVEBAKKEN (act -6 — playable immediately!)
   {id:'h1',num:'H1',seq:-1,act:-6,n:'Two Taps on Løvebakken',pay:125000,stars:2,kind:'tail',lim:215,start:[-455,325],car:'ronja',
-    npc:{x:-459,y:313,n:'Ronja Ravn'},
-    node:'ronja',tap:'[WHIP #01] Frank Løvebakken: Democracy is so overrated when a leaked committee draft at 01:40 can topple a minister before breakfast. Keep your headlights dark, Ronja.',
+    npc:{x:-459,y:313,n:'Hannah Bull Thorvik'},
+    node:'ronja',tap:'[WHIP #01] Frank Løvebakken: Democracy is so overrated when a leaked committee draft at 01:40 can topple a minister before breakfast. Keep your headlights dark, Hannah.',
     sub:'After a midnight dead-drop at Stortinget T, shadow parliamentary whip Frank Løvebakken’s black limousine past Theatercaféen to his secret meeting with Kjell T. Ring',
-    brief:'01:40 AM behind the stone lions on Løvebakken. Parliamentary whip Frank Løvebakken taps his gold signet ring twice on the railing at Stortinget T and slips leather-clad OSINT hacker Ronja Ravn a burner SD card meant to destroy a rival minister. Ronja refuses to be anyone’s pawn: she plants a micro-beacon under his fender instead. With headlights OFF (L), tail Frank’s black ministerial limousine discretely past Eidsvolls plass and Theatercaféen all the way to his secret waterfront handoff at Tjuvholmen!',
+    brief:'01:40 AM behind the stone lions on Løvebakken. Parliamentary whip Frank Løvebakken taps his gold signet ring twice on the railing at Stortinget T and slips hungry bygda-born reporter Hannah Bull Thorvik — Sturla Haugsgjerd’s small-town protégée — a burner SD card meant to destroy a rival minister. Like Zoe Barnes, Hannah refuses to stay anyone’s provincial pawn: she plants a micro-beacon under his fender instead. With headlights OFF (L), tail Frank’s black ministerial limousine discretely past Eidsvolls plass and Theatercaféen all the way to his secret waterfront handoff at Tjuvholmen!',
     foeStart:[-642,333],foeCol:[.06,.07,.11],foeV:13.6,
     wps:[[-926,476],[-1218,105],[-1590,-345]]},
   {id:'h2',num:'H2',prev:'h1',seq:-1,act:-6,n:'Root Access in Grubbegata',pay:155000,stars:4,kind:'stops',peil:true,lim:235,start:[-459,313],car:'ronja',
-    npc:{x:-455,y:318,n:'Ronja Ravn',pickStep:0},
-    node:'frank',tap:'[WHIP #02] Frank Løvebakken: That hacker girl cloned my caucus tablet! Sweep Grubbegata and triangulate her laptop before she reaches City Hall!',
-    sub:'Keep moving to beat the IMSI-catcher while Ronja Ravn pulls encrypted Harbour Bill metadata across Stortinget, Grubbegata, Theatercaféen and City Hall',
-    brief:'Ronja’s micro-beacon paid off: Frank Løvebakken didn’t leak the draft for reform — he’s blackmailing the Finance Committee into slipping Kjell T. Ring’s Fjordvask harbour clause into tomorrow’s vote. Now Frank’s security detail is sweeping downtown with an IMSI-catcher! Pick Ronja Ravn up outside Stortinget T with her black laptop open on her knees, keep your speed up or dive through tunnels so the IMSI lock never hits 100%, relay-clone the servers in Grubbegata, Theatercaféen and City Hall, and vanish into Sagene Garage!',
+    npc:{x:-455,y:318,n:'Hannah Bull Thorvik',pickStep:0},
+    node:'frank',tap:'[WHIP #02] Frank Løvebakken: That bygda reporter cloned my caucus tablet! Sweep Grubbegata and triangulate her laptop before she reaches City Hall!',
+    sub:'Keep moving to beat the IMSI-catcher while Hannah Bull Thorvik pulls encrypted Harbour Bill metadata across Stortinget, Grubbegata, Theatercaféen and City Hall',
+    brief:'Hannah’s micro-beacon paid off: Frank Løvebakken didn’t leak the draft for reform — he’s blackmailing the Finance Committee into slipping Kjell T. Ring’s Fjordvask harbour clause into tomorrow’s vote. Now Frank’s security detail is sweeping downtown with an IMSI-catcher! Pick Hannah Bull Thorvik up outside Stortinget T with her black laptop open on her knees, keep your speed up or dive through tunnels so the IMSI lock never hits 100%, relay-clone the servers in Grubbegata, Theatercaféen and City Hall, and vanish into Sagene Garage!',
     pts:[
-      {x:-459,y:313,n:'Ronja Ravn · Stortinget T-bane',r:22,stars:2,msg:'Ronja aboard with open terminal! Hit Grubbegata and keep moving so the IMSI scanner loses lock!'},
+      {x:-459,y:313,n:'Hannah Bull Thorvik · Stortinget T-bane',r:22,stars:2,msg:'Hannah aboard with open terminal! Hit Grubbegata and keep moving so the IMSI scanner loses lock!'},
       {x:-289,y:427,n:'Committee Relay · Grubbegata 1',r:22,stars:3,msg:'Draft metadata cloned (1/3)! Sweep west to Frank’s corner booth at Theatercaféen!'},
       {x:-926,y:476,n:'Whip’s Corner Booth · Theatercaféen',r:24,stars:4,msg:'Signet-ring audio backed up (2/3)! Pull the zoning rider at City Hall Square!'},
       {x:-675,y:-95,n:'Harbour Clause Server · City Hall Square',r:24,stars:4,msg:'Full Løvebakken archive encrypted! Escape into Sagene Garage!'},
       {x:-180,y:2860,n:'Sagene Garage',r:16,shopId:'sagene'}]},
   {id:'h3',num:'H3',prev:'h2',seq:-1,act:-6,n:'Platform Edge at Stortinget T',pay:210000,stars:5,kind:'stops',omarCode:true,trophy:'ronja',lim:255,start:[-642,333],car:'ronja',
-    npc:{x:-459,y:313,n:'Ronja Ravn',pickStep:0},
+    npc:{x:-459,y:313,n:'Hannah Bull Thorvik',pickStep:0},
     npc2:{x:-646,y:336,n:'Frank Løvebakken'},
-    node:'ronja',tap:'[WHIP #03] Ronja Ravn: You thought I was going under the eastbound train at Stortinget T, Frank? Smile — your own microphone just streamed every word to Akersgata 55.',
-    sub:'Pull Ronja Ravn out of Frank Løvebakken’s midnight subway trap at Stortinget T without harming civilians, upload the audio at Akershus and hit Akersgata 55',
-    brief:'Classic House of Cards endgame — except Ronja Ravn read the script two moves ahead. Frank Løvebakken lured her onto the late-night platform at Stortinget T hoping an "accident" by the yellow line would silence the Fjordvask rider forever. Instead, Ronja recorded Frank’s confession onto a dead-man server and bolted up the stairs! Rescue Ronja at Stortinget T under a 5-star lockdown without hitting a single civilian, bounce the dead-man key off Akershus Fortress, break police line-of-sight and deliver the Løvebakken tapes to Akersgata 55 to unlock the Salander Night Coupé!',
+    node:'ronja',tap:'[WHIP #03] Hannah Bull Thorvik: You thought a girl from bygda was going under the eastbound train at Stortinget T, Frank? Smile — your own microphone just streamed every word to Akersgata 55.',
+    sub:'Pull Hannah Bull Thorvik out of Frank Løvebakken’s midnight subway trap at Stortinget T without harming civilians, upload the audio at Akershus and hit Akersgata 55',
+    brief:'Classic House of Cards endgame — except Oslo’s Zoe Barnes read the script two moves ahead. Frank Løvebakken lured Hannah Bull Thorvik onto the late-night platform at Stortinget T hoping an "accident" by the yellow line would silence the Fjordvask rider forever. Instead, Hannah recorded Frank’s confession onto a dead-man server and bolted up the stairs! Rescue Hannah at Stortinget T under a 5-star lockdown without hitting a single civilian, bounce the dead-man key off Akershus Fortress, break police line-of-sight and deliver the Løvebakken tapes to Akersgata 55 to unlock the Salander Night Coupé!',
     pts:[
-      {x:-459,y:313,n:'Ronja Ravn · Stortinget T Exit',r:22,stars:4,msg:'Ronja escaped the platform trap with Frank’s confession! Bounce the key at Akershus Fortress!'},
+      {x:-459,y:313,n:'Hannah Bull Thorvik · Stortinget T Exit',r:22,stars:4,msg:'Hannah escaped the platform trap with Frank’s confession! Bounce the key at Akershus Fortress!'},
       {x:-656,y:-124,n:'Dead-Man Uplink · Akershus Fortress',r:24,stars:5,msg:'Mirror servers armed! Break 5-star line-of-sight and hit Akersgata 55!'},
       {x:-245,y:485,n:'Night Desk · Akersgata 55',r:24,needClearLos:true}]},
 
@@ -502,7 +502,7 @@ function nextJorgenChapter(){return CHAPTERS.find(c=>c.act===-5&&!mem.wire.done[
 function nextRonjaChapter(){return CHAPTERS.find(c=>c.act===-6&&!mem.wire.done[c.id])||CHAPTERS.find(c=>c.act===-6)||CHAPTERS[0]}
 function nextViceChapter(){return CHAPTERS.find(c=>c.act===-7&&!mem.wire.done[c.id])||CHAPTERS.find(c=>c.act===-7)||CHAPTERS[0]}
 function nextDehliChapter(){return CHAPTERS.find(c=>c.act===-8&&!mem.wire.done[c.id])||CHAPTERS.find(c=>c.act===-8)||CHAPTERS[0]}
-const payOf=ch=>Math.round(ch.pay*(mem.choices?.whip_leak==='frank'?1.15:1)*((mem.choices?.vice_1986==='pastell86'||mem.persona==='preben'||mem.persona==='astrid')&&(ch.act===-7||ch.kind==='fjord'||ch.kind==='fjord_vice'||ch.kind==='vice_cross')?1.2:1)*((mem.choices?.brage_psy==='eriksen'||mem.persona==='monica'||mem.persona==='vibeke'||mem.persona==='ostli')&&(ch.act===-3||ch.act===-6||ch.act===-8)?1.15:1));
+const payOf=ch=>Math.round(ch.pay*(mem.choices?.whip_leak==='frank'?1.15:1)*((mem.choices?.vice_1986==='pastell86'||mem.persona==='preben'||mem.persona==='astrid')&&(ch.act===-7||ch.kind==='fjord'||ch.kind==='fjord_vice'||ch.kind==='vice_cross')?1.2:1)*((mem.choices?.brage_psy==='eriksen'||mem.persona==='monica'||mem.persona==='vibeke'||mem.persona==='ostli')&&(ch.act===-3||ch.act===-6||ch.act===-8)?1.15:1)*(mem.persona==='ronja'&&mem.pActs?.gullCareer==='book'&&(ch.act===-3||ch.act===-6||ch.act===-8)?1.2:1)*(mem.persona==='ronja'&&mem.pActs?.hannahFame&&(ch.act===-3||ch.act===-6||ch.act===-8)?1.2:1));
 function reset(){const had=!!W?.ch?.vice86;W=null;if(had)C.setTempVice?.(false)}
 const findWireCar=id=>city.idle.find(c=>c.wireId===id);
 const isWireCarSunk=id=>!!city.sunk?.some(c=>c.wireId===id);
@@ -964,7 +964,7 @@ function finishChapter(){
     card(c=>{
       c.classList.remove('boardCard');
       c.append(
-        el('p','over',ch.epilogue?'Dawn Over Oslo · Case Closed & Reopened':ch.offBoard?tr(ch.locOver||'Litteraturhuset & Oslo Plaza'):ch.act===-7?'Oslo Vice 1986 · Summer on the Fjord':ch.act===0?'The Street Code · KingSkurkOne':ch.act===-6?'House of Cards on Løvebakken · Ronja Ravn':ch.act===-1?'The Gold Informant · Sturla Haugsgjerd':ch.act===-2?'The Choice to Walk Away · Ari Bajgora':ch.act===-3?'Politi og røver vs. Oslo Noir · Østli & Nore':ch.act===-4?'The Briefcase & The Bar · Peder Paragraf':ch.act===-5?'The Corner & The Gym · Jordal & Tøyen':'Line 0 · Chapter Cleared'),
+        el('p','over',ch.epilogue?'Dawn Over Oslo · Case Closed & Reopened':ch.offBoard?tr(ch.locOver||'Litteraturhuset & Oslo Plaza'):ch.act===-7?'Oslo Vice 1986 · Summer on the Fjord':ch.act===0?'The Street Code · KingSkurkOne':ch.act===-6?'House of Cards on Løvebakken · Hannah Bull Thorvik':ch.act===-1?'The Gold Informant · Sturla Haugsgjerd':ch.act===-2?'The Choice to Walk Away · Ari Bajgora':ch.act===-3?'Politi og røver vs. Oslo Noir · Østli & Nore':ch.act===-4?'The Briefcase & The Bar · Peder Paragraf':ch.act===-5?'The Corner & The Gym · Jordal & Tøyen':'Line 0 · Chapter Cleared'),
         el('h2','',ch.epilogue?'The Game Is The Game':kr(pay)),
         el('p','',`${tr(ch.n)} — ${fmt(t)}${best&&prev?' ('+tr('new best')+')':''} · +${kr(pay)}`),
         el('div','tapLine',ch.tap));
@@ -1415,9 +1415,9 @@ function goals(){
 
 function frame({add,who,beams,li,see,cx,cy,nt,tag}){
   if(!W||S.mode!=='wire')return;
-  // Render 3D story characters (Preben Pastell, KingSkurkOne, Ronja Ravn, Frank Løvebakken, Sturla Haugsgjerd, Ari Bajgora, Kjetil Østli, Aslak Nore, Peder Paragraf, Jørgen Jordal, Svein Smuge, Jonas, Lille-Leo)
+  // Render 3D story characters (Preben Pastell, KingSkurkOne, Hannah Bull Thorvik, Frank Løvebakken, Sturla Haugsgjerd, Ari Bajgora, Kjetil Østli, Aslak Nore, Peder Paragraf, Jørgen Jordal, Svein Smuge, Jonas, Lille-Leo)
   for(const[idx,N]of[[0,W.npc],[1,W.npc2]])if(N&&!N.aboard&&!pl.tun){
-    const isOmar=/KingSkurkOne|Omar/.test(N.n),isPreben=/Preben/.test(N.n),isRonja=/Ronja Ravn/.test(N.n),isFrank=/Frank Løvebakken/.test(N.n),isSturla=/Sturla/.test(N.n),isAri=/Ari Bajgora/.test(N.n),isOstli=/Kjetil Østli/.test(N.n),isNore=/Aslak Nore/.test(N.n),isPeder=/Peder Paragraf/.test(N.n),isJorgen=/Jørgen/.test(N.n),isMonica=/Monica Goksøyr/.test(N.n),isDehli=/Lars Dehli/.test(N.n);
+    const isOmar=/KingSkurkOne|Omar/.test(N.n),isPreben=/Preben/.test(N.n),isRonja=/Hannah Bull Thorvik|Ronja Ravn/.test(N.n),isFrank=/Frank Løvebakken/.test(N.n),isSturla=/Sturla/.test(N.n),isAri=/Ari Bajgora/.test(N.n),isOstli=/Kjetil Østli/.test(N.n),isNore=/Aslak Nore/.test(N.n),isPeder=/Peder Paragraf/.test(N.n),isJorgen=/Jørgen/.test(N.n),isMonica=/Monica Goksøyr/.test(N.n),isDehli=/Lars Dehli/.test(N.n);
     const special=isOmar||isPreben||isRonja||isFrank||isSturla||isAri||isOstli||isNore||isPeder||isJorgen||isMonica||isDehli;
     if(see(N.x,N.y)&&who){
       const coat=isOmar?[.07,.14,.11]:isPreben?[.96,.34,.66]:isRonja?[.07,.07,.10]:isFrank?[.16,.13,.24]:isSturla?[.52,.30,.12]:isAri?[.34,.12,.48]:isOstli?[.20,.24,.30]:isNore?[.14,.26,.16]:isPeder?[.12,.22,.38]:isJorgen?[.14,.36,.22]:isMonica?[.18,.14,.20]:isDehli?[.09,.11,.15]:[.24,.28,.36];

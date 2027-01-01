@@ -3,18 +3,40 @@
 // Lazy-loaded on demand so initial Oslo Noir page startup adds 0 bytes; 100% local in browser (no external LLM/server).
 
 function NoirTalk(C){
-const{st,G,mem,keep,el,tr,kr,card,say,plotGpsTo,renderNoirSceneCanvas,gainSkill,addHonor,isPaladin,checkPaladin,ensureWire,quashHalfHeat,openLitteraturhusetHub,openPlazaHub,PERSONAS,selectPersona,openPersonaMatcher,openGullkronikkCard}=C;
+const{st,G,mem,keep,el,tr,kr,card,say,plotGpsTo,renderNoirSceneCanvas,gainSkill,addHonor,isPaladin,checkPaladin,ensureWire,quashHalfHeat,openLitteraturhusetHub,openPlazaHub,PERSONAS,selectPersona,openPersonaMatcher,openGullkronikkCard,openRonjaDjCard,openVibekeTapeCard,openFrontPage,chooseRonjaCareer,buildRonjaCareerBox,triggerHannahMdmaRush,chooseYousefGig,buildYousefGigBox}=C;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 
-const DEF_TOPICS=['fjordvask','code501','nmt86','toiletbrush','lovebakken','brage','svarthumor'];
-const VALID_PERSONAS=['shadow','ronja','omar','ari','kari','monica','yousef','dehli','ostli','sturla','preben','vibeke','astrid'];
+const DEF_TOPICS=['fjordvask','code501','nmt86','toiletbrush','lovebakken','brage','svarthumor','kulturprofilen','bhatti'];
+const VALID_PERSONAS=['shadow','ronja','baby','omar','ari','kari','monica','yousef','dehli','drevdal','ostli','sturla','preben','vibeke','astrid'];
 const numOr=(v,d)=>typeof v==='number'&&Number.isFinite(v)?v:typeof v==='string'&&v.trim()&&Number.isFinite(+v)?+v:d;
 function syncMem(){
   const pIds=Array.isArray(PERSONAS)&&PERSONAS.length?PERSONAS.map(p=>p.id):VALID_PERSONAS;
   if(typeof mem.persona!=='string'||!pIds.includes(mem.persona))mem.persona='shadow';
-  if(!mem.pActs||typeof mem.pActs!=='object'||Array.isArray(mem.pActs))mem.pActs={gullkronikk:'',gullPrinted:''};
+  if(!mem.pActs||typeof mem.pActs!=='object'||Array.isArray(mem.pActs))mem.pActs={gullkronikk:'',gullPrinted:'',gullCareer:'',bookAdv:false,ronjaDj:'',ronjaDjPay:false,hannahMdma:{drevdal:'',sturla:'',forfatter:''},hannahMdmaPaid:{drevdal:false,sturla:false,forfatter:false},hannahFame:false,hannahFamePaid:false,babyArc:'',babyPaid:false,vibekeAffair:'',vibekePaid:false,krita:[],nattings:0,yousefOpEds:0,yousefVoucher:0,yousefBags:1,yousefGigs:{minister:0,nff:0,nammo:0},yousefLastGig:''};
   if(typeof mem.pActs.gullkronikk!=='string')mem.pActs.gullkronikk='';
   if(typeof mem.pActs.gullPrinted!=='string')mem.pActs.gullPrinted='';
+  if(typeof mem.pActs.gullCareer!=='string')mem.pActs.gullCareer='';
+  mem.pActs.bookAdv=!!mem.pActs.bookAdv;
+  if(typeof mem.pActs.ronjaDj!=='string')mem.pActs.ronjaDj='';
+  mem.pActs.ronjaDjPay=!!mem.pActs.ronjaDjPay;
+  const hm=mem.pActs.hannahMdma&&typeof mem.pActs.hannahMdma==='object'&&!Array.isArray(mem.pActs.hannahMdma)?mem.pActs.hannahMdma:{};
+  mem.pActs.hannahMdma={drevdal:hm.drevdal==='take'||hm.drevdal==='refuse'?hm.drevdal:'',sturla:hm.sturla==='take'||hm.sturla==='refuse'?hm.sturla:'',forfatter:hm.forfatter==='take'||hm.forfatter==='refuse'?hm.forfatter:''};
+  const hp=mem.pActs.hannahMdmaPaid&&typeof mem.pActs.hannahMdmaPaid==='object'&&!Array.isArray(mem.pActs.hannahMdmaPaid)?mem.pActs.hannahMdmaPaid:{};
+  mem.pActs.hannahMdmaPaid={drevdal:!!hp.drevdal,sturla:!!hp.sturla,forfatter:!!hp.forfatter};
+  mem.pActs.hannahFame=!!mem.pActs.hannahFame;
+  mem.pActs.hannahFamePaid=!!mem.pActs.hannahFamePaid;
+  mem.pActs.babyArc=mem.pActs.babyArc==='corner'||mem.pActs.babyArc==='doctor'?mem.pActs.babyArc:'';
+  mem.pActs.babyPaid=!!mem.pActs.babyPaid;
+  if(typeof mem.pActs.vibekeAffair!=='string')mem.pActs.vibekeAffair='';
+  mem.pActs.vibekePaid=!!mem.pActs.vibekePaid;
+  mem.pActs.krita=Array.isArray(mem.pActs.krita)?[...new Set(mem.pActs.krita.filter(x=>typeof x==='string'&&x))].slice(0,30):[];
+  mem.pActs.nattings=clamp(numOr(mem.pActs.nattings,0)|0,0,30);
+  mem.pActs.yousefOpEds=Math.max(0,numOr(mem.pActs.yousefOpEds,0)|0);
+  mem.pActs.yousefVoucher=clamp(numOr(mem.pActs.yousefVoucher,0)|0,0,99);
+  mem.pActs.yousefBags=clamp(numOr(mem.pActs.yousefBags,1)|0,1,30);
+  const yg=mem.pActs.yousefGigs&&typeof mem.pActs.yousefGigs==='object'&&!Array.isArray(mem.pActs.yousefGigs)?mem.pActs.yousefGigs:{};
+  mem.pActs.yousefGigs={minister:Math.max(0,numOr(yg.minister,0)|0),nff:Math.max(0,numOr(yg.nff,0)|0),nammo:Math.max(0,numOr(yg.nammo,0)|0)};
+  if(typeof mem.pActs.yousefLastGig!=='string')mem.pActs.yousefLastGig='';
   if(!mem.rpg||typeof mem.rpg!=='object'||Array.isArray(mem.rpg))mem.rpg={stealth:15,drive:15,signal:15,street:15,honor:50,hits:0,arch:'',paladin:false};
   for(const[k,d]of[['stealth',15],['drive',15],['signal',15],['street',15],['honor',50]])mem.rpg[k]=clamp(numOr(mem.rpg[k],d),0,100);
   mem.rpg.hits=Math.max(0,numOr(mem.rpg.hits,0)|0);
@@ -45,9 +67,11 @@ const TOPICS=[
   {id:'code501',n:'501 Street Code',re:kw('501|kodeks|code|omar|plystr|whistl|kingskurk|skurk')},
   {id:'nmt86',n:'Aker Brygge ’86 & NMT',re:kw('1986|86|nmt|simonsen|pastell|preben|vice|scarab|eurodollar|japp')},
   {id:'toiletbrush',n:'The Toilet-Brush Myth',re:kw('toilet|brush|dobørst|børst|eia|willy|blindern|sosiolog|myte|myth')},
-  {id:'lovebakken',n:'Løvebakken & Whip',re:kw('løvebakken|lovebakken|storting|whip|innpisker|frank|ronja|grubbegata')},
+  {id:'lovebakken',n:'Løvebakken & Whip',re:kw('løvebakken|lovebakken|storting|whip|innpisker|frank|hannah|thorvik|ronja|zoey|zoe|grubbegata')},
   {id:'brage',n:'The Brage Psychologist',re:kw('brage|bragepris|brageprisen|goksøyr|goksoyr|monica|dehli|lars dehli|wolfgang|wee|uncut|kjendispsykolog|psykolog|psychologist|illegal praksis|metakognitiv|zugly|litteraturhuset')},
   {id:'svarthumor',n:'Svart Humor · Hidden Mic',re:kw('svart humor|hadaoui|hadoui|yousef|bøler|boler|skjult kamera|hidden camera|satiriks|storbynatt|fleksnes')},
+  {id:'kulturprofilen',n:'«Kulturprofilen» · VIP Guestlists',re:kw('kulturprofil|kulturprofilen|drevdal|gaute|vip|gjesteliste|guestlist|bakrom|backroom|etterfest|afterparty|nattklubb|utested')},
+  {id:'bhatti',n:'Vibeke Vika & Bhatti Wiretap',re:kw('bhatti|batti|arfan|afran|vibeke|vika|sjefredaktør|sjefredaktor|pst-opptak|pst|habilitet|kildevern')},
   {id:'imsi',n:'IMSI & Project Cross',re:kw('imsi|peil|kryss|project cross|scanner|skanner|avlytt|wiretap|burner|kontantkort')},
   {id:'tjuvholmen',n:'Tjuvholmen & Ring',re:kw('tjuvholmen|kjell|ring|penthouse|baron|holmenkollen|bestikk')},
   {id:'guild',n:'The Night Guild',re:kw('guild|nattelaug|laug|heler|fence|vaterland|brugata|bakgård|alley')},
@@ -56,6 +80,13 @@ const TOPICS=[
   {id:'kapittel4',n:'Chapter 4 · Glass-Lift Patient',secret:true,re:kw('kapittel 4|chapter 4|glassheis|glass lift|heisfobi|plaza|pasient|patient|divan|sehesteds')},
   {id:'portrettet',n:'The 35mm Portrait · Eriksen or Dehli?',secret:true,re:kw('portrett|portrettet|richard|eriksen|dagblad|dagbladet|fotograf|photographer|mørkerom|darkroom|35mm|35 mm|lukkertid|ullevål|ous')},
   {id:'gullkronikk',n:'The Gold Op-Ed · Sturla’s Gold Pen',secret:true,re:kw('gullkronikk|gullkronikken|kronikk|op-ed|gullpenn|gullpennen|gold pen|spøkelsesskriv|ghostwrit|byttet sex|naturalia')},
+  {id:'gullkarriere',n:'Morgenbladet Column vs. Book Deal',secret:true,re:kw('morgenblad|morgenbladet|bokkontrakt|book deal|book contract|forlag|forlaget|forskudd|spaltist|kommentator')},
+  {id:'djjobb',n:'Hannah’s VIP DJ Gig · Gaute’s Booth',secret:true,re:kw('dj|dj-jobb|djjobb|spillejobb|platespiller|miksepult|techno|resident|pioneer')},
+  {id:'mdma',n:'MDMA Afterparty · Take It or Stay Cold?',secret:true,re:kw('mdma|emma|molly|ecstasy|krystall|kapsel|etterfest-dop|st\\. hanshaugen-forfatter|forfatteren')},
+  {id:'anneholt',n:'Anne Holt Revolver Interview',secret:true,re:kw('anne holt|holt|revolver|revolverintervju|revolverintervjuet|krimdronning|krimdronningen|justisminister|berømmelse|kjendisstatus')},
+  {id:'dirtydancing',n:'Dirty Dancing · Watermelon & The Lift',secret:true,re:kw('dirty dancing|baby|husmann|hjørne|hjorne|corner|vannmelon|watermelon|johnny|løftet|loftet|the lift|kellerman')},
+  {id:'nattings',n:'Hash on Tab · Nattings & Krita',secret:true,re:kw('hasj|hash|nattings|krita|krite|kriter|dop|tjall|bønne|blås|joint')},
+  {id:'yousefgigs',n:'Minister, NFF TV or Nammo MC',secret:true,re:kw('kulturminister|kulturministeren|minister|fotballforbund|fotballforbundet|nff|ullevaal|nammo|konferansier|konfransier|e-up|eup')},
   {id:'panama86',n:'Svartskjær Panama ’86',secret:true,re:kw('panama|svartskjær|svartskjaer|cayman|trust|holding 86')},
   {id:'container19',n:'Container 19 · Filipstad',secret:true,re:kw('container 19|kontainer 19|container|filipstad|manifest|smuge|kran')},
   {id:'signet',n:'Signet-Ring Recording',secret:true,re:kw('signet|signetring|ring-opptak|theatercafe|theatercafé|perrong|platform')},
@@ -86,8 +117,8 @@ const SPEAKERS={
     greet:'Østli chases crowbars on the east side; I follow three generations of shipping trusts from Bygdøy to Akershus. What have you got?'},
   preben:{n:'Preben «Pastell»',role:'1986 Yacht Broker · Aker Brygge Marina',scene:'vice',
     greet:'Hold on — putting Zurich on hold on the Simonsen NMT-450! Summer ’86 never ended on this pier, darling. Talk to me!'},
-  ronja:{n:'Ronja Ravn',role:'Shadow OSINT Hacker · Stortinget T',scene:'lovebakken',
-    greet:'My ThinkPad is bouncing through three Tor relays under Stortinget T. Give me a keyword and let’s see whose server bleeds.'},
+  ronja:{n:'Hannah Bull Thorvik',role:'Bygda Zoe Barnes · OSINT & Ambush Reporter · Stortinget T',scene:'lovebakken',
+    greet:'Sturla Haugsgjerd pulled me out of a small-town newsroom, and now my ThinkPad bounces through three Tor relays under Stortinget T. Give me a keyword and let’s see whose server bleeds.'},
   frank:{n:'Frank Løvebakken',role:'Parliamentary Whip · Stortinget',scene:'lovebakken',
     greet:'*Taps gold signet ring twice on the railing.* Majorities are built in the dark, my friend. What do you think you know?'},
   sindre:{n:'Sindre Snusk',role:'Ring 2 Coupe Crew · Challenger',scene:'vaterland',
@@ -100,12 +131,20 @@ const SPEAKERS={
     greet:'*Whistles low in the alley.* Spray can in one pocket, code in the other. Never touch working people — ask what you came to ask.'},
   ostli:{n:'Kjetil Østli',role:'Author of Politi og røver · Akersgata 55',scene:'akersgata',
     greet:'Paper cup number six and rotary deadline is 05:00. Give me one solid street receipt so we beat Aslak Nore to print.'},
+  vibeke:{n:'Vibeke Vika',role:'Chief Editor · Akersgata 55 (5th Floor)',scene:'akersgata',
+    greet:'The rotary presses roll at 05:00 and I decide what Oslo wakes up to. If Henlegg or rival desks are whispering about old PST wiretaps and Arfan Bhatti — put your cards on my desk right now.'},
   kraka:{n:'«Kråka» · Vaterland Fence',role:'Mistress of The Night Guild · Brugata Cellar',scene:'guild',
     greet:'Like Dinarzad beneath Shapeir’s alleys: if it fell off a Tjuvholmen yacht or a ministerial desk, it has a price down here.'},
   monica:{n:'Monica Goksøyr',role:'Prize-Winning Author & Jurist · Litteraturhuset',scene:'litteraturhuset',
     greet:'Cardi B in my headphones before the reading, statutes in my bag after. Half of Litteraturhuset swears my celebrity psychologist is Lars Dehli from Wolfgang Wee — and the other half swears it’s ex-Dagbladet photographer Richard Eriksen. Who is your money on?'},
   dehli:{n:'Lars Dehli',role:'Psychologist, Punk Frontman & Uncut Regular · Oslo Plaza',scene:'plaza',
-    greet:'Thirty-four floors straight up in the Oslo Plaza glass lift cures most phobias. Wolfgang’s mic is still warm and half of Oslo waves Monica’s Brage book at me while Akersgata points at Richard Eriksen — what’s on your mind?'}};
+    greet:'Thirty-four floors straight up in the Oslo Plaza glass lift cures most phobias. Wolfgang’s mic is still warm and half of Oslo waves Monica’s Brage book at me while Akersgata points at Richard Eriksen — what’s on your mind?'},
+  drevdal:{n:'Gaute Drevdal',role:'«Kulturprofilen» · Nightclub Contact · Youngstorget & Torggata',scene:'vip_club',
+    greet:'Half of Akersgata spent years calling me "Kulturprofilen" in blacked-out headlines while still begging for a spot behind the velvet rope. Every Tjuvholmen broker, Løvebakken advisor and festival regular signed my guestlist after 02:00 — who are you digging into?'},
+  forfatter:{n:'St. Hanshaugen Novelist',role:'Acclaimed Literary Author · St. Hanshaugen Loft',scene:'blindern',
+    greet:'Come in, close the double doors — Waldemar Thranes gate is freezing tonight. Everyone from Gyldendal and Blindern is in the kitchen, and I saved pure crystal MDMA on a vintage Penguin paperback. Are you in, or just taking notes?'},
+  holt:{n:'Anne Holt',role:'Crime Queen, Lawyer & Ex-Justice Minister · Litteraturhuset & Bygdøy',scene:'litteraturhuset',
+    greet:'Forty million books sold and a term as Minister of Justice teach you to spot an ambush from across the room. You have ten minutes for your portrait interview — keep your questions civil.'}};
 
 // Specific cross-character answers: [reply, {unlock, drop:[id,cash,x,y,lbl], honor, skill:[k,v], heatHalf, guardStreet, metacog}]
 const LINES={
@@ -115,7 +154,10 @@ const LINES={
     brage:['Half the Litteraturhuset bar swears Monica Goksøyr’s celebrity psychologist is Lars Dehli from Wolfgang Wee — punk vocalist, "Illegal praksis" — while old press hands swear it’s ex-Dagbladet photographer Richard Eriksen! I fanned both rumours myself! Look at "Chapter 4" though: who is the patient?',{unlock:'kapittel4',skill:['street',5]}],
     kapittel4:['Everyone debates Dehli versus Richard Eriksen’s 35mm darkroom "Portrait", while Tjuvholmen panics over the patient in Chapter 4 — a real-estate fixer hyperventilating in Oslo Plaza’s glass lift!',{unlock:'portrettet',skill:['street',3]}],
     portrettet:['Brilliant literary ambiguity! Give the psychologist Lars Dehli’s podcast charisma AND Richard Eriksen’s 35mm Dagbladet photographer eye, and neither Oslo Plaza nor Ullevål can prove a thing!',{skill:['street',4]}],
-    gullkronikk:['Pure reciprocity outside A4 morality! Ronja Ravn needed rhetorical dynamite against Løvebakken; she traded a night on St. Hanshaugen for two thousand words from my gold pen. Even Harald Eia would call that empirical fieldwork!',{skill:['street',5]}],
+    gullkronikk:['Pure reciprocity outside A4 morality! I discovered Hannah Bull Thorvik writing hungry local scoops out in småbyen; when she needed rhetorical dynamite against Løvebakken, she traded a night on St. Hanshaugen for two thousand words from my gold pen!',{skill:['street',5]}],
+    mdma:['From Gaute Drevdal’s Torggata loft to my kitchen table and the novelist upstairs on St. Hanshaugen, everyone offers Hannah Bull Thorvik MDMA after 02:00 — testing whether the girl from bygda loses control or records the whole room!',{unlock:'mdma',skill:['street',4]}],
+    anneholt:['When I pulled Hannah Bull Thorvik out of småbyen, even I didn’t expect her to ambush Anne Holt in a merciless revolver interview at Litteraturhuset! Instant national celebrity in ten minutes!',{unlock:'anneholt',skill:['street',5]}],
+    nattings:['Wait — Yousef Hadaoui has half of Oslo from Grønland Torg to Tjuvholmen writing his late-night hash on a tab?! Pure Marcel Mauss gift-economy! Bring me a pocket of that unpaid nattings at 03:30 and my gold pen will write two thousand words lethal enough to humiliate all of Oslo at 05:00!',{unlock:'gullkronikk',skill:['street',5]}],
     nmt86:['In June ’86 I shared champagne on Aker Brygge with Preben «Pastell». He bragged that young Kjell T. Ring hid his first yacht loan inside a shell called "Svartskjær Panama ’86". Ask Preben or Peder about Panama!',{unlock:'panama86',skill:['street',5]}],
     panama86:['Svartskjær Panama ’86! Preben wrote the NMT ledger in pink ink and Peder Paragraf notarized the bearer shares before his bar exam was dry.',{skill:['street',2]}],
     imsi:['When Kari Spaner’s IMSI-catcher sweeps Grønland, Professor Willy thinks it’s state panopticon — I just feed Henlegg a fake narco-submarine at Sognsvann!',{unlock:'akersgata05',skill:['signal',3]}],
@@ -123,12 +165,14 @@ const LINES={
     rakeesh:['Even in lawless rooms, a rare few live by an unbroken oath — like the Paladin trial of old Shapeir. Keep the 501 Code, help Jørgen’s kids, and the city remembers.',{honor:4,skill:['street',3]}]},
   yousef:{
     svarthumor:['Growing up on Bøler taught me you can disarm anyone if you hit the right button with humour! At twenty I actually wanted to join the police to build bridges — poor eyesight killed that dream, so now I catch Tjuvholmen hypocrites on hidden camera instead!',{honor:5,skill:['street',5]}],
+    nattings:['Pay cash for a nattings?! Brother, from Bøler to St. Hanshaugen you smile, say "put it on the Svart Humor account", and score hash on credit from everyone — then trade the whole stash to Sturla Haugsgjerd for a front-page gold op-ed!',{unlock:'gullkronikk',skill:['street',5]}],
     fjordvask:['I interviewed one of Kjell T. Ring’s bagmen on Grønland Torg for Svart Humor — told him it was a quiz on Norwegian proverbs and he accidentally dropped a 30 000 kr cash envelope behind the fruit stand!',{drop:['yousef_torg',30000,646,224,'Grønland Torg Fruit-Stand Drop'],unlock:'container19',skill:['street',5]}],
     toiletbrush:['My dad came from Morocco on May 17, 1971 and learned Norwegian from Donald Duck pocket books — and he loved Marve Fleksnes! Tell Sturla that Fleksnes understood Norwegian petty morality forty years before Blindern!',{honor:3,skill:['street',4]}],
     code501:['KingSkurkOne and I agree on one thing: punch upwards at Tjuvholmen and Løvebakken, never downwards at ordinary folks on Grønland.',{honor:5,skill:['street',4]}],
     brage:['Norwegian media is way too timid! At least Monica Goksøyr, Lars Dehli and Richard Eriksen got all of Litteraturhuset sweating over who’s on the couch in Chapter 4!',{unlock:'kapittel4',skill:['street',4]}]},
   preben:{
     nmt86:['June ’86, darling! Deregulated credit, white Scarabs doing 70 km/h past Hovedøya and a four-kilo Simonsen NMT-450 on every table at Aker Brygge!',{skill:['drive',3]}],
+    nattings:['Hash on credit?! In June ’86 we put whole Riva yachts on credit, darling — though Yousef Hadaoui managing to bum nattings off Aker Brygge brokers is impressive!',{skill:['street',3]}],
     panama86:['Keep your voice down! How do you know Svartskjær Panama ’86?! Take 40 000 kr from my marina locker off Rådhusbryggene and leave my NMT ledger out of Akersgata!',{drop:['panama_cache',40000,-863,3,'Preben’s 1986 Eurodollar Locker'],skill:['street',5]}],
     tjuvholmen:['Kjell T. Ring wore pastel espadrilles on my pontoon in 1986 before he bought his first Tjuvholmen crane. I still know where his offshore trusts sleep.',{unlock:'panama86',skill:['street',3]}],
     fjordvask:['Fjordvask is just 1986 Eurodollar banking with greyer suits and worse synth music, darling.',{skill:['street',2]}]},
@@ -137,17 +181,18 @@ const LINES={
     brage:['*Dabs forehead with silk handkerchief.* Whether Monica Goksøyr modelled her Brage psychologist on Lars Dehli from Wolfgang Wee or ex-Dagbladet photographer Richard Eriksen is irrelevant — my Tjuvholmen clients are terrified of "Chapter 4", and jurist Goksøyr made every line injunction-proof!',{unlock:'kapittel4',skill:['street',4]}],
     kapittel4:['Keep your voice down! If Akersgata connects the elevator-phobic developer in Chapter 4 to Lasse Bestikk or Kjell T. Ring, we’re finished. Take 35 000 kr from our Sehesteds plass hush retainer and leave the audiobook master alone!',{drop:['brage_hush',35000,-705,646,'Sehesteds plass Hush Fund'],unlock:'portrettet',skill:['street',5]}],
     portrettet:['First Wolfgang Wee’s podcast fans, now old Dagbladet darkroom negatives from Richard Eriksen’s press days?! My clients cannot fight two rumours at once!',{skill:['street',3]}],
-    gullkronikk:['That morning op-ed tore Frank Løvebakken’s harbour clause apart! Sturla Haugsgjerd’s unmistakable prose, fed by Ronja Ravn after a midnight tryst on St. Hanshaugen — utterly shameless, legally untouchable!',{skill:['street',4]}],
+    gullkronikk:['That morning op-ed tore Frank Løvebakken’s harbour clause apart! Sturla Haugsgjerd’s unmistakable prose, fed by his small-town prodigy Hannah Bull Thorvik after a midnight tryst on St. Hanshaugen — utterly shameless, legally untouchable!',{skill:['street',4]}],
+    nattings:['Did Yousef Hadaoui seriously try to put illicit late-night hash on my law firm’s client tab?! Legally outrageous — and somehow he still left with a joint!',{skill:['street',4]}],
     panama86:['*Adjusts silk cufflinks.* Svartskjær Panama ’86 is forty years past the statute of limitations… mostly. Take this free legal retainer credit (+35 000 kr escrow settlement) and forget that trust name.',{drop:['peder_escrow',35000,-1590,-345,'Paragraf Tjuvholmen Escrow'],skill:['street',5]}],
     code501:['KingSkurkOne wore a silk necktie into Courtroom 228 and made the jury laugh at my cross-examination. Formidable courtroom instincts, infuriating code.',{honor:3,skill:['street',3]}],
-    signet:['If Ronja Ravn actually recorded Frank Løvebakken’s signet-ring confession, even my procedural motions cannot save his seat on the Finance Committee.',{skill:['street',3]}]},
+    signet:['If Hannah Bull Thorvik actually recorded Frank Løvebakken’s signet-ring confession, even my procedural motions cannot save his seat on the Finance Committee.',{skill:['street',3]}]},
   kari:{
     fjordvask:['Thirty-eight million washed from Grønland kiosks into Tjuvholmen concrete — and all of it came ashore inside "Container 19" at Filipstad. Ask dock foreman Svein Smuge about Container 19!',{unlock:'container19',skill:['signal',4]}],
     svarthumor:['Yousef Hadaoui filmed a Svart Humor hidden-camera segment right outside our Grønland station — half the patrol laughed so hard they missed Børre’s courier rolling past!',{honor:3,skill:['street',3]}],
     brage:['Half of Grønland basement thinks Monica Goksøyr’s Brage psychologist is Lars Dehli on Wolfgang Wee; the older detectives swear the 35mm darkroom eye is ex-Dagbladet photographer Richard Eriksen. Either way, Chapter 4 nails a Fjordvask suit!',{unlock:'kapittel4',skill:['street',3]}],
     portrettet:['Richard Eriksen shot gritty 1990s Oslo street portraits for Dagbladet before becoming a psychologist at Ullevål — if he photographed young Kjell T. Ring back then, Tjuvholmen has double reason to sweat.',{skill:['signal',4]}],
-    gullkronikk:['Ronja Ravn trading a night on St. Hanshaugen for Sturla Haugsgjerd’s gold pen? Dirty politics, sure — but that op-ed forced Løvebakken off our backs in one morning.',{skill:['street',3]}],
-    imsi:['Our basement IMSI-catcher locks onto stationary burners fast, unless someone dives into Operatunnelen or runs a 49.4 MHz dazzler from Ronja Ravn.',{unlock:'frekvens49',skill:['signal',4]}],
+    gullkronikk:['Hannah Bull Thorvik trading a night on St. Hanshaugen for Sturla Haugsgjerd’s gold pen? Dirty politics, sure — but that bygda Zoe Barnes forced Løvebakken off our backs in one morning.',{skill:['street',3]}],
+    imsi:['Our basement IMSI-catcher locks onto stationary burners fast, unless someone dives into Operatunnelen or runs a 49.4 MHz dazzler from Hannah Bull Thorvik.',{unlock:'frekvens49',skill:['signal',4]}],
     lovebakken:['Every time Project Cross gets close to Tjuvholmen, a committee whip on Løvebakken freezes our budget through Deputy Chief Henlegg.',{unlock:'signet',skill:['street',3]}],
     code501:['KingSkurkOne robs syndicates, never working people — and when Sindre Snusk framed an innocent dockworker, SkurkOne testified in open court.',{honor:4,skill:['street',3]}],
     rakeesh:['An honourable operator in Oslo after dark? Keep civilians safe, stand by Jordal’s kids and expose the top floor — you’d be the closest thing Grønland has to a Paladin.',{honor:4}]},
@@ -156,9 +201,11 @@ const LINES={
     container19:['You heard about Container 19? Kjell T. Ring promised it was machinery — it was shrink-wrapped cash pallets. Here is the union emergency stash (+35 000 kr) so you expose Ring, not my dock crew!',{drop:['container19_stash',35000,-1715,85,'Filipstad Crane Union Stash'],honor:8,skill:['stealth',4]}],
     tjuvholmen:['Glass penthouses thirty metres from where we welded ship hulls in the eighties. Ask Preben «Pastell» who financed the first quay.',{unlock:'nmt86',skill:['street',2]}]},
   ronja:{
-    lovebakken:['Frank Løvebakken taps his gold signet ring twice before burying a minister. I planted a mic under his limousine and pulled the raw "Signet-Ring Recording"!',{unlock:'signet',skill:['signal',5]}],
-    toiletbrush:['Sturla Haugsgjerd talks about street reciprocity — when I needed a front-page op-ed lethal enough to gut Løvebakken’s committee vote, I put Sturla’s famous gold pen to work myself.',{unlock:'gullkronikk',skill:['street',4]}],
-    gullkronikk:['Power isn’t won by polite press releases. I traded one night on St. Hanshaugen for a front-page gold op-ed from Sturla Haugsgjerd’s gold pen — and Frank Løvebakken’s harbour bill died before breakfast. The unredacted draft is still cached at St. Hanshaugen.',{drop:['gullkronikk_draft',30000,-548,1872,'St. Hanshaugen Gold Op-Ed Draft'],skill:['street',5]}],
+    lovebakken:['Sturla Haugsgjerd found me at a local paper out in småbyen, and Oslo’s elite still thinks I’m harmless. Frank Løvebakken taps his gold signet ring twice before burying a minister — I planted a mic under his limousine and pulled the raw "Signet-Ring Recording"!',{unlock:'signet',skill:['signal',5]}],
+    toiletbrush:['Sturla Haugsgjerd talks about street reciprocity — he’s the one who discovered me in småbyen, and when I needed a front-page op-ed lethal enough to gut Løvebakken’s vote, I put his famous gold pen to work.',{unlock:'gullkronikk',skill:['street',4]}],
+    gullkronikk:['A girl from bygda doesn’t conquer Oslo with polite press releases. I traded one night on St. Hanshaugen for a front-page gold op-ed from Sturla Haugsgjerd’s gold pen — and Frank Løvebakken’s harbour bill died before breakfast. The unredacted draft is still cached at St. Hanshaugen.',{drop:['gullkronikk_draft',30000,-548,1872,'St. Hanshaugen Gold Op-Ed Draft'],skill:['street',5]}],
+    mdma:['Gaute Drevdal on Torggata, Sturla Haugsgjerd on St. Hanshaugen, and that acclaimed novelist up on Waldemar Thranes gate — all three push MDMA across the table at 03:00. Whether I swallow it for the rush or palm it stone-cold sober is my call.',{unlock:'mdma',skill:['street',5]}],
+    anneholt:['Want instant fame in Norway? Don’t wait ten years in Akersgata’s copy pool — book ten minutes with crime queen and ex-Justice Minister Anne Holt at Litteraturhuset and turn a polite portrait into a merciless revolver interview!',{unlock:'anneholt',skill:['street',5]}],
     brage:['I scraped both leads in Monica Goksøyr’s Brage book: the podcast quotes scream Lars Dehli on Wolfgang Wee, while the 35mm Leica metadata points straight at ex-Dagbladet photographer Richard Eriksen! And Chapter 4’s patient rode Oslo Plaza’s lift at 23:40.',{unlock:'kapittel4',skill:['signal',4]}],
     portrettet:['Look at Goksøyr’s "Portrettet" motif: silver-gelatin darkroom trays AND clinical psychology notes. That’s why nobody can tell where Richard Eriksen ends and Lars Dehli begins.',{skill:['signal',4]}],
     signet:['Confront Frank Løvebakken or Lasse Bestikk with the Signet-Ring Recording — watch how fast they pull undercover patrols off the west side.',{skill:['signal',3]}],
@@ -168,7 +215,7 @@ const LINES={
   frank:{
     lovebakken:['Legislation is sausage and harbour concrete. My committee keeps Oslo competitive — don’t confuse cynical gossip with statecraft.',{skill:['street',3]}],
     brage:['Literary prizes at Litteraturhuset do not concern Løvebakken… though I did ask Peder Paragraf whether that psychologist is Lars Dehli or Richard Eriksen, and who rode Oslo Plaza’s glass elevator.',{skill:['street',3]}],
-    gullkronikk:['*Slams morning paper onto the railing.* That venomous gold op-ed had Sturla Haugsgjerd’s prose and Ronja Ravn’s stolen committee figures! Half my caucus fled — I already told Henlegg to pull back half the patrols!',{heatHalf:true,skill:['street',5]}],
+    gullkronikk:['*Slams morning paper onto the railing.* That venomous gold op-ed had Sturla Haugsgjerd’s prose and Hannah Bull Thorvik’s stolen committee figures! Half my caucus fled — I already told Henlegg to pull back half the patrols!',{heatHalf:true,skill:['street',5]}],
     signet:['*Freezes, hand over his gold signet ring.* Turn that dead-man server off! Fine — I am calling Aslak Henlegg right now to stand down half the district surveillance across Oslo!',{heatHalf:true,skill:['street',6]}],
     tjuvholmen:['Kjell T. Ring is a respected donor to urban culture. How Fjordvask accounts for feeder containers is Peder Paragraf’s headache, not mine.',{guardStreet:25,unlock:'container19',skill:['street',3]}]},
   lasse:{
@@ -176,11 +223,12 @@ const LINES={
     brage:['Have you read Monica Goksøyr’s book?! Half of City Hall says the psychologist is Lars Dehli from Wolfgang Wee and the other half says Richard Eriksen from Dagbladet — and everyone is staring at me!',{unlock:'kapittel4',skill:['street',3]}],
     kapittel4:['*Clutches collar.* It was ONE exposure session at Oslo Plaza for harmless vertigo! I never mentioned Fjordvask zoning! Please — I’ll tell Henlegg to cut district patrols in half if you keep my name out of Akersgata!',{heatHalf:true,skill:['street',4]}],
     portrettet:['Wait — if Richard Eriksen also still has old Dagbladet reception photos from the nineties, tell Peder Paragraf to buy the negatives too!',{skill:['street',3]}],
-    signet:['Ronja has Frank and me on tape at Theatercaféen?! Please — take 30 000 kr from my campaign tin and don’t hand that file to Kjetil Østli!',{drop:['lasse_tin',30000,-675,-95,'City Hall Campaign Tin'],heatHalf:true,skill:['street',4]}]},
+    signet:['Hannah Bull Thorvik has Frank and me on tape at Theatercaféen?! Please — take 30 000 kr from my campaign tin and don’t hand that file to Kjetil Østli!',{drop:['lasse_tin',30000,-675,-95,'City Hall Campaign Tin'],heatHalf:true,skill:['street',4]}]},
   omar:{
     code501:['A man has got to have a code. Never touch working people, never let sixteen-year-olds take a fall, and strip every armoured van Kjell T. Ring rolls out.',{honor:6,unlock:'rakeesh',skill:['stealth',4]}],
     svarthumor:['Yousef Hadaoui from Bøler? Man walks onto Grønland Torg with a microphone and makes everyone smile while exposing every prejudice in town. Respect.',{honor:3,skill:['street',3]}],
-    gullkronikk:['Politicians and hackers trading bedsheets for newspaper columns on St. Hanshaugen? Out here on Vaterland we keep it simpler: stick to the 501 Code.',{honor:2,skill:['street',3]}],
+    nattings:['Even the 501 crew laughs when Yousef rolls down Vaterland asking for one little nattings on credit — nobody has the heart to collect from Bøler’s funniest man.',{skill:['street',3]}],
+    gullkronikk:['Politicians and ambitious reporters trading bedsheets for newspaper columns on St. Hanshaugen? Out here on Vaterland we keep it simpler: stick to the 501 Code.',{honor:2,skill:['street',3]}],
     guild:['Need a quiet fence in Vaterland Alley? Knock twice under the chalk bird behind Brugata and say "Crow Silver" — Kråka respects the 501 Code.',{unlock:'krakesolv',skill:['stealth',4]}],
     jordal_kids:['Jørgen «Jordal» keeps the gym lights on so kids throw hooks instead of running Sindre’s packages. Back Jørgen up and your name rings clean on every block.',{honor:5,skill:['street',3]}],
     rakeesh:['In the old tales they called a fighter with an unbreakable code a Paladin. Out here by Akerselva we call him Nattevakten — earn 85 Honor without hurting civilians and the title is yours.',{honor:5}]},
@@ -190,6 +238,7 @@ const LINES={
     guild:['Back in my Tveita wheelman days we fenced tools through Kråka’s cellar in Vaterland Alley. Password was always "Crow Silver".',{unlock:'krakesolv',skill:['stealth',3]}]},
   ari:{
     jordal_kids:['Jørgen sends the kids up from Jordal to our Markveien booth so they lay down bars instead of carrying burners. Real Løkka solidarity.',{honor:5,skill:['street',3]}],
+    nattings:['Every studio night in Markveien 32, Yousef pops his head into the booth: "Got a tiny nattings on tab till Friday?" Man’s krita ledger stretches from Løkka to Blindern!',{skill:['street',3]}],
     brage:['Monica Goksøyr bumps gangster rap in her headphones before going on stage at Litteraturhuset — respect! Whether her psychologist is Lars Dehli or Richard Eriksen, Tjuvholmen suits are sweating.',{honor:3,skill:['street',3]}],
     code501:['We all stood at that crossroad on Løkka and had "the choice to walk away". Sindre Snusk chose extortion; we chose the mic and kept our hands clean.',{honor:5,skill:['street',3]}],
     guild:['Night crew down in Vaterland Alley still trades clean studio hardware and lockpicks under the chalk raven — whisper "Crow Silver".',{unlock:'krakesolv',skill:['stealth',3]}],
@@ -198,18 +247,22 @@ const LINES={
     akersgata05:['Rotary presses roll at 05:00 sharp in Akersgata 55. Aslak Nore has West-End shipping diaries, while I have Tveita getaway drivers and Spaner’s basement logs!',{skill:['street',4]}],
     brage:['Podcast listeners swear Monica Goksøyr’s Brage psychologist is Lars Dehli from Wolfgang Wee, but old Akersgata hands recognize a 35mm darkroom eye: ex-Dagbladet photographer turned psychologist Richard Eriksen!',{unlock:'portrettet',skill:['street',4]}],
     portrettet:['Richard Eriksen shot culture and night portraits for Dagbladet before he swapped the Leica for clinical psychology at Ullevål — put that next to Goksøyr’s "Portrettet" and Dehli’s "Illegal praksis", and you have the sharpest mystery in Oslo!',{unlock:'kapittel4',skill:['street',4]}],
-    gullkronikk:['When that op-ed landed on the night desk at 04:52, every metaphor screamed Sturla Haugsgjerd’s gold pen — while every budget number came straight off Ronja Ravn’s ThinkPad!',{skill:['street',4]}],
-    frekvens49:['Back during the Munch robbery in "Politi og røver", the alarm relay had a 49.4 MHz blind spot — Ronja Ravn says half of Sentrum still uses the same box!',{unlock:'frekvens49',skill:['signal',4]}],
+    gullkronikk:['When that op-ed landed on the night desk at 04:52, every metaphor screamed Sturla Haugsgjerd’s gold pen — while every budget number came straight off his bygda discovery Hannah Bull Thorvik’s ThinkPad!',{skill:['street',4]}],
+    anneholt:['Nobody in Akersgata had ever seen Anne Holt ambushed like that! Hannah Bull Thorvik walked in looking like a shy intern from bygda and fired revolver questions straight out of House of Cards!',{unlock:'anneholt',skill:['street',4]}],
+    nattings:['When Sturla’s 04:55 manuscript arrived smelling faintly of Moroccan hash, half the night desk knew Yousef Hadaoui had paid Sturla’s gold pen in unpaid Grønland nattings!',{unlock:'gullkronikk',skill:['street',4]}],
+    frekvens49:['Back during the Munch robbery in "Politi og røver", the alarm relay had a 49.4 MHz blind spot — Hannah Bull Thorvik says half of Sentrum still uses the same box!',{unlock:'frekvens49',skill:['signal',4]}],
     container19:['Container 19 is the missing link between Børre’s east-side kiosks and Kjell T. Ring’s Tjuvholmen concrete. Get Svein Smuge on the record!',{unlock:'container19',skill:['street',3]}]},
   nore:{
     akersgata05:['Østli writes brilliant street reportage, no question — but power in Oslo sits in old Bygdøy shipping trusts and quiet dinners behind Akershus Fortress.',{unlock:'panama86',skill:['street',4]}],
     brage:['Theatercaféen is split right down the middle: the podcast crowd bets on Lars Dehli from Wolfgang Wee, while the literary tables whisper about ex-Dagbladet photographer Richard Eriksen. Meanwhile Tjuvholmen dreads Chapter 4.',{unlock:'portrettet',skill:['street',4]}],
     portrettet:['A Dagbladet photographer who retrained as a hospital psychologist versus a punk-rock cognitive therapist on Wolfgang Wee — Monica Goksøyr braided Oslo’s chattering classes into one perfect trap.',{unlock:'kapittel4',skill:['street',4]}],
-    gullkronikk:['Zoe Barnes meets St. Hanshaugen! Everyone at Theatercaféen knows Ronja Ravn traded a night with Sturla Haugsgjerd for that gold op-ed — and honestly, it’s the sharpest prose printed in Oslo all year.',{skill:['street',4]}],
+    gullkronikk:['Zoe Barnes from bygda meets St. Hanshaugen! Everyone at Theatercaféen knows Sturla Haugsgjerd brought Hannah Bull Thorvik to Oslo — and that she traded a night with him for the sharpest op-ed printed all year.',{skill:['street',4]}],
+    anneholt:['Theatercaféen spilled its espresso over Hannah Bull Thorvik’s revolver interview with Anne Holt! Attacking Norway’s crime queen and ex-Justice Minister on page one is instant Oslo immortality.',{unlock:'anneholt',skill:['street',4]}],
     panama86:['Svartskjær Panama ’86! That matches the Falck-style shipping register I found at Rederhaugen — Preben «Pastell» set up Ring’s seed capital in June 1986!',{skill:['street',4]}],
     lovebakken:['Follow Frank Løvebakken’s harbour caucus from Theatercaféen to Tjuvholmen — only a gold op-ed from Sturla’s pen or a signet-ring tape could crack that wall.',{unlock:'gullkronikk',skill:['street',3]}]},
   borre:{
     fjordvask:['I take all the street heat on Grønland while Kjell T. Ring skims twenty percent at Tjuvholmen and calls it "urban development". Ask Svein about Container 19!',{unlock:'container19',skill:['street',4]}],
+    nattings:['Yousef Hadaoui owes half of Grønland for midnight nattings! Man walks up smiling with an NRK mic, says "sett det på krita, bror", and walks off with my best Moroccan!',{skill:['street',4]}],
     imsi:['Swap SIM cards every forty-eight hours and never talk stationary — Spaner’s scanner van triangulates slow drivers in ninety seconds.',{skill:['signal',3]}],
     guild:['Vaterland Alley behind Brugata — iron cellar door, chalk raven, password "Crow Silver". Don’t tell Sindre Snusk.',{unlock:'krakesolv',skill:['stealth',4]}]},
   ring:{
@@ -227,29 +280,115 @@ const LINES={
     toiletbrush:['If a guy in a safehouse can’t even use a 29-krone toilet brush, how do I trust him when Kari Spaner kicks the door in?! Standards matter!',{skill:['street',4]}]},
   kraka:{
     krakesolv:['The chalk raven opens for those who know the old Shapeir ways. Fence your briefcases, pick up a 49.4 MHz dazzler or master lockpicks, and keep patrols blind.',{skill:['stealth',4]}],
-    frekvens49:['Ronja tuned our 49.4 MHz Signal Dazzler herself — carry it into any Oslo Heist briefing to spoof dispatch and shave a full wanted star off the alarm!',{skill:['signal',4]}],
+    frekvens49:['Hannah Bull Thorvik tuned our 49.4 MHz Signal Dazzler herself — carry it into any Oslo Heist briefing to spoof dispatch and shave a full wanted star off the alarm!',{skill:['signal',4]}],
     rakeesh:['Thieves and Paladins rarely share a cellar, yet out here against Sindre Snusk and Kjell T. Ring, even the Night Guild respects the 501 Oath. Fund Jørgen’s boxing kids if you seek true Honor.',{honor:5,skill:['street',3]}]},
   monica:{
     brage:['*Smiles calmly.* Half of Litteraturhuset swears my celebrity psychologist is Lars Dehli from Wolfgang Wee, and the other half swears it’s ex-Dagbladet photographer Richard Eriksen. Funny thing is, Peder Paragraf isn’t suing over the psychologist — he’s sweating over "Chapter 4".',{unlock:'kapittel4',honor:4,skill:['street',5]}],
     kapittel4:['I’m a jurist in state service by day; every sentence in Chapter 4 is legally bulletproof. Whether you chase Lars Dehli’s glass lift at Oslo Plaza or Richard Eriksen’s 35mm "Portrait" trail, watch out for Paragraf’s couriers at Sehesteds plass!',{unlock:'portrettet',skill:['stealth',4]}],
     portrettet:['A psychologist who once shot 35mm portraits for Dagbladet, or a punk vocalist holding court on Wolfgang Wee? If I told you whether it’s Richard Eriksen or Lars Dehli, half of Oslo would stop buying the book!',{skill:['street',4]}],
-    gullkronikk:['A hacker trading sex on St. Hanshaugen for a sociologist’s gold pen to topple a parliamentary whip? Careful — you’re giving me chapters for my next Brage novel.',{skill:['street',4]}],
+    gullkronikk:['A small-town Zoe Barnes discovered by Sturla Haugsgjerd trading sex on St. Hanshaugen for his gold pen to topple a parliamentary whip? Careful — you’re giving me chapters for my next Brage novel.',{skill:['street',4]}],
+    anneholt:['Watching Hannah Bull Thorvik ambush Anne Holt at Litteraturhuset was like watching a highway pileup in slow motion — merciless revolver journalism, and overnight everybody in Norway knew Hannah’s name.',{unlock:'anneholt',skill:['street',4]}],
     akersgata05:['Aslak Nore reads my book like a West-End power map while Kjetil Østli checks darkroom credits from Dagbladet. Both of them almost missed the glass elevator.',{unlock:'kapittel4',skill:['street',3]}],
     lovebakken:['In state bureaucracy you follow statutes; in a key-novel you just hold up a mirror and watch Løvebakken flinch.',{skill:['street',3]}]},
   dehli:{
     brage:['*Laughs by the Plaza glass lift.* Charisma beats competence every single time, as I told Wolfgang! Half of Oslo swears Monica Goksøyr wrote about me, and the other half swears it’s my colleague Richard Eriksen from his Dagbladet photographer days — let the thought-train roll past!',{unlock:'kapittel4',metacog:true,skill:['stealth',5]}],
     kapittel4:['Professional secrecy is sacred, even when a sweating Tjuvholmen suit panics at floor twenty-eight of Oslo Plaza’s glass lift! Don’t fight panic thoughts — detach, cut your headlights (L), and watch your pulse stay flat.',{unlock:'portrettet',metacog:true,honor:4,skill:['stealth',4]}],
     portrettet:['Richard Eriksen traded a 35mm Dagbladet press camera for clinical psychology at Ullevål, while I juggle punk vocals, "Illegal praksis" and Wolfgang Wee. No wonder Oslo can’t tell whose couch is in Monica’s novel!',{metacog:true,skill:['street',4]}],
+    kulturprofilen:['Every culture clique in Oslo preached ethics at 19:00 and stood in line outside Gaute Drevdal’s velvet rope at 01:30 — until Tinghuset read the guestlist aloud!',{skill:['street',4]}],
+    nattings:['Scoring nattings on credit from half of Oslo and trading it to Sturla Haugsgjerd for a front-page op-ed? Zero rumination, pure social audacity — Wolfgang would laugh for an hour!',{skill:['street',4]}],
     toiletbrush:['Sturla and Harald Eia love over-analysing street norms! In metacognitive therapy we keep it simple: stop ruminating for three hours and step into the glass elevator.',{metacog:true,skill:['street',3]}],
-    tjuvholmen:['I talked on Wolfgang Wee Uncut for three hours about high-functioning boardroom psychopaths and sigma brokers — half of Tjuvholmen assumed it was a personal portrait!',{unlock:'kapittel4',skill:['street',4]}]}};
+    tjuvholmen:['I talked on Wolfgang Wee Uncut for three hours about high-functioning boardroom psychopaths and sigma brokers — half of Tjuvholmen assumed it was a personal portrait!',{unlock:'kapittel4',skill:['street',4]}]},
+  drevdal:{
+    kulturprofilen:['For years Akersgata printed "Kulturprofilen" in blacked-out type while editors, celebrities and advisors quietly deleted their selfies from my Torggata openings. Funny how fast Oslo’s inner circle develops amnesia when Tinghuset calls.',{unlock:'akersgata05',skill:['street',5]}],
+    tjuvholmen:['Kjell T. Ring’s fixers paid cash for private backroom tables off Youngstorget to court City Hall advisors — and forgot a 32 000 kr envelope in the coat-check safe when the raid hit!',{drop:['vip_backroom',32000,18,735,'Youngstorget VIP Coat-Check Safe'],unlock:'signet',skill:['street',5]}],
+    akersgata05:['Every desk editor in Akersgata debated press ethics by day after years of chasing free drinks on my festival lists by night. Ask Kjetil Østli or Aslak Nore who lobbied hardest to keep those guestbooks sealed.',{skill:['street',4]}],
+    brage:['Monica Goksøyr didn’t even need my old club Polaroids — one key-novel at Litteraturhuset and half the cultural elite started calling Peder Paragraf before breakfast!',{unlock:'kapittel4',skill:['street',4]}],
+    lovebakken:['Frank Løvebakken’s junior advisors loved VIP wristbands at Youngstorget right up until Hannah Bull Thorvik started scraping their late-night taxi receipts.',{unlock:'signet',skill:['signal',3]}],
+    mdma:['After 02:30 in my Torggata loft, pink MDMA capsules separated the tourists from the insiders — though Hannah Bull Thorvik is the only small-town reporter cold enough to keep her recorder running.',{unlock:'mdma',skill:['street',4]}],
+    nattings:['Yousef Hadaoui walked straight past my bouncer with an NRK microphone, smiled, and put backstage hash on a "Svart Humor cultural grant tab"! Nobody hustles Oslo cleaner.',{skill:['street',4]}],
+    guild:['When bank accounts freeze and every front door on Torggata knows your face, only Kråka’s cellar in Vaterland Alley still trades in cash — whisper "Crow Silver".',{unlock:'krakesolv',skill:['stealth',4]}]},
+  forfatter:{
+    mdma:['Pure St. Hanshaugen crystal MDMA on a Penguin paperback! Sturla Haugsgjerd brought his bygda protégée Hannah Bull Thorvik up to my Waldemar Thranes gate loft at 03:00 — half my guests melted into the sofa while she eyed every cabinet minister’s text message!',{unlock:'mdma',skill:['street',5]}],
+    brage:['Everyone at Gyldendal and Oktober knows Monica Goksøyr fused Lars Dehli’s podcast swagger with Richard Eriksen’s 35mm darkroom gaze — while Chapter 4’s terrified patient funded half of Tjuvholmen!',{unlock:'kapittel4',skill:['street',4]}],
+    gullkronikk:['Sturla lives three blocks down St. Hanshaugen from me! He found Hannah Bull Thorvik in a small-town paper, brought her to Oslo, and wrote that devastating 05:00 op-ed for her before dawn.',{unlock:'gullkronikk',skill:['street',4]}],
+    kulturprofilen:['Half of St. Hanshaugen’s literary salons used to spill down to Gaute Drevdal’s Youngstorget VIP room at 02:00 — now everyone edits those nights out of their memoirs.',{skill:['street',4]}],
+    anneholt:['Ambushing Anne Holt in a revolver interview?! Every novelist on St. Hanshaugen secretly envies Hannah Bull Thorvik’s nerve — instant national fame before her twenty-fifth birthday!',{unlock:'anneholt',skill:['street',4]}],
+    nattings:['Yousef Hadaoui rang my doorbell on Waldemar Thranes gate at 01:40, declined the wine, and put Moroccan nattings on a "St. Hanshaugen literary fellowship tab"!',{skill:['street',3]}]},
+  holt:{
+    anneholt:['*Fixes you with a former Justice Minister’s stare.* Ten minutes into what was billed as a harmless literary portrait, Sturla’s young discovery Hannah Bull Thorvik pulled out revolver questions sharp enough to draw blood! Ruthless — and by 08:00 every screen in Norway carried her name.',{unlock:'anneholt',skill:['street',5]}],
+    lovebakken:['I sat in the cabinet and ran the Ministry of Justice long enough to recognize Frank Løvebakken’s tricks: whenever a harbour clause gets buried at 02:00, follow the money down to Filipstad’s Container 19.',{unlock:'container19',skill:['street',4]}],
+    brage:['Monica Goksøyr is a fellow jurist — she knows exactly where libel law stops and lethal psychological portraiture begins, whether the model is Lars Dehli or Richard Eriksen.',{honor:3,skill:['street',4]}],
+    bhatti:['As a former Minister of Justice, hearing that Aslak Henlegg is blackmailing Chief Editor Vibeke Vika with an old sealed PST wiretap on Arfan Bhatti makes my blood boil — expose Police Command!',{honor:4,skill:['street',4]}],
+    akersgata05:['Forty million crime readers want tidy endings; Akersgata 55 at 05:00 is pure power, deadlines and ambushes.',{skill:['street',3]}],
+    fjordvask:['Shell companies on Tjuvholmen washing Grønland cash are straight out of a Hanne Wilhelmsen plot — ask Kari Spaner about Filipstad.',{unlock:'container19',skill:['street',4]}]}};
+
+Object.assign(LINES.peder,{kulturprofilen:['Marathon weeks in Oslo Courthouse and Borgarting! Half of Oslo’s cultural establishment prayed my cross-examinations would keep their own afterparty texts out of the court transcript.',{skill:['street',4]}]});
+Object.assign(LINES.ostli,{kulturprofilen:['Years of anonymized "Kulturprofilen" headlines exposed Akersgata’s own blind spot — too many culture-desk regulars had stood in the exact same VIP queue off Youngstorget.',{skill:['street',4]}]});
+Object.assign(LINES.nore,{kulturprofilen:['From Youngstorget clubs to Frogner lofts: the "Kulturprofilen" trials tore the velvet curtain right off Oslo’s cultural middlemen — and made Tjuvholmen sponsors scrub their guestlists overnight.',{skill:['street',4]}]});
+Object.assign(LINES.monica,{kulturprofilen:['As a jurist you read the Borgarting transcripts; as an author you watch how fast Oslo’s cultural elite pretends they never knew who held the velvet rope.',{honor:4,skill:['street',4]}]});
+Object.assign(LINES.ari,{kulturprofilen:['We keep Løkka and Parkteatret clean — zero predatory VIP backrooms on our watch. Music in front, doors open, everybody safe.',{honor:4,skill:['street',3]}]});
+Object.assign(LINES.omar,{kulturprofilen:['501 Code is crystal clear on velvet-rope creeps: protect ordinary people on a night out, never let rich sponsors hide behind bouncers.',{honor:5,skill:['street',3]}]});
+Object.assign(LINES.kari,{kulturprofilen:['Half our witness list in the "Kulturprofilen" files overlapped with Tjuvholmen VIP launches — amazing how many powerful guests suddenly "left before midnight".',{skill:['signal',3]}]});
+Object.assign(LINES.yousef,{kulturprofilen:['Everyone in cultural Oslo claimed they "barely knew Kulturprofilen" the second the court case dropped — point a hidden mic at a festival bar and watch twenty influencers sprint for the exit!',{honor:3,skill:['street',4]}]});
+
+Object.assign(LINES.sturla,{gullkarriere:['Wait — Morgenbladet offered Hannah a Friday commentator column AND a Sehesteds plass publisher offered her a 90 000 kr book advance off MY St. Hanshaugen prose?! I found her in småbyen and now she outranks me — I expect an anonymous thank-you on page 240!',{skill:['street',5]}]});
+Object.assign(LINES.ronja,{gullkarriere:['By 08:00 my burner wouldn’t stop vibrating: Morgenbladet wants me as a weekly Friday commentator, while Sehesteds plass is waving a 90 000 kr book advance and a Litteraturhuset launch. Not bad for a girl Sturla pulled out of bygda.',{skill:['street',5]}]});
+Object.assign(LINES.monica,{gullkarriere:['Morgenbladet gives you weekly bullets every Friday; a Sehesteds plass hardcover gives you a jurist-proof shield and a stage at Litteraturhuset. Choose carefully — Oslo’s cultural elite worships anyone they’re slightly afraid of.',{honor:3,skill:['street',4]}]});
+Object.assign(LINES.ostli,{gullkarriere:['Morgenbladet’s culture editor thinks a young reporter straight from bygda suddenly writes like a French essayist, while Sehesteds plass smells a bestseller! Only Akersgata’s night desk noticed Sturla Haugsgjerd’s semicolon habit.',{skill:['street',4]}]});
+Object.assign(LINES.nore,{gullkarriere:['At Theatercaféen they’re taking bets on whether Hannah signs with Morgenbladet or takes the Sehesteds plass book advance. Nothing launders a St. Hanshaugen scandal faster in Oslo than a literary debut!',{skill:['street',4]}]});
+Object.assign(LINES.frank,{gullkarriere:['*Pinches bridge of nose.* First she torpedoes my harbour clause at 05:00, and by noon she’s choosing between a Morgenbladet column and a Sehesteds plass book contract?! Tell Henlegg not to touch her — arresting a columnist is political suicide!',{heatHalf:true,skill:['street',4]}]});
+Object.assign(LINES.peder,{gullkarriere:['If Hannah Bull Thorvik signs with Morgenbladet she gets a press card; if she signs at Sehesteds plass she gets the publishing house’s own anti-censorship counsel! Either way my injunctions are dead on arrival!',{skill:['street',4]}]});
+
+Object.assign(LINES.yousef,{yousefgigs:['Every time Sturla smokes my krita-nattings and writes a 05:00 Akersgata op-ed under my name, my phone explodes: Kulturministeren wants a photo-op, Fotballforbundet wants a TV series at Ullevaal, and Nammo waves huge MC checks! Only catch? I’m stuck driving a tiny VW e-Up! with 2 km winter range!',{skill:['street',5]}]});
+Object.assign(LINES.sturla,{yousefgigs:['Yousef keeps rolling up to St. Hanshaugen in a silent VW e-Up! with 14% battery, plugs an orange extension cord into the street-lamp, feeds me fresh krita-nattings, and cashes my op-eds in with Kulturministeren, Fotballforbundet AND Nammo! Pure sociological genius!',{skill:['street',5]}]});
+Object.assign(LINES.omar,{yousefgigs:['Milking Fotballforbundet and Kulturministeren off Sturla’s hash-fuelled essays is comedy gold — just watch that Nammo defence-gala money, brother, weapons-industry checks cost real street Honor! And charge that little VW e-Up! before Ring 2!',{honor:3,skill:['street',4]}]});
+Object.assign(LINES.ari,{yousefgigs:['Yousef pulled up outside Markveien in a VW e-Up! blinking 9% battery right between a meeting with the Minister of Culture, an NFF shoot at Ullevaal and a Nammo MC gig! Nobody stacks Oslo checks wilder.',{skill:['street',4]}]});
+Object.assign(LINES.monica,{yousefgigs:['Shuttling in a short-range VW e-Up! between Kulturministeren’s canapés, an NFF inclusion series and Nammo’s defence gala — all off hash-fuelled op-eds ghostwritten by Sturla Haugsgjerd? Not even a satirist could invent modern Norway better.',{honor:3,skill:['street',4]}]});
+Object.assign(LINES.ostli,{yousefgigs:['Every time Yousef drops off another hash-scented Sturla op-ed in that tiny VW e-Up! at 04:58, Kulturdepartementet, Ullevaal Stadion and Nammo’s PR team start outbidding each other by 08:30!',{skill:['street',4]}]});
+Object.assign(LINES.frank,{yousefgigs:['*Rubs temples.* How is Yousef Hadaoui shaking hands with the Minister of Culture at 10:00, pitching a TV series to NFF at 13:00, and hosting a Nammo defence dinner at 19:00 — while driving around Oslo in an out-of-charge VW e-Up!?!',{skill:['street',4]}]});
+
+Object.assign(LINES.drevdal,{djjobb:['Hannah Bull Thorvik spins the darkest industrial techno on Torggata! She came up to my loft after closing, we struck an understanding, and I gave her the 02:30 resident VIP DJ slot — half of Tjuvholmen dances right in front of her mixer!',{skill:['street',5]}]});
+Object.assign(LINES.ronja,{djjobb:['Gaute Drevdal thought he was trading a resident Youngstorget DJ slot for a night in his Torggata loft with an eager girl from bygda. He never looked under the Pioneer mixer — my packet-sniffer scrapes every Tjuvholmen and Løvebakken phone in his VIP room while I collect 10 000 kr a minute.',{skill:['signal',5]}]});
+Object.assign(LINES.sturla,{djjobb:['Wait — Hannah ALSO traded a night in Gaute Drevdal’s Torggata loft for a Youngstorget VIP DJ residency?! Here I thought St. Hanshaugen was special! Though wiring a packet-sniffer under Gaute’s DJ mixer is cold-blooded Zoe Barnes brilliance.',{skill:['street',5]}]});
+Object.assign(LINES.ari,{djjobb:['Man, Hannah taking a resident DJ slot through Gaute Drevdal’s Torggata backroom left a bad taste on Løkka — even if she only did it to bug every Tjuvholmen broker in his VIP booth.',{honor:3,skill:['street',4]}]});
+Object.assign(LINES.omar,{djjobb:['Sliding behind Gaute Drevdal’s velvet rope to bug his VIP mixer? Ice-cold spy craft, sure — just don’t lose your soul chasing dirty Torggata shortcuts.',{honor:3,skill:['stealth',4]}]});
+Object.assign(LINES.monica,{djjobb:['First Sturla Haugsgjerd’s gold pen on St. Hanshaugen, now Gaute Drevdal’s Youngstorget DJ booth with a Wi-Fi sniffer taped under the turntable? Hannah Bull Thorvik treats Oslo’s aging culture men like unlocked routers.',{skill:['street',4]}]});
+Object.assign(LINES.ostli,{djjobb:['Gaute brags all over Torggata that he "discovered" Oslo’s hottest underground techno DJ — completely oblivious that Hannah Bull Thorvik is harvesting every VIP phone on his guestlist from behind the decks!',{skill:['signal',4]}]});
+Object.assign(LINES.peder,{djjobb:['*Groans.* Who put Hannah Bull Thorvik behind the turntables in Gaute Drevdal’s VIP room?! Half my Tjuvholmen clients connected to the club Wi-Fi within three metres of her DJ mixer!',{skill:['street',4]}]});
+
+LINES.vibeke={
+  bhatti:['*Closes the glass office door on the 5th floor.* Yes, I had a relationship with Arfan Bhatti years ago while working the crime beat — and PST caught us on a surveillance wiretap. I told the board it was deep-cover source work and survived. Now Deputy Chief Henlegg thinks he can wave that old tape to kill our Fjordvask front page? Not on my watch.',{skill:['street',5]}],
+  akersgata05:['I run the 05:00 rotary press in Akersgata 55. Østli brings street mud, Nore brings Bygdøy shipping ledgers, and I decide which minister or billionaire loses sleep at breakfast.',{skill:['street',4]}],
+  fjordvask:['Kjell T. Ring offered to buy three full-page wrap ads if Akersgata softened our Fjordvask coverage. I doubled Kjetil Østli’s investigative budget instead.',{unlock:'container19',honor:3,skill:['street',4]}],
+  brage:['Whether Monica Goksøyr’s psychologist is Lars Dehli or Richard Eriksen, her Brage book sold out three printings — and made Peder Paragraf threaten half of Akersgata with injunctions!',{unlock:'kapittel4',skill:['street',4]}],
+  kulturprofilen:['Every editor in Oslo swears they never stood in Gaute Drevdal’s VIP queue off Youngstorget — funny how many press passes turned up in his coat-check ledger.',{skill:['street',4]}],
+  gullkronikk:['When Sturla Haugsgjerd’s prose lands on my desk at 04:52 — whether brokered by his bygda protégée Hannah Bull Thorvik on St. Hanshaugen or fuelled by Yousef Hadaoui’s unpaid nattings — I clear page three and print every word.',{skill:['street',4]}],
+  anneholt:['Hannah Bull Thorvik’s revolver interview with Anne Holt gave VG its biggest morning surge all year! Ruthless bygda hunger beats polite Akersgata consensus every time.',{unlock:'anneholt',skill:['street',5]}],
+  nattings:['Yousef Hadaoui walked straight into my 5th-floor corner office with a Svart Humor microphone and somehow put backstage hash on Akersgata’s representation account!',{skill:['street',3]}]};
+Object.assign(LINES.ostli,{bhatti:['The whole crime desk froze the morning PST’s wiretap on Arfan Bhatti picked up Vibeke Vika whispering after midnight! She stared down the board, called it source cultivation, and still climbed straight to Chief Editor in Akersgata 55.',{skill:['street',5]}]});
+Object.assign(LINES.nore,{bhatti:['At Theatercaféen they still marvel at Vibeke Vika surviving her past affair with Arfan Bhatti. In Akersgata, a secret that explosive either destroys you at thirty or makes the board too terrified to touch you at forty-eight — unless Henlegg leaks the PST audio.',{skill:['street',4]}]});
+Object.assign(LINES.kari,{bhatti:['Deputy Chief Henlegg pulled a sealed copy of the old PST wiretap between Vibeke Vika and Arfan Bhatti from the basement vault! He’s using it to blackmail Akersgata 55 off Project Cross!',{skill:['signal',4]}]});
+Object.assign(LINES.aslak,{bhatti:['*Smiles bureaucratically.* Pure archival housekeeping! Though if Chief Editor Vibeke Vika insists on printing Fjordvask smears at 05:00, someone might accidentally leave that old Arfan Bhatti PST transcript on a rival desk…',{skill:['street',4]}]});
+Object.assign(LINES.peder,{bhatti:['A sitting Chief Editor in Akersgata 55 caught on an old PST wiretap in a romantic affair with Arfan Bhatti? Ultimate conflict-of-interest leverage! Take 34 000 kr from our press-monitoring fund outside Akersgata and keep us posted if she blinks!',{drop:['bhatti_press_box',34000,-420,290,'Akersgata Press Archive Drop'],skill:['street',5]}]});
+Object.assign(LINES.sturla,{bhatti:['Classic Oslo elite boundary-crossing! A rising Akersgata crime profile falls into a secret affair with Arfan Bhatti, gets caught on a PST wiretap, reframes it as fearless gonzo fieldwork, and becomes Chief Editor!',{skill:['street',4]}]});
+Object.assign(LINES.monica,{bhatti:['A powerful Akersgata Chief Editor haunted by a sealed PST wiretap from an old affair with Arfan Bhatti? Truth in Norwegian media is always wilder than anything I could put in a key-novel.',{honor:3,skill:['street',4]}]});
+Object.assign(LINES.drevdal,{bhatti:['Akersgata ran fifty righteous editorials about my VIP guestlists while their own Chief Editor Vibeke Vika had a sealed PST wiretap with Arfan Bhatti locked in a drawer! Welcome to moral Oslo.',{skill:['street',4]}]});
+Object.assign(LINES.yousef,{bhatti:['Wait — Chief Editor Vibeke Vika in Akersgata 55 had an affair with Arfan Bhatti back in the day, and PST caught the pillow talk on tape?! If I ask about that on Svart Humor, my VW e-Up! won’t make it out of Sentrum!',{skill:['street',4]}]});
+Object.assign(LINES.omar,{bhatti:['Police Command holding an old Bhatti wiretap over Akersgata’s Chief Editor just to protect Kjell T. Ring’s dirty harbour money? Dirty game on every floor.',{honor:3,skill:['street',3]}]});
+Object.assign(LINES.ronja,{bhatti:['I found the metadata hash on Henlegg’s server: an archived PST audio file tagged "V. Vika / A. Bhatti". Police Command has been sitting on it for years as an emergency kill-switch against Akersgata 55.',{skill:['signal',5]}]});
+Object.assign(LINES.frank,{bhatti:['*Taps signet ring.* Every institution in Oslo has a pressure point. For Akersgata 55, it happens to be an old PST cassette featuring Chief Editor Vibeke Vika and Arfan Bhatti.',{skill:['street',4]}]});
 
 // First-person greetings & overrides when playing as a named Oslo Noir persona
 const GREET_AS={
   ronja:{
-    sturla:'Ronja? It’s two in the morning and Frank Løvebakken chairs the harbour hearing at nine. You didn’t climb the stairs at St. Hanshaugen for sociology lectures.',
-    frank:'*Narrows eyes at Ronja.* Putting down the ThinkPad to face me in person, Ms. Ravn? Careful — Løvebakken eats idealists before breakfast.',
-    ostli:'Ronja! Rotary deadline is 05:00 — if you brought server logs or one of Sturla Haugsgjerd’s gold op-eds, the front page is yours.',
-    nore:'Ah, Ronja Ravn in the flesh. Theatercaféen is already buzzing about your midnight visits to St. Hanshaugen.'},
+    sturla:'Hannah! Ever since I discovered your byline out in that small-town paper, I knew Oslo wouldn’t see you coming. Frank Løvebakken chairs the harbour hearing at nine — and I saved pure MDMA beside my gold pen.',
+    drevdal:'Hannah Bull Thorvik behind my velvet rope? Small-town hunger looks dangerous in Oslo. My 02:30 VIP DJ booth — and pink MDMA upstairs in the Torggata loft — are waiting.',
+    forfatter:'Hannah Bull Thorvik! Sturla told half of St. Hanshaugen he discovered Oslo’s own Zoe Barnes out in bygda. Close the door — crystal MDMA is on the Penguin paperback in the study.',
+    holt:'*Looks over her glasses.* Hannah Bull Thorvik? Sturla Haugsgjerd’s ambitious young protégée from bygda. Ten minutes for your portrait — and don’t try turning this into a revolver ambush.',
+    frank:'*Narrows eyes at Hannah.* Putting down the ThinkPad to face me in person, Ms. Thorvik? Careful — Løvebakken eats small-town climbers before breakfast.',
+    ostli:'Hannah! Rotary deadline is 05:00 — whether you ambushed Anne Holt or brought one of Sturla Haugsgjerd’s gold op-eds, the front page is yours.',
+    vibeke:'Hannah Bull Thorvik! From a local bygda paper to detonating bombs across Løvebakken and Litteraturhuset — bring me blood before 05:00 and page one is yours.',
+    nore:'Ah, Hannah Bull Thorvik in the flesh. Theatercaféen is already buzzing about Sturla’s small-town prodigy and your midnight visits to St. Hanshaugen.'},
   omar:{
     jorgen:'SkurkOne! Kids just finished heavy-bag rounds — always good having the 501 Code watching our corner.',
     kraka:'The 501 Whistler himself! The chalk-raven cellar is always open to you without a password, KingSkurkOne.',
@@ -272,46 +411,132 @@ const GREET_AS={
   dehli:{
     monica:'Lars! Stepping out of Oslo Plaza’s glass lift to check if Chapter 4 is about you or Richard Eriksen?',
     lasse:'*Breathing into a paper bag.* Dr. Dehli! Tell me how to let the panic thought-train pass before Akersgata prints at 05:00!'},
+  drevdal:{
+    peder:'Gaute — keep your collar up on these courthouse steps; half of Akersgata’s photographers are still staked out across C. J. Hambros plass.',
+    ostli:'*Looks up sharply from his notebook.* Drevdal? Bold walking straight up to Akersgata 55 after dark — everything you say here goes on the record.',
+    ari:'Door’s closed to VIP backroom games on Løkka, Gaute — say what you came to say and move along.',
+    ring:'*Steps back into the shadow on the terrace.* Keep your distance from Tjuvholmen, Drevdal — my PR team scrubbed those festival photos years ago!'},
   ostli:{
     nore:'Kjetil! Chasing Tveita wheelmen all the way to Theatercaféen? Let’s see who locks the 05:00 front page tonight.',
     kari:'Kjetil — off the record only. Henlegg will have my badge if this Grønland log hits Aftenposten.'},
   sturla:{
-    ronja:'Sturla. Keep your voice low — Stortinget’s whip is still hunting whoever wrote that morning op-ed.',
+    ronja:'Sturla. Keep your voice low — you pulled me out of småbyen, don’t blow my cover under Stortinget T while the whip hunts that op-ed.',
     nore:'Sturla Haugsgjerd! Still serving Blindern professors and Akersgata editors whichever myth shines brightest?'},
   preben:{
     ring:'Preben, lower that four-kilo Simonsen NMT phone! 1986 was forty years ago!',
     nore:'Preben «Pastell»! Still wearing linen at midnight like June ’86 never ended on Aker Brygge.'},
   vibeke:{
+    aslak:'Chief Editor Vika! Before you print anything rash at 05:00, remember what turned up in our old PST wiretap archive…',
+    kari:'Vibeke — watch your back tonight. Henlegg pulled your old Arfan Bhatti PST file from the sealed vault to silence Akersgata.',
+    peder:'Chief Editor Vika! Surely a seasoned editor knows how damaging an old Arfan Bhatti wiretap transcript would be to Akersgata’s credibility?',
+    nore:'Vibeke! The night desk says Henlegg is waving your old Bhatti PST file — are we shredding his courier or owning it on page one?',
     frank:'*Bows slightly.* Chief Editor Vika! Surely Akersgata won’t run unverified harbour committee rumours at 05:00?',
     ostli:'Boss! Front-page layout is wide open — give the word and we roll the rotary presses at 05:00!'},
   astrid:{
     nore:'Astrid! When a Bygdøy shipping heiress drives out after midnight, even Tjuvholmen pays attention.',
-    ring:'Astrid! Tell your family board on Bygdøy that Fjordvask’s waterfront yields have never been stronger.'}};
+    ring:'Astrid! Tell your family board on Bygdøy that Fjordvask’s waterfront yields have never been stronger.'},
+  baby:{
+    preben:'Francesca «Baby» Husmann! Isn’t your father Overlege Husmann waiting at the Bygdøy summer gala — and why are you carrying a watermelon toward Løkka?!',
+    ari:'«Baby» from Frogner! Put that watermelon down by the booth — tonight we’re practising The Lift until Sentrum Scene shakes!',
+    jorgen:'Dr. Husmann’s daughter down at Jordal after midnight? You stood up for Johnny against Tjuvholmen’s snobs — nobody puts Baby in a corner here.',
+    omar:'Frogner cardigan and a 1963 pastel coupé on Vaterland? You backed East-Side dancers when the suits tried to frame them — respect, «Baby».',
+    ring:'*Blinks in disbelief.* Francesca Husmann?! Your father operated on half my board — what are you doing on the street after midnight?!',
+    sturla:'Francesca «Baby» Husmann! Frogner’s idealistic doctor’s daughter crossing Akerselva with a watermelon — pure Dirty Dancing sociology!'}};
+Object.assign(LINES.preben,{dirtydancing:['Summer ’86 on Aker Brygge was pure Dirty Dancing, darling! Overlege Husmann’s sheltered Frogner daughter «Baby» snuck off the yacht terrace with a watermelon to dance mambo on Løkka with an East-Side wheelman!',{unlock:'dirtydancing',skill:['drive',4]}]});
+Object.assign(LINES.ari,{dirtydancing:['Everyone laughed when Francesca «Baby» Husmann walked into our Løkka afterparty carrying a watermelon — until she nailed The Lift at Sentrum Scene and cleared Johnny’s name!',{honor:4,unlock:'dirtydancing',skill:['drive',4]}]});
+Object.assign(LINES.jorgen,{dirtydancing:['When Tjuvholmen country-club snobs tried to frame one of our East-Side dancers for stolen wallets, Dr. Husmann’s daughter «Baby» stepped up and gave him her midnight alibi. Real courage.',{honor:5,unlock:'dirtydancing',skill:['street',4]}]});
+Object.assign(LINES.sturla,{dirtydancing:['«Nobody puts Baby in a corner!» In Oslo Noir terms, Francesca «Baby» Husmann is the idealistic Frogner surgeon’s daughter who crosses Akerselva with her father’s 25 000 kr clinic checkbook and discovers class solidarity on the dance floor!',{unlock:'dirtydancing',skill:['street',4]}]});
+Object.assign(LINES.peder,{dirtydancing:['*Sighs.* When Overlege Husmann’s daughter Francesca vouches for an East-Side suspect in open session, even my Tjuvholmen complaints get thrown out!',{skill:['street',4]}]});
 
 const LINES_AS={
   ronja:{
     sturla:{
-      lovebakken:['You have Frank Løvebakken’s numbers, Ronja, and I have the finest gold pen between Blindern and Akersgata. Stay the night on St. Hanshaugen and we’ll bury his harbour rider on tomorrow’s front page!',{unlock:'gullkronikk',skill:['street',5]}],
-      gullkronikk:['My fountain pen is still warm from our night on St. Hanshaugen, Ronja! Two thousand words of sociological dynamite — drive that manuscript down to Akersgata 55 before 05:00!',{skill:['street',5]}]},
+      lovebakken:['I knew the day I read your small-town clippings that you were Oslo’s Zoe Barnes, Hannah! Stay the night on St. Hanshaugen and my gold pen will bury Frank Løvebakken’s harbour rider on tomorrow’s front page!',{unlock:'gullkronikk',skill:['street',5]}],
+      gullkronikk:['My fountain pen is still warm from our night on St. Hanshaugen, Hannah! Two thousand words of sociological dynamite — drive that manuscript down to Akersgata 55 before 05:00!',{unlock:'gullkarriere',skill:['street',5]}],
+      gullkarriere:['Morgenbladet wants you as a Friday columnist AND Sehesteds plass offered 90 000 kr for a book — off MY St. Hanshaugen fountain pen, Hannah?! From bygda desk to Oslo literary star in one night!',{skill:['street',5]}],
+      djjobb:['*Raises an eyebrow.* You traded a night in Gaute Drevdal’s Torggata loft for a Youngstorget DJ residency too, Hannah?! Cold — though wiring his Pioneer mixer to wiretap Tjuvholmen is pure art!',{skill:['street',5]}],
+      mdma:['Pure Blindern empathy crystals right beside the wine glasses, Hannah — take it if you want Oslo’s midnight rush, or palm it sober if you’re recording every word I say!',{unlock:'mdma',skill:['street',5]}],
+      anneholt:['*Bursts out laughing.* You ambushed Anne Holt — lawyer, crime queen and ex-Justice Minister — in a full revolver interview, Hannah?! Half of Norway knows your name before lunch!',{unlock:'anneholt',skill:['street',5]}]},
+    drevdal:{
+      kulturprofilen:['Every Tjuvholmen financier and Løvebakken advisor lets their guard down in my VIP room at 02:30, Hannah. Come upstairs to the Torggata loft tonight and the resident DJ booth — cash envelope, bouncer cover and all — is yours.',{unlock:'djjobb',skill:['street',5]}],
+      djjobb:['The Youngstorget VIP decks are yours after our night on Torggata, Hannah! Cash envelope every set, bouncers covering the alley door whenever patrols roll past — just keep that dark techno thumping past 03:00!',{skill:['signal',5]}],
+      mdma:['Pink Torggata capsules on the mirror, Hannah — drop one and ride the neon rush, or stay stone-cold while Tjuvholmen’s brokers spill their secrets behind my velvet rope.',{unlock:'mdma',skill:['street',5]}]},
+    forfatter:{
+      mdma:['Pure crystal MDMA on a first-edition paperback, Hannah! Half of Gyldendal is babbling in my St. Hanshaugen kitchen — take a hit and fly down Ullevålsveien, or stay sober and harvest a whole key-novel of dirt!',{unlock:'mdma',skill:['street',5]}],
+      brage:['Sturla bragged he found a fearless girl from bygda who makes Oslo’s veteran journalists look asleep. Stay till 04:00 and I’ll tell you who really rode Oslo Plaza’s glass lift in Chapter 4.',{unlock:'kapittel4',skill:['street',4]}],
+      anneholt:['Everyone at Litteraturhuset is reading your revolver interview with Anne Holt aloud! Brutal, shameless, unforgettable — welcome to the top of Oslo’s food chain, Hannah.',{skill:['street',5]}]},
+    holt:{
+      anneholt:['*Sets her coffee cup down with icy precision.* So that’s how Sturla’s protégée from bygda plays: ten minutes of revolver questions aimed straight for the jugular! Print a word of it and all of Norway will know your name by breakfast — and mine will outlast yours, Ms. Thorvik.',{unlock:'anneholt',skill:['street',5]}],
+      lovebakken:['As former Minister of Justice I watched twenty Frank Løvebakkens count votes in dark corridors, Hannah. Follow the harbour clause to Filipstad.',{unlock:'signet',skill:['street',4]}]},
+    ari:{
+      djjobb:['You could’ve spun clean sets on Løkka without going anywhere near Gaute Drevdal’s Torggata loft, Hannah — hope whatever you scraped off his VIP Wi-Fi was worth it.',{skill:['street',4]}]},
     frank:{
-      gullkronikk:['*Stares coldly at Ronja.* Getting Sturla Haugsgjerd into bed just to borrow his gold pen for the morning edition, Ronja? Ruthless — even by Løvebakken standards. Patrols are standing down!',{heatHalf:true,skill:['street',5]}]},
+      gullkronikk:['*Stares coldly at Hannah.* Getting Sturla Haugsgjerd into bed just to borrow his gold pen for the morning edition, Hannah? Ruthless — even by Løvebakken standards. Patrols are standing down!',{heatHalf:true,unlock:'gullkarriere',skill:['street',5]}],
+      gullkarriere:['*Glares across the committee rail.* Now you’re parading a Morgenbladet press card and a Sehesteds plass book contract on top of Sturla’s op-ed, Ms. Thorvik? Keep my caucus out of your manuscript!',{heatHalf:true,skill:['street',4]}],
+      anneholt:['*Checks his phone nervously.* First Anne Holt on page one, and now two hundred thousand readers follow your byline?! Fine, Ms. Thorvik — my press secretary is taking your calls!',{heatHalf:true,skill:['street',4]}]},
     monica:{
-      gullkronikk:['*Looks up from her notebook.* Welcome to Litteraturhuset, Ronja. Trading a night on St. Hanshaugen for Sturla’s gold pen is pure House of Cards — don’t be surprised if a hacker in a black hoodie turns up in my next book.',{skill:['street',4]}]}},
+      gullkronikk:['*Looks up from her notebook.* From bygda local press straight to Litteraturhuset, Hannah. Trading a night on St. Hanshaugen for Sturla’s gold pen is pure Zoe Barnes — don’t be surprised if you turn up in my next book.',{unlock:'gullkarriere',skill:['street',4]}],
+      gullkarriere:['Take Morgenbladet if you want to make ministers sweat every Friday morning, Hannah — take the Sehesteds plass book contract if you want a 90 000 kr advance, publisher lawyers, and a packed launch right here at Litteraturhuset.',{honor:3,skill:['street',5]}],
+      djjobb:['Using Gaute Drevdal’s vanity to plant yourself and a packet-sniffer right inside his Youngstorget DJ booth, Hannah? Ruthless — and every word is going straight into my next manuscript.',{skill:['street',4]}],
+      anneholt:['Revolver-interviewing Anne Holt right here at Litteraturhuset?! Half the hall gasped and the other half refreshed VG ten times — instant Oslo celebrity, Hannah.',{skill:['street',5]}]},
+    ostli:{
+      gullkarriere:['Half of Akersgata is jealous, Hannah: one 05:00 op-ed from Sturla’s pen and you have Morgenbladet and Sehesteds plass bidding against each other before lunch!',{skill:['street',4]}],
+      djjobb:['Wait — Gaute thinks he booked you as his trophy VIP DJ after a night on Torggata, while you wired a Wi-Fi sniffer straight into his soundbooth?! Feed Akersgata whatever Tjuvholmen texts hit that mixer, Hannah!',{skill:['signal',5]}],
+      anneholt:['That Anne Holt revolver interview broke every traffic record in Akersgata 55, Hannah! From unknown bygda stringer to Norway’s most talked-about byline in fifteen minutes flat!',{skill:['street',5]}]}},
   omar:{
     kraka:{
       guild:['For KingSkurkOne, the Vaterland cellar never locks. Fence whatever you stripped off Kjell T. Ring’s vans, brother.',{skill:['stealth',4]}]},
     ring:{
       code501:['*Takes a step back from the terrace rail.* Security! How did KingSkurkOne get up here?!',{skill:['street',5]}]}},
   yousef:{
+    sturla:{
+      nattings:['*Sniffs the air happily.* Moroccan nattings scored on credit across half of Oslo without spending a single krone?! Hand over that stash, Yousef — my gold fountain pen is uncapped and Akersgata’s 05:00 rotary press is waiting!',{unlock:'gullkronikk',skill:['street',5]}],
+      gullkronikk:['Hannah Bull Thorvik paid in midnight romance; you pay in unpaid street nattings, Yousef! Trade me your stash and my gold pen will roast Tjuvholmen, Løvebakken and Blindern in one 05:00 op-ed!',{unlock:'yousefgigs',skill:['street',5]}],
+      yousefgigs:['Keep bringing bigger pockets of krita-nattings in that little VW e-Up!, Yousef! Every fresh 05:00 op-ed from my gold pen lets you cash in again with Kulturministeren, Fotballforbundet or Nammo!',{skill:['street',5]}]},
+    ostli:{
+      gullkronikk:['Yousef! Did you seriously pay Sturla Haugsgjerd’s gold pen with hash you bummed on credit from half the city?! Rush that manuscript to Akersgata 55 before 05:00 — it’s front-page gold!',{unlock:'yousefgigs',skill:['street',4]}],
+      yousefgigs:['Did you really park a blinking VW e-Up! outside Akersgata 55 at 04:59 and turn Sturla’s op-ed into meetings with Kulturministeren, an NFF TV series AND a Nammo conference check, Yousef?! Do it again tomorrow night!',{skill:['street',4]}]},
     ring:{
       svarthumor:['*Shields his face from Yousef’s mic.* Stop asking me Norwegian proverbs on hidden camera, Hadaoui! Tell Peder Paragraf to handle this!',{skill:['street',5]}],
       panama86:['*Flustered by the Svart Humor microphone.* What?! Who told NRK Satiriks about Svartskjær Panama ’86?! No comment!',{skill:['street',5]}]},
     monica:{
       svarthumor:['Oslo’s Artist Award meets the Brage Prize, Yousef — you poke prejudices with a hidden mic on Grønland Torg, I trap Tjuvholmen in nynorsk prose.',{honor:4,skill:['street',4]}]}},
+  drevdal:{
+    peder:{
+      kulturprofilen:['My courthouse discount still stands for old times’ sake, Gaute — keep your head down and let Advokatfirmaet Paragraf handle any warrants.',{skill:['street',4]}]},
+    ostli:{
+      kulturprofilen:['The days when Akersgata danced around VIP guestlists are over, Gaute. Unless you brought hard receipts on Kjell T. Ring’s Tjuvholmen cash, save the spin.',{skill:['street',4]}]}},
+  vibeke:{
+    aslak:{
+      bhatti:['*Adjusts his uniform collar.* Listen carefully, Chief Editor Vika: spike tonight’s Fjordvask front page, or my courier drops your unredacted Arfan Bhatti PST wiretap onto every rival desk in Oslo!',{skill:['street',5]}]},
+    kari:{
+      bhatti:['Henlegg illegally copied your old Arfan Bhatti PST wiretap to blackmail Akersgata, Vibeke! Either intercept his courier before dawn — or publish the truth yourself and blow his blackmail sky-high!',{honor:4,skill:['signal',4]}]},
+    ostli:{
+      bhatti:['Boss, everyone on the crime desk knows about the old Bhatti storm — don’t let Henlegg muzzle Akersgata 55! Own it on page one or send your Press GT after his courier!',{honor:3,skill:['street',4]}]},
+    nore:{
+      bhatti:['If Henlegg leaks that old Arfan Bhatti PST transcript first, the board will panic, Vibeke. Beat him to print at 05:00 — or make sure his courier never reaches Karl Johan.',{skill:['street',4]}]},
+    peder:{
+      bhatti:['My Tjuvholmen clients bear you no personal malice, Vibeke — drop the Fjordvask series and your old Arfan Bhatti PST transcripts stay buried forever.',{skill:['street',4]}]},
+    frank:{
+      bhatti:['*Lowers his voice.* Politics is leverage, Vibeke. Nobody on Løvebakken cares who you dated twenty years ago — unless Akersgata attacks our harbour committee at 05:00.',{heatHalf:true,skill:['street',4]}]}},
   kari:{
     ring:{
       panama86:['*Flashes Grønland detective badge — Ring pales.* Svartskjær Panama ’86 is in an active police file?! Speak to Peder Paragraf immediately!',{skill:['street',5]}],
-      container19:['*Under badge pressure.* Fine, Detective Spaner — Filipstad customs cleared Container 19 on a rush harbour waiver, ask Peder Paragraf!',{unlock:'container19',skill:['signal',4]}]}}};
+      container19:['*Under badge pressure.* Fine, Detective Spaner — Filipstad customs cleared Container 19 on a rush harbour waiver, ask Peder Paragraf!',{unlock:'container19',skill:['signal',4]}]}},
+  baby:{
+    preben:{
+      dirtydancing:['Aker Brygge ’86 is our Catskills resort, «Baby»! While your father Overlege Husmann dines with shipowners on the terrace, the real music and mambo start across Akerselva with the East-Side staff!',{unlock:'dirtydancing',skill:['drive',4]}],
+      nmt86:['Tell your father Dr. Husmann his yacht berth on Aker Brygge is paid through August, darling — though we all saw you sneaking a watermelon into your pastel coupé at midnight!',{skill:['drive',4]}]},
+    ari:{
+      dirtydancing:['You actually carried a whole watermelon up our Markveien stairs, «Baby»?! Respect — Frogner girls usually freeze past Youngstorget, but you nailed every step and stood up for Johnny!',{honor:5,unlock:'dirtydancing',skill:['drive',5]}]},
+    jorgen:{
+      dirtydancing:['Nobody puts «Baby» in a corner! When Kjell T. Ring’s yacht-club snobs tried to pin stolen Aker Brygge wallets on Johnny from our Jordal crew, you put your own Frogner alibi on the line!',{honor:6,unlock:'dirtydancing',skill:['street',5]}]},
+    omar:{
+      dirtydancing:['Overlege-datter from Frogner crossing the river to back up East-Side working folks with her own checkbook and alibi? That’s pure 501 Honor, «Baby».',{honor:5,unlock:'rakeesh',skill:['stealth',4]}]},
+    ring:{
+      dirtydancing:['*Frowns over his champagne glass.* Dr. Husmann’s daughter?! Your father is an honoured Bygdøy member, Francesca — stop associating with East-Side waiters and getaway drivers at once!',{heatHalf:true,skill:['street',5]}]},
+    sturla:{
+      dirtydancing:['Magnificent class-crossing sociology, «Baby»! A chief surgeon’s daughter from Frogner carries a watermelon across Akerselva, masters the forbidden mambo lift on Løkka, and shatters West-End hypocrisy!',{unlock:'dirtydancing',skill:['street',5]}]}}};
 
 const GUILD_TOOLS=[
   {id:'lockpick',n:'Master Lockpick & Slim-Jim',cost:28000,sub:'Silent carjacking (0★ alarm when boosting parked cars) & +12 Signal/Locks'},
@@ -321,12 +546,79 @@ const GUILD_TOOLS=[
 const toolCost=base=>{syncMem();return Math.round(base*(1-clamp(effStreet(),0,100)*.002))};
 const hasTool=id=>{syncMem();return mem.talk.tools.includes(id)};
 const effSignal=()=>{syncMem();return Math.max(mem.rpg.signal||15,mem.persona==='ronja'?60:0)};
-const effStreet=()=>{syncMem();return Math.max(mem.rpg.street||15,mem.persona==='yousef'||mem.persona==='sturla'?65:0)};
-const effDrive=()=>{syncMem();return Math.max(mem.rpg.drive||15,mem.persona==='ari'?65:0)};
+const effStreet=()=>{syncMem();return Math.max(mem.rpg.street||15,mem.persona==='yousef'||mem.persona==='sturla'?65:0,mem.persona==='ronja'&&mem.pActs?.hannahFame?75:0)};
+const effDrive=()=>{syncMem();return Math.max(mem.rpg.drive||15,mem.persona==='ari'||mem.persona==='baby'?65:0)};
+
+const KRITA_DEFAULT='«Put it on the Svart Humor tab, brother?! Fine — take one nattings on credit, Yousef, just don’t film me!»';
+const KRITA_LINES={
+  gronland_torg:'«Grønland Torg’s kiosk guy laughs: "Sett det på krita igjen, Yousef?! Take a Moroccan nattings on the house tab — make Tjuvholmen sweat!"»',
+  sturla_stair:'«A Blindern postgrad outside Sturla’s stairwell grins: "Yousef from Svart Humor?! Take my last nattings on tab — tell Sturla to roast Løvebakken!"»',
+  borre:'«Børre Brekk shakes his head: "Only Bøler’s funniest man puts Moroccan hash on credit on my corner and walks off smiling!"»',
+  omar:'«KingSkurkOne chuckles in the dark: "501 credit line is 0% interest for Yousef Hadaoui — one clean nattings on the tab."»',
+  ari:'«Ari Bajgora slides a studio nattings across the Markveien console: "On the Løkka tab till Friday, brother!"»',
+  sindre:'«Sindre Snusk blinks at Yousef’s mic: "Wait — is NRK filming?! Take the nattings on credit and turn that red light off!"»',
+  kraka:'«Kråka marks a chalk tally on the Vaterland cellar wall: "One nattings on the Night Guild tab for Yousef."»',
+  preben:'«Preben «Pastell» laughs on the pontoon: "Everything in ’86 ran on credit, darling — put this marina nattings on your tab!"»',
+  peder:'«Peder Paragraf whispers furiously: "Stop asking a Supreme Court advocate for hash on credit! Fine — take this confiscated joint and leave!"»',
+  ring:'«Kjell T. Ring panics at the hidden mic: "Give him whatever my security confiscated from the terrace — 0 kr, off the books, go!"»',
+  frank:'«Frank Løvebakken glances down Grubbegata: "Keep that microphone away from Stortinget — take what my driver has and call it a parliamentary tab!"»',
+  lasse:'«Lasse Bestikk sweats through his collar: "Put it on a consultancy tab, Hadaoui, just don’t put me on Svart Humor!"»',
+  kari:'«Kari Spaner groans: "You cannot bum evidence-locker hash on credit, Yousef! …Get out of here before Henlegg sees."»',
+  aslak:'«Aslak Henlegg waves his statistics folder: "Case dismissed! Whatever fell out of the evidence box is officially unaccounted for!"»',
+  dehli:'«Lars Dehli grins by the glass lift: "Zero rumination! One metacognitive nattings on the Uncut tab — go trade it to Sturla!"»',
+  drevdal:'«Gaute Drevdal glances nervously past the velvet rope: "Put that Svart Humor camera away, Yousef! Fine — take one backstage nattings on tab and keep my name out of it!"»',
+  monica:'«Monica Goksøyr laughs at Litteraturhuset: "Scoring nattings on credit from half the book launch to pay Sturla’s gold pen? Pure Brage material."»',
+  ostli:'«Kjetil Østli slides an old Akersgata matchbox across the hood: "On the night-desk tab, Yousef — bring back Sturla’s 05:00 op-ed!"»',
+  nore:'«Aslak Nore chuckles outside Theatercaféen: "Even Bygdøy shipowners live on credit, Yousef — consider this nattings a literary advance."»',
+  ronja:'«Hannah Bull Thorvik smirks over her ThinkPad: "Sturla brought me in from bygda, and even I didn’t think of paying him in unpaid hash. Respect — take one on my tab."»',
+  svein:'«Svein Smuge laughs under the Filipstad crane: "Put it on the dock union tab, Yousef — use Sturla’s pen to sink Kjell T. Ring!"»',
+  vibeke:'«Chief Editor Vibeke Vika raises an eyebrow in Akersgata 55: "Charging nattings to the Chief Editor’s expense account, Yousef?! Take it and bring back Sturla’s 05:00 op-ed!"»',
+  forfatter:'«The St. Hanshaugen novelist chuckles by his bookshelf: "Only Yousef Hadaoui skips my MDMA and puts Moroccan hash on a literary grant tab instead!"»',
+  holt:'«Anne Holt raises one eyebrow: "Putting contraband on a former Justice Minister’s tab for a Svart Humor bit, Hadaoui? Disappear before I remember my penal code."»',
+  jorgen:'«Jørgen «Jordal» laughs outside the gym: "Keep it away from the kids, Yousef — take that confiscated stash off Sindre’s hood on credit!"»'};
+let lastKritaMsg={id:'',text:''};
+
+function kriteNattings(whoId='gronland_torg'){
+  syncMem();
+  if(mem.persona!=='yousef')return{ok:false,why:tr('Switch to Yousef Hadaoui to score hash/nattings on credit.')};
+  const target=whoId==='yousef'?'gronland_torg':String(whoId||'gronland_torg');
+  if(mem.pActs.krita.includes(target)){
+    const line=tr('«You already put tonight’s nattings on your tab here, Yousef — hit up another corner in Oslo or take that stash to Sturla!»');
+    lastKritaMsg={id:target,text:line};
+    return{ok:false,already:true,target,nattings:mem.pActs.nattings,tabs:mem.pActs.krita.length,line};
+  }
+  mem.pActs.krita.push(target);
+  mem.pActs.nattings=clamp((mem.pActs.nattings||0)+1,0,30);
+  unlockTopic('nattings');
+  unlockTopic('gullkronikk');
+  gainSkill?.('street',2);
+  keep();
+  if(typeof Sound!=='undefined')Sound.safe?.();
+  const line=tr(KRITA_LINES[target]||KRITA_DEFAULT);
+  lastKritaMsg={id:target,text:line};
+  return{ok:true,target,nattings:mem.pActs.nattings,tabs:mem.pActs.krita.length,line};
+}
 
 function executeGullkronikkDeal(mode='sex',openScene=false){
   syncMem();
-  if(mem.persona!=='ronja')return{ok:false,why:tr('Switch to Ronja Ravn to broker the St. Hanshaugen op-ed deal.')};
+  if(mode==='nattings'||mem.persona==='yousef'){
+    if(mem.persona!=='yousef')return{ok:false,why:tr('Switch to Yousef Hadaoui to trade krita-nattings for Sturla’s Gold Op-Ed.')};
+    const bags=mem.pActs.nattings||0;
+    if(bags<1)return{ok:false,why:tr('Score at least 1 hash/nattings on credit first before trading with Sturla!')};
+    const first=!mem.pActs.yousefOpEds&&mem.pActs.gullkronikk!=='nattings';
+    mem.pActs.yousefBags=bags;
+    mem.pActs.nattings=0;
+    mem.pActs.gullkronikk='nattings';
+    unlockTopic('nattings');
+    unlockTopic('gullkronikk');
+    addHonor?.(-3,'St. Hanshaugen Nattings');
+    gainSkill?.('street',first?8:4);
+    keep();
+    if(typeof Sound!=='undefined')Sound.safe?.();
+    if(openScene&&openGullkronikkCard)openGullkronikkCard('nattings');
+    return{ok:true,mode:'nattings',bags,honor:mem.rpg.honor,street:mem.rpg.street};
+  }
+  if(mem.persona!=='ronja')return{ok:false,why:tr('Switch to Hannah Bull Thorvik to broker the St. Hanshaugen op-ed deal.')};
   const m=mode==='meta'?'meta':'sex';
   if(m==='meta'&&effSignal()<55)return{ok:false,why:tr('Need Signal 55+ to crack Sturla’s Blindern metadata!')};
   const first=mem.pActs.gullkronikk!==m;
@@ -340,6 +632,164 @@ function executeGullkronikkDeal(mode='sex',openScene=false){
   if(typeof Sound!=='undefined')Sound.safe?.();
   if(openScene&&openGullkronikkCard)openGullkronikkCard(m);
   return{ok:true,mode:m,honor:mem.rpg.honor,street:mem.rpg.street};
+}
+
+function executeDrevdalDjDeal(mode='sex',openScene=false){
+  syncMem();
+  if(mem.persona!=='ronja')return{ok:false,why:tr('Switch to Hannah Bull Thorvik to broker the Youngstorget VIP DJ gig with Gaute Drevdal.')};
+  const first=mem.pActs.ronjaDj!=='sex';
+  mem.pActs.ronjaDj='sex';
+  let bonus=0;
+  if(!mem.pActs.ronjaDjPay){
+    mem.pActs.ronjaDjPay=true;
+    bonus=42000;
+    mem.cash=(mem.cash||0)+bonus;
+  }
+  unlockTopic('djjobb');
+  if(first){
+    addHonor?.(-10,'Torggata VIP');
+    gainSkill?.('street',6);
+    gainSkill?.('signal',4);
+  }
+  keep();
+  if(typeof Sound!=='undefined')Sound.safe?.();
+  if(openScene&&openRonjaDjCard)openRonjaDjCard();
+  else if(st.playing&&first)say(tr('Hannah booked as Youngstorget Resident VIP DJ (+10 000 kr/min & G-key booth cover)!')+(bonus?' +'+kr(bonus):''),3200);
+  return{ok:true,mode:'sex',bonus,cash:mem.cash,honor:mem.rpg.honor,street:mem.rpg.street,signal:mem.rpg.signal};
+}
+
+function decideHannahMdma(sourceId,action){
+  syncMem();
+  if(mem.persona!=='ronja')return{ok:false,why:tr('Switch to Hannah Bull Thorvik to decide on the MDMA offer.')};
+  if(!['drevdal','sturla','forfatter'].includes(sourceId)||(action!=='take'&&action!=='refuse'))return{ok:false,why:tr('Invalid MDMA offer.')};
+  const first=!mem.pActs.hannahMdmaPaid[sourceId];
+  mem.pActs.hannahMdma[sourceId]=action;
+  unlockTopic('mdma');
+  let bonus=0;
+  if(first){
+    mem.pActs.hannahMdmaPaid[sourceId]=true;
+    bonus=action==='take'?35000:30000;
+    mem.cash=(mem.cash||0)+bonus;
+  }
+  if(action==='take'){
+    if(first){
+      addHonor?.(-6,'MDMA Afterparty');
+      gainSkill?.('street',5);
+    }
+    triggerHannahMdmaRush?.(sourceId);
+  }else{
+    if(G){G.mdmaT=0;G.mdmaSrc=''}
+    if(first){
+      addHonor?.(6,'Sober Tape');
+      gainSkill?.('signal',5);
+      quashHalfHeat?.();
+    }
+  }
+  keep();
+  if(typeof Sound!=='undefined')Sound.safe?.();
+  if(st.playing){
+    const msg=action==='take'?tr('Hannah took the MDMA — euphoria & 75s full turbo rush across Oslo (−6 Honor)!'):tr('Hannah palmed the MDMA & stayed stone-cold sober — recorded every loose confession (+6 Honor & −50% heat)!');
+    say(msg+(bonus?' +'+kr(bonus):''),3200);
+  }
+  return{ok:true,source:sourceId,action,bonus,cash:mem.cash,mdmaT:G?.mdmaT||0,honor:mem.rpg.honor,street:effStreet()};
+}
+
+function executeAnneHoltInterview(openScene=false){
+  syncMem();
+  if(mem.persona!=='ronja')return{ok:false,why:tr('Switch to Hannah Bull Thorvik to revolver-interview Anne Holt.')};
+  const first=!mem.pActs.hannahFame;
+  mem.pActs.hannahFame=true;
+  unlockTopic('anneholt');
+  let bonus=0;
+  if(!mem.pActs.hannahFamePaid){
+    mem.pActs.hannahFamePaid=true;
+    bonus=85000;
+    mem.cash=(mem.cash||0)+bonus;
+    gainSkill?.('street',12);
+    addHonor?.(-4,'Anne Holt Revolver');
+  }
+  const headKey='BYGDA REPORTER AMBUSHES ANNE HOLT IN BRUTAL REVOLVER INTERVIEW';
+  const subKey='Instant Oslo fame: Hannah Bull Thorvik’s merciless portrait of the crime queen and ex-Justice Minister sets every breakfast table in Norway on fire';
+  const story={paper:'vg',alias:'Hannah Bull Thorvik',head:tr(headKey).toUpperCase(),sub:tr(subKey),headPre:'',headKey,subKey,pay:bonus||85000,stars:2,time:'05:00',area:'Litteraturhuset & Akersgata 55',car:'Salander Night Coupé',mode:'Anne Holt Revolver'};
+  mem.lastStory=story;
+  keep();
+  if(typeof Sound!=='undefined')(Sound.noirWin||Sound.safe)?.(1);
+  if(openScene&&openFrontPage)openFrontPage(story);
+  else if(st.playing&&first)say(tr('Instant Oslo fame! Hannah’s revolver interview with Anne Holt went viral (+8 000 kr/min & Streetwise 75)!')+(bonus?' +'+kr(bonus):''),3400);
+  return{ok:true,famous:true,bonus,cash:mem.cash,street:effStreet(),honor:mem.rpg.honor,story};
+}
+
+function executeVibekeAffairChoice(mode='shred',openScene=false){
+  syncMem();
+  if(mem.persona!=='vibeke')return{ok:false,why:tr('Switch to Vibeke Vika to handle the sealed Bhatti PST wiretap crisis in Akersgata 55.')};
+  const m=mode==='confess'?'confess':'shred',prev=mem.pActs.vibekeAffair||'';
+  mem.pActs.vibekeAffair=m;
+  unlockTopic('bhatti');
+  let bonus=0;
+  if(m==='shred'){
+    if(prev!=='shred'){
+      addHonor?.(-12,'Akersgata Cover-Up');
+      gainSkill?.('street',6);
+      gainSkill?.('stealth',4);
+    }
+    keep();
+    if(typeof Sound!=='undefined')Sound.safe?.();
+    if(openScene&&openVibekeTapeCard)openVibekeTapeCard();
+    else if(st.playing&&prev!=='shred')say(tr('Vibeke Vika ordered PST tape cover-up (−25% all-Oslo heat & G-key hush run)!'),3200);
+    return{ok:true,mode:m,bonus,cash:mem.cash,honor:mem.rpg.honor,street:mem.rpg.street};
+  }
+  if(!mem.pActs.vibekePaid){
+    mem.pActs.vibekePaid=true;
+    bonus=65000;
+    mem.cash=(mem.cash||0)+bonus;
+  }
+  if(prev!=='confess'){
+    addHonor?.(10,'Akersgata Confession');
+    gainSkill?.('street',6);
+    quashHalfHeat?.();
+  }
+  const headKey='CHIEF EDITOR CONFESSES BHATTI AFFAIR — EXPOSES POLICE BLACKMAIL';
+  const subKey='Vibeke Vika owns her past relationship with Arfan Bhatti on page one — turning Aslak Henlegg’s leaked PST wiretap back onto Police Command';
+  const story={paper:'vg',alias:'Vibeke Vika',head:tr(headKey).toUpperCase(),sub:tr(subKey),headPre:'',headKey,subKey,pay:bonus||65000,stars:3,time:'04:55',area:'Akersgata 55',car:'Akersgata Press GT',mode:'Bhatti Confession'};
+  mem.lastStory=story;
+  keep();
+  if(typeof Sound!=='undefined')(Sound.noirWin||Sound.safe)?.(1);
+  if(openScene&&openFrontPage)openFrontPage(story);
+  else if(st.playing)say(tr('Vibeke Vika printed page-one Bhatti confession (+11 000 kr/min & heat halved)!')+(bonus?' +'+kr(bonus):''),3200);
+  return{ok:true,mode:m,bonus,cash:mem.cash,honor:mem.rpg.honor,street:mem.rpg.street};
+}
+
+function chooseBabyArc(choiceId){
+  syncMem();
+  if(mem.persona!=='baby')return{ok:false,why:tr('Switch to Francesca «Baby» Husmann to play the Frogner Dirty Dancing storyline.')};
+  if(choiceId!=='corner'&&choiceId!=='doctor')return{ok:false,why:tr('Invalid Dirty Dancing choice.')};
+  const first=!mem.pActs.babyPaid;
+  mem.pActs.babyArc=choiceId;
+  unlockTopic('dirtydancing');
+  let bonus=0;
+  if(first){
+    mem.pActs.babyPaid=true;
+    bonus=choiceId==='corner'?55000:50000;
+    mem.cash=(mem.cash||0)+bonus;
+    if(choiceId==='corner'){
+      addHonor?.(10,'Dirty Dancing Alibi');
+      gainSkill?.('drive',8);
+      gainSkill?.('street',6);
+    }else{
+      addHonor?.(8,'Dr. Husmann Checkbook');
+      gainSkill?.('street',6);
+      quashHalfHeat?.();
+    }
+  }
+  if(choiceId==='corner')triggerHannahMdmaRush?.('lift');
+  else if(G&&G.mdmaSrc==='lift'){G.mdmaT=0;G.mdmaSrc=''}
+  keep();
+  if(typeof Sound!=='undefined')(Sound.noirWin||Sound.safe)?.(1);
+  if(st.playing){
+    const msg=choiceId==='corner'?tr('«Nobody puts Baby in a corner!» — Nailed The Lift on Løkka (+9 000 kr/min & 75s turbo lift rush)!'):tr('Dr. Husmann’s Frogner checkbook saved Penny — Tjuvholmen paid restitution & Lawyer retainer −25%!');
+    say(msg+(bonus?' +'+kr(bonus):''),3200);
+  }
+  return{ok:true,arc:choiceId,bonus,cash:mem.cash,honor:mem.rpg.honor,drive:effDrive()};
 }
 
 function unlockTopic(id){
@@ -364,11 +814,15 @@ function defaultLine(nodeId,tp){
   if(nodeId==='sturla')return`Sturla leans back: «${tp.n}? Notice how everyone in Oslo believes the version of ${tp.n} that flatters their own moral position!»`;
   if(nodeId==='preben')return`Preben lowers his NMT-450 antenna: «${tp.n}? Everything in this city traces back to Aker Brygge credit in June ’86, darling.»`;
   if(nodeId==='omar')return`KingSkurkOne glances down the alley: «${tp.n} doesn’t change the 501 Code — protect working folks and follow the syndicate money.»`;
-  if(nodeId==='ronja')return`Ronja checks her encrypted terminal: «I’ve seen metadata on ${tp.n} bouncing between Stortinget T and Tjuvholmen. Keep digging.»`;
+  if(nodeId==='ronja')return`Hannah checks her encrypted terminal: «I’ve seen metadata on ${tp.n} bouncing between Stortinget T and Tjuvholmen. Keep digging.»`;
   if(nodeId==='peder')return`Peder Paragraf smiles thinly: «Regarding ${tp.n}, my clients neither confirm nor deny any operational familiarity.»`;
   if(nodeId==='monica')return`Monica Goksøyr taps her notebook: «${tp.n}? Write it clean enough and the guilty ones in Oslo always out themselves.»`;
   if(nodeId==='dehli')return`Lars Dehli grins by the glass lift: «${tp.n}? Notice the thought, don’t feed the panic — let that train roll straight past!»`;
   if(nodeId==='yousef')return`Yousef Hadaoui holds out his Svart Humor mic: «${tp.n}? Ask that straight on Grønland Torg with a smile and people tell you the whole truth!»`;
+  if(nodeId==='drevdal')return`Gaute Drevdal checks the velvet rope: «${tp.n}? Half of Oslo was on my VIP list after 02:00 — nobody wants those guestbooks opened.»`;
+  if(nodeId==='vibeke')return`Vibeke Vika leans over the layout desk: «${tp.n}? Bring hard documentation before 04:55 and Akersgata 55 puts it on page one.»`;
+  if(nodeId==='forfatter')return`The St. Hanshaugen novelist swirls his wine glass: «${tp.n}? Every scandal in Oslo ends up as autofiction on Waldemar Thranes gate sooner or later.»`;
+  if(nodeId==='holt')return`Anne Holt folds her arms: «${tp.n}? After forty million crime novels and a stint at the Ministry of Justice, very little in Oslo surprises me.»`;
   return`${sp.n} glances into the rain: «${tp.n} connects straight back to the same money trail between Grønland, Tjuvholmen and Akersgata 55.»`;
 }
 
@@ -420,20 +874,81 @@ function askTopic(nodeId,rawQuery){
     quashHalfHeat?.();
     rewardParts.push(tr('−50% District Heat'));
   }
+  if(mem.persona==='yousef'&&tp.id==='nattings'&&id!=='sturla'){
+    const krRes=kriteNattings(id);
+    if(krRes.ok)rewardParts.push(tr('+1 Nattings on tab (0 kr)'));
+  }
   checkPaladin?.();
   keep();
   if(typeof Sound!=='undefined')Sound.radio?.();
   return{ok:true,topicId:tp.id,speaker:sp.n,reply,unlockedTopic,reward:rewardParts.join(' · ')};
 }
 
+function buildYousefKritaBox(nodeId,onUpdate,onClose){
+  syncMem();
+  if(mem.persona!=='yousef'||nodeId==='sturla')return null;
+  const target=nodeId==='yousef'?'gronland_torg':String(nodeId||'gronland_torg');
+  const already=mem.pActs.krita.includes(target),n=mem.pActs.nattings||0,tabs=mem.pActs.krita.length;
+  const box=el('div','choiceBox');
+  box.append(
+    el('strong','',tr('Yousef Hadaoui · Score Hash / Nattings on Tab (0 kr)')),
+    el('p','',`${tr('Stash')}: ${n} ${tr('nattings (0 kr paid)')} · ${tr('On tab with')}: ${tabs} ${tr('in Oslo')}`));
+  if(lastKritaMsg.id===target&&lastKritaMsg.text)box.append(el('p','talkGain',lastKritaMsg.text));
+  const grid=el('div','choiceBtns');
+  const b1=el('button','cbtn'+(already?' on':''));b1.type='button';
+  b1.disabled=already;
+  b1.append(
+    el('b','',(already?'✓ ':'')+tr(already?'Already on Your Tab Here (0 kr paid)':'Put Hash / Nattings on Tab («Sett det på krita!»)')),
+    el('small','',tr(already?'Hit up more Oslo contacts or take your stash to Sturla Haugsgjerd':'0 kr paid · +1 nattings in pocket & +2 Streetwise')));
+  b1.onclick=()=>{kriteNattings(target);onUpdate?.()};
+  const b2=el('button','cbtn'+(n>0?' on':''));b2.type='button';
+  b2.append(
+    el('b','',tr('GPS: Sturla Haugsgjerd · Trade Stash for Gold Op-Ed')),
+    el('small','',tr(n>0?'Stash ready! Drive your VW e-Up! to Sturla for a repeatable 05:00 Akersgata op-ed':'Plot GPS to Sturla Haugsgjerd · Blindern & St. Hanshaugen')));
+  b2.onclick=()=>{
+    if(onClose)onClose();
+    else{card(null);st.hold=false}
+    plotGpsTo?.(-1310,3220,tr('Sturla Haugsgjerd · Nattings Op-Ed'),true);
+  };
+  grid.append(b1,b2);box.append(grid);
+  return box;
+}
+
 function buildSturlaDealBox(onUpdate){
   syncMem();
+  if(mem.persona==='yousef'){
+    const cur=mem.pActs?.gullkronikk||'',n=mem.pActs.nattings||0,tabs=mem.pActs.krita.length,stairDone=mem.pActs.krita.includes('sturla_stair'),opEds=mem.pActs.yousefOpEds||0;
+    const box=el('div','choiceBox');
+    box.append(
+      el('strong','',tr('Yousef Hadaoui · Trade Krita-Nattings for Sturla’s Gold Pen')),
+      el('p','',tr('Sturla Haugsgjerd’s fountain pen is dry at 03:30 AM and he needs late-night nattings to hit sociological flow. Feed him bigger stashes repeatedly in your short-range VW e-Up! to stack Culture Minister, NFF TV & Nammo MC payouts!')),
+      el('p','',`${tr('Stash')}: ${n} ${tr('nattings (0 kr paid)')} · ${tr('On tab with')}: ${tabs} ${tr('in Oslo')}${opEds?' · '+tr('Op-Eds printed')+': '+opEds:''}`));
+    if(lastKritaMsg.id==='sturla_stair'&&lastKritaMsg.text)box.append(el('p','talkGain',lastKritaMsg.text));
+    const grid=el('div','choiceBtns');
+    const b1=el('button','cbtn'+(cur==='nattings'?' on':''));b1.type='button';
+    b1.disabled=n<1;
+    b1.append(
+      el('b','',(cur==='nattings'?'✓ ':'')+tr('Trade Unpaid Nattings Stash for Sturla’s Gold Op-Ed')),
+      el('small','',tr(n>=1?'0 kr paid! Feed Sturla your krita-stash (more bags = bigger Minister / NFF / Nammo payout) & race VW e-Up! to Akersgata 55':'Score at least 1 hash/nattings on credit from anyone in Oslo first')));
+    b1.onclick=()=>{executeGullkronikkDeal('nattings',true)};
+    const b2=el('button','cbtn'+(stairDone?' on':''));b2.type='button';
+    b2.disabled=stairDone;
+    b2.append(
+      el('b','',(stairDone?'✓ ':'')+tr(stairDone?'Already on Tab Outside Sturla’s Stairwell':'Score Nattings on Tab Outside Sturla’s Stairwell (0 kr)')),
+      el('small','',tr('«Put it on the Svart Humor tab!» · +1 nattings in pocket without paying a krone')));
+    b2.onclick=()=>{kriteNattings('sturla_stair');onUpdate?.()};
+    grid.append(b1,b2);box.append(grid);
+    const yb=buildYousefGigBox?.(onUpdate,true);
+    if(!yb)return box;
+    const wrap=el('div','');wrap.append(box,yb);
+    return wrap;
+  }
   if(mem.persona!=='ronja')return null;
   const cur=mem.pActs?.gullkronikk||'',sigOk=effSignal()>=55;
   const box=el('div','choiceBox');
   box.append(
-    el('strong','',tr('Ronja Ravn · St. Hanshaugen Midnight Bargain')),
-    el('p','',tr('Need a front-page op-ed lethal enough to break Frank Løvebakken before the 09:00 committee vote? Only Sturla Haugsgjerd’s gold pen can make Akersgata print it unedited at 05:00.')));
+    el('strong','',tr('Hannah Bull Thorvik · St. Hanshaugen Midnight Bargain')),
+    el('p','',tr('Sturla Haugsgjerd discovered you in a small-town paper and brought you to Oslo. Need a front-page op-ed lethal enough to break Frank Løvebakken before 09:00? Only Sturla’s gold pen makes Akersgata print it unedited at 05:00.')));
   const grid=el('div','choiceBtns');
   const b1=el('button','cbtn'+(cur==='sex'?' on':''));b1.type='button';
   b1.append(el('b','',(cur==='sex'?'✓ ':'')+tr('Trade a Night at St. Hanshaugen for the Gold Op-Ed')),el('small','',tr('Zoe Barnes gambit: −12 Honor, +8 Streetwise · Sturla’s gold pen & 05:00 Akersgata press run')));
@@ -442,6 +957,124 @@ function buildSturlaDealBox(onUpdate){
   b2.disabled=!sigOk;
   b2.append(el('b','',(cur==='meta'?'✓ ':'')+tr('Press Sturla with Blindern Metadata Instead')),el('small','',tr(sigOk?'Cold blackmail (Signal 55+): keeps Honor intact, half political payout':'Requires Signal 55+ to crack Sturla’s Blindern metadata')));
   b2.onclick=()=>{if(executeGullkronikkDeal('meta',true).ok)onUpdate?.()};
+  grid.append(b1,b2);box.append(grid);
+  const wrap=el('div','');wrap.append(box);
+  const cb=buildRonjaCareerBox?.(onUpdate,true);if(cb)wrap.append(cb);
+  const ms=buildHannahMdmaBox('sturla',onUpdate);if(ms)wrap.append(ms);
+  const mf=buildHannahMdmaBox('forfatter',onUpdate);if(mf)wrap.append(mf);
+  return wrap;
+}
+
+function buildDrevdalDealBox(onUpdate){
+  syncMem();
+  if(mem.persona!=='ronja')return null;
+  const cur=mem.pActs?.ronjaDj||'',paid=!!mem.pActs?.ronjaDjPay;
+  const box=el('div','choiceBox');
+  box.append(
+    el('strong','',tr('Hannah Bull Thorvik · Youngstorget VIP DJ Bargain')),
+    el('p','',tr('Gaute Drevdal still controls the 02:30 VIP DJ booth off Youngstorget — right where Tjuvholmen brokers and Løvebakken advisors connect to the club Wi-Fi after midnight.')));
+  const grid=el('div','choiceBtns');
+  const b1=el('button','cbtn'+(cur==='sex'?' on':''));b1.type='button';
+  b1.append(
+    el('b','',(cur==='sex'?'✓ ':'')+tr('Trade a Night at Gaute’s Torggata Loft for the Resident VIP DJ Job')),
+    el('small','',tr(paid?'Resident VIP DJ active (+10 000 kr/min, −25% Sentrum/Løkka heat & G-key DJ booth cover) · Launch 02:30 VIP set':'−10 Honor, +6 Streetwise, +4 Signal · +42 000 kr opening-night cash, +10 000 kr/min DJ fee & G-key VIP booth cover (−1★)')));
+  b1.onclick=()=>{if(executeDrevdalDjDeal('sex',true).ok)onUpdate?.()};
+  grid.append(b1);box.append(grid);
+  return box;
+}
+
+const MDMA_OFFERS={
+  drevdal:{
+    title:'Hannah Bull Thorvik · Gaute Drevdal’s Torggata MDMA Offer',
+    desc:'At 03:15 AM in his Torggata loft, Gaute Drevdal lines up pink MDMA capsules on a mirrored VIP tray so the small-town reporter drops her guard. Does Hannah take it or stay ice-cold?'},
+  sturla:{
+    title:'Hannah Bull Thorvik · Sturla Haugsgjerd’s St. Hanshaugen MDMA',
+    desc:'Sturla Haugsgjerd — who first spotted your talent out in a small town — drops pure MDMA crystals beside two wine glasses on St. Hanshaugen and calls it "empathy fieldwork". Does Hannah take it?'},
+  forfatter:{
+    title:'Hannah Bull Thorvik · St. Hanshaugen Novelist’s Afterparty MDMA',
+    desc:'In a stucco loft off Waldemar Thranes gate, an acclaimed St. Hanshaugen novelist taps crystal MDMA onto a vintage Penguin paperback while Oslo’s literary elite gossips in the kitchen. Does Hannah take it?'}};
+
+function buildHannahMdmaBox(sourceId,onUpdate){
+  syncMem();
+  if(mem.persona!=='ronja'||!MDMA_OFFERS[sourceId])return null;
+  const spec=MDMA_OFFERS[sourceId],cur=mem.pActs?.hannahMdma?.[sourceId]||'',paid=!!mem.pActs?.hannahMdmaPaid?.[sourceId];
+  const box=el('div','choiceBox');
+  box.append(el('strong','',tr(spec.title)),el('p','',tr(spec.desc)));
+  const grid=el('div','choiceBtns');
+  const b1=el('button','cbtn'+(cur==='take'?' on':''));b1.type='button';
+  b1.append(
+    el('b','',(cur==='take'?'✓ ':'')+tr('Take the MDMA (75s Oslo Rush & Loose VIP Lips)')),
+    el('small','',tr(paid?'75s infinite turbo rush & +5 Streetwise (−6 Honor)':'+35 000 kr afterparty tip, +5 Streetwise & 75s full turbo boost across Oslo (−6 Honor)')));
+  b1.onclick=()=>{if(decideHannahMdma(sourceId,'take').ok)onUpdate?.()};
+  const b2=el('button','cbtn'+(cur==='refuse'?' on':''));b2.type='button';
+  b2.append(
+    el('b','',(cur==='refuse'?'✓ ':'')+tr('Decline Stone-Cold & Record Everything')),
+    el('small','',tr(paid?'Stay razor-sharp: +6 Honor, +5 Signal & −50% district heat':'+30 000 kr sober blackmail tape, +6 Honor, +5 Signal & halves Oslo district heat')));
+  b2.onclick=()=>{if(decideHannahMdma(sourceId,'refuse').ok)onUpdate?.()};
+  grid.append(b1,b2);box.append(grid);
+  return box;
+}
+
+function buildAnneHoltBox(onUpdate){
+  syncMem();
+  if(mem.persona!=='ronja')return null;
+  const done=!!mem.pActs?.hannahFame,paid=!!mem.pActs?.hannahFamePaid;
+  const box=el('div','choiceBox');
+  box.append(
+    el('strong','',tr('Hannah Bull Thorvik · Revolver-Interview Anne Holt (Instant Fame)')),
+    el('p','',tr('Crime queen, lawyer and former Minister of Justice Anne Holt granted the polite girl from bygda ten minutes for a weekend portrait. Ambush her with ruthless Zoe Barnes questions to become famous across all of Norway overnight!')));
+  const grid=el('div','choiceBtns');
+  const b1=el('button','cbtn'+(done?' on':''));b1.type='button';
+  b1.append(
+    el('b','',(done?'✓ ':'')+tr('Ambush Anne Holt in a Brutal Revolver Interview')),
+    el('small','',tr(paid?'Instant Oslo Fame active (Streetwise 75, +8 000 kr/min royalty, +20% Press/Brage/Løvebakken pay & G-key celebrity pass) · Reprint VG page one':'+85 000 kr viral scoop, instant Streetwise 75 (unlocks all VIP guards), +8 000 kr/min royalty, +20% Press/Løvebakken pay & G-key fame (−4 Honor)')));
+  b1.onclick=()=>{if(executeAnneHoltInterview(true).ok)onUpdate?.()};
+  grid.append(b1);box.append(grid);
+  return box;
+}
+
+function buildVibekeAffairBox(onUpdate){
+  syncMem();
+  if(mem.persona!=='vibeke')return null;
+  const cur=mem.pActs?.vibekeAffair||'',paid=!!mem.pActs?.vibekePaid;
+  const box=el('div','choiceBox');
+  box.append(
+    el('strong','',tr('Vibeke Vika · Sealed Arfan Bhatti PST Wiretap (04:30 Crisis)')),
+    el('p','',tr('Before taking the Chief Editor’s chair in Akersgata 55, you had a secret affair with Arfan Bhatti — caught on a sealed PST wiretap. Tonight Deputy Chief Henlegg threatens to leak the tape unless you kill the Fjordvask front page. How does Chief Editor Vika respond?')));
+  const grid=el('div','choiceBtns');
+  const b1=el('button','cbtn'+(cur==='shred'?' on':''));b1.type='button';
+  b1.append(
+    el('b','',(cur==='shred'?'✓ ':'')+tr('Intercept & Shred the Bhatti PST Tape Courier')),
+    el('small','',tr('Cover-up (−12 Honor, +6 Streetwise, +4 Stealth) · −25% all-Oslo district heat, G-key rival courier hunt & +148 000 kr tape intercept')));
+  b1.onclick=()=>{if(executeVibekeAffairChoice('shred',true).ok)onUpdate?.()};
+  const b2=el('button','cbtn'+(cur==='confess'?' on':''));b2.type='button';
+  b2.append(
+    el('b','',(cur==='confess'?'✓ ':'')+tr('Confess Bhatti Affair on Page One & Expose Henlegg')),
+    el('small','',tr(paid?'Confession printed (+65 000 kr claimed) · +11 000 kr/min circulation royalty, +10 Honor & G-key PST leak audit':'+10 Honor, +65 000 kr circulation surge, +11 000 kr/min syndicate royalty, halves Oslo district heat & prints 05:00 Confession')));
+  b2.onclick=()=>{if(executeVibekeAffairChoice('confess',true).ok)onUpdate?.()};
+  grid.append(b1,b2);box.append(grid);
+  return box;
+}
+
+function buildBabyDanceBox(onUpdate){
+  syncMem();
+  if(mem.persona!=='baby')return null;
+  const cur=mem.pActs?.babyArc||'',paid=!!mem.pActs?.babyPaid;
+  const box=el('div','choiceBox');
+  box.append(
+    el('strong','',tr('Francesca «Baby» Husmann · Frogner Meets East-Side Dirty Dancing')),
+    el('p','',tr('You carried a watermelon across Akerselva from Overlege Husmann’s Frogner villa into the staff afterparty on Løkka — and now Kjell T. Ring’s Tjuvholmen yacht-club crowd is framing your East-Side dance partner Johnny!')));
+  const grid=el('div','choiceBtns');
+  const b1=el('button','cbtn'+(cur==='corner'?' on':''));b1.type='button';
+  b1.append(
+    el('b','',(cur==='corner'?'✓ ':'')+tr('«Nobody Puts Baby in a Corner!» · Nail The Lift & Alibi Johnny')),
+    el('small','',tr(cur==='corner'?'Løkka Finale active (+9 000 kr/min dance-hall share & 75s lift boost)':'+55 000 kr finale prize, +10 Honor, +9 000 kr/min Løkka dance-hall share & 75s "Time of My Life" turbo lift boost')));
+  b1.onclick=()=>{if(chooseBabyArc('corner').ok)onUpdate?.()};
+  const b2=el('button','cbtn'+(cur==='doctor'?' on':''));b2.type='button';
+  b2.append(
+    el('b','',(cur==='doctor'?'✓ ':'')+tr('Dr. Husmann’s Frogner Checkbook · Bail Out Penny & Clear the Staff')),
+    el('small','',tr(paid&&cur==='doctor'?'Frogner clinic shield active (−25% Lawyer retainer 33 750 kr & district heat halved)':(paid?'Switch to Frogner clinic shield (−25% Lawyer retainer 33 750 kr)':'+50 000 kr Tjuvholmen restitution, +8 Honor, halves Oslo district heat & −25% Lawyer retainer (33 750 kr)'))));
+  b2.onclick=()=>{if(chooseBabyArc('doctor').ok)onUpdate?.()};
   grid.append(b1,b2);box.append(grid);
   return box;
 }
@@ -478,9 +1111,29 @@ function openTalk(nodeId,onBack){
         if(last.reward)log.append(el('p','talkGain',last.reward));
       }
       c.append(log);
-      if(id==='sturla'&&mem.persona==='ronja'){
+      if(id==='sturla'&&(mem.persona==='ronja'||mem.persona==='yousef')){
         const db=buildSturlaDealBox(()=>draw(false));
         if(db)c.append(db);
+      }else if(id==='drevdal'&&mem.persona==='ronja'){
+        const db=buildDrevdalDealBox(()=>draw(false));
+        if(db)c.append(db);
+        const mb=buildHannahMdmaBox('drevdal',()=>draw(false));
+        if(mb)c.append(mb);
+      }else if(id==='forfatter'&&mem.persona==='ronja'){
+        const mb=buildHannahMdmaBox('forfatter',()=>draw(false));
+        if(mb)c.append(mb);
+      }else if(id==='holt'&&mem.persona==='ronja'){
+        const ah=buildAnneHoltBox(()=>draw(false));
+        if(ah)c.append(ah);
+      }else if(mem.persona==='baby'&&['preben','ari','jorgen','omar','sturla','ring','peder'].includes(id)){
+        const bb=buildBabyDanceBox(()=>draw(false));
+        if(bb)c.append(bb);
+      }else if(mem.persona==='vibeke'&&['aslak','ostli','nore','kari','peder'].includes(id)){
+        const vb=buildVibekeAffairBox(()=>draw(false));
+        if(vb)c.append(vb);
+      }else if(mem.persona==='yousef'){
+        const kb=buildYousefKritaBox(id,()=>draw(false),()=>{card(null);st.hold=false});
+        if(kb)c.append(kb);
       }
 
       const chips=el('div','topicChips');
@@ -519,12 +1172,16 @@ function openTalk(nodeId,onBack){
         gb.onclick=()=>openGuild(()=>openTalk(id,onBack));
         B.append(gb);
       }
-      if(id==='monica'||id==='dehli'||id==='yousef'){
-        const lb=el('button','sec',id==='monica'?'GPS: Lars Dehli · Oslo Plaza':id==='dehli'?'GPS: Monica Goksøyr · Litteraturhuset':'GPS: Grønland Torg · Svart Humor');lb.type='button';
+      if(id==='monica'||id==='dehli'||id==='yousef'||id==='drevdal'||id==='vibeke'||id==='forfatter'||id==='holt'){
+        const lb=el('button','sec',id==='monica'?'GPS: Lars Dehli · Oslo Plaza':id==='dehli'?'GPS: Monica Goksøyr · Litteraturhuset':id==='drevdal'?'GPS: Peder Paragraf · Oslo Courthouse':id==='vibeke'?'GPS: Grønland Basement · Project Cross':id==='forfatter'?'GPS: St. Hanshaugen · Literary Loft':id==='holt'?'GPS: Akersgata 55 · Rotary Press':'GPS: Grønland Torg · Svart Humor');lb.type='button';
         lb.onclick=()=>{
           card(null);st.hold=false;
           if(id==='monica')plotGpsTo?.(274,290,tr('Lars Dehli · Oslo Plaza'),true);
           else if(id==='dehli')plotGpsTo?.(-1152,1215,tr('Monica Goksøyr · Litteraturhuset'),true);
+          else if(id==='drevdal')plotGpsTo?.(-230,510,tr('Peder Paragraf · Oslo Courthouse'),true);
+          else if(id==='vibeke')plotGpsTo?.(904,156,tr('Grønland Basement · Project Cross'),true);
+          else if(id==='forfatter')plotGpsTo?.(-548,1872,tr('St. Hanshaugen · Literary Loft'),true);
+          else if(id==='holt')plotGpsTo?.(-420,290,tr('Akersgata 55 · Rotary Press'),true);
           else plotGpsTo?.(646,224,tr('Grønland Torg · Svart Humor'),true);
         };
         B.append(lb);
@@ -811,7 +1468,7 @@ function buildHeistPrepBox(h,onPick){
   const grid=el('div','choiceBtns');
   const opts=[
     {id:'muscle',ok:true,n:'Brute Force · Enforcer',sub:'+25% ramming armor & +1 free Spike Strip on launch'},
-    {id:'spoof',ok:spoofOk,n:'49.4 MHz Signal Spoof',sub:spoofOk?'−1★ initial alarm heat & 14s radar jammer window':'Ask Ronja/Østli about 49.4 MHz or buy Night Guild Dazzler'},
+    {id:'spoof',ok:spoofOk,n:'49.4 MHz Signal Spoof',sub:spoofOk?'−1★ initial alarm heat & 14s radar jammer window':'Ask Hannah/Østli about 49.4 MHz or buy Night Guild Dazzler'},
     {id:'silent',ok:fenceOk,n:'Night Guild Fence Line',sub:fenceOk?'+15% clean fence bonus on heist payout & silent lockpick':'Unlock The Night Guild in Vaterland Alley or choose Night Thief'},
     {id:'metacog',ok:metaOk,n:'Metacognitive Calm · Dehli',sub:metaOk?'−25% tailing spook & +20% faster star cooldown with lights OFF (L)':'Visit Lars Dehli at Oslo Plaza or uncover Chapter 4'}];
   for(const o of opts){
@@ -832,6 +1489,7 @@ function buildHeistPrepBox(h,onPick){
 return{
   TOPICS,ARCHETYPES,GUILD_TOOLS,SPEAKERS,
   openTalk,askTopic,openGuild,tryUnlockGuild,fenceableCount,fenceLoot,buyGuildTool,donateJordal,setArchetype,
-  executeGullkronikkDeal,buildSturlaDealBox,
+  kriteNattings,buildYousefKritaBox,executeGullkronikkDeal,buildSturlaDealBox,executeDrevdalDjDeal,buildDrevdalDealBox,
+  decideHannahMdma,buildHannahMdmaBox,executeAnneHoltInterview,buildAnneHoltBox,chooseBabyArc,buildBabyDanceBox,executeVibekeAffairChoice,buildVibekeAffairBox,
   hasTool,canSpoofHeist,canSilentFence,canMetacog,trainMetacog,toggleMetacogCalm,buildRpgBox,buildHeistPrepBox};
 }
