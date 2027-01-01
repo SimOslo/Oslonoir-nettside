@@ -677,9 +677,11 @@ function openBoard(focusId,onBack){
 // ---------- Briefing, Launch, Step, 3D NPC Rendering & Finale Epilogue
 function briefChapter(ch){
   if(!st.ready)return;G.launchTok=(G.launchTok||0)+1;self.OSLO_NOIR_API?.stopGpsFollow?.(true);G.raid=null;C.ensurePlaces();
+  if(!st.playing)G.unplaced=true;
   if(He.on)He.stop();if(Fn.on())Fn.stop();
   if(st.map)O.act.map(false);
   clearPursuit();G.heist=null;G.shift=null;G.spaner=null;G.vig=null;G.event=null;G.omar=null;G.sturla=null;G.ari=null;G.ostli=null;G.jump=null;
+  pl.wait=pl.ride=null;pl.busy=0;document.body.classList.remove('ride','ptp');
   W={ch};S.mode='wbrief';
   enter();st.hold=true;panel(null);
   if(ch.omarCode&&typeof Sound!=='undefined')Sound.omar?.(.85);
@@ -705,11 +707,12 @@ function briefChapter(ch){
 }
 
 function startChapter(ch){
-  G.launchTok=(G.launchTok||0)+1;self.OSLO_NOIR_API?.stopGpsFollow?.(true);G.raid=null;
+  G.launchTok=(G.launchTok||0)+1;G.unplaced=false;self.OSLO_NOIR_API?.stopGpsFollow?.(true);G.raid=null;
   C.ensurePlaces();
   if(He.on)He.stop();if(Fn.on())Fn.stop();
   $('card')?.classList.remove('boardCard');
   clearPursuit();card(null);panel(null);
+  pl.wait=pl.ride=null;pl.busy=0;document.body.classList.remove('ride','ptp');
   G.heist=null;G.shift=null;G.spaner=null;G.vig=null;G.event=null;G.omar=null;G.sturla=null;G.ari=null;G.ostli=null;G.jump=null;G.body=100;
   S.mode='wire';st.hold=false;st.free=null;st.zoom=1;
   enter();
@@ -1163,7 +1166,7 @@ function step(dt){
         const da=wrap(Math.atan2(wp[1]-RB.y,wp[0]-RB.x)-RB.a);
         RB.a=wrap(RB.a+clamp(da,-2.2*dt,2.2*dt));
         const nx=RB.x+Math.cos(RB.a)*RB.v*dt,ny=RB.y+Math.sin(RB.a)*RB.v*dt;
-        if(world.mat(nx,ny)===9){RB.x=nx;RB.y=ny}else RB.a=wrap(RB.a+1.4);
+        if(!world.tile(nx,ny)||world.mat(nx,ny)===9){RB.x=nx;RB.y=ny}else RB.a=wrap(RB.a+1.4);
         if((RB.wake-=dt)<=0){RB.wake=.24;world.wave(RB.x-Math.cos(RB.a)*2.2,RB.y-Math.sin(RB.a)*2.2,.62)}
       }
       if(hyp(RB.x-pl.x,RB.y-pl.y)<16){
@@ -1201,7 +1204,7 @@ function step(dt){
     }else if(W.step===1&&W.pier){
       if(Fn.on()||(!pl.tun&&hyp(W.pier.x-pl.x,W.pier.y-pl.y)<W.pier.r)){
         if(!Fn.on()){
-          if(pl.car){pl.vx=pl.vy=0;pl.down=0;pl.toggle()}
+          if(pl.car){pl.z=0;pl.vx=pl.vy=0;pl.down=0;pl.toggle();pl.car=null}
           Fn.resetBoats?.();C.tuneViceBoats?.(true);
           Fn.boardBoat?.(W.pier.boatId||'rb1');
         }

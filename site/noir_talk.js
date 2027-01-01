@@ -30,23 +30,24 @@ const ARCHETYPES=[
   {id:'hacker',n:'OSINT Hacker · Magic-User',sub:'−20% IMSI lock speed, radar reveal at Signal 40+ & 49.4 MHz heist spoof'},
   {id:'thief',n:'Night Thief · Stealth',sub:'+25% Night Guild fence payout, faster dark-lights cooldown & Thief Sign entry'}];
 
+const kw=s=>new RegExp('(?:^|[^a-z0-9æøå])(?:'+s+')(?=$|[^a-z0-9æøå])','i');
 const TOPICS=[
-  {id:'fjordvask',n:'Fjordvask AS',re:/\b(fjordvask|shell|hvitvask|utvikling|launder|ebitda)\b/i},
-  {id:'code501',n:'501 Street Code',re:/\b(501|kodeks|code|omar|plystr|whistl|kingskurk|skurk)\b/i},
-  {id:'nmt86',n:'Aker Brygge ’86 & NMT',re:/\b(1986|86|nmt|simonsen|pastell|preben|vice|scarab|eurodollar|japp)\b/i},
-  {id:'toiletbrush',n:'The Toilet-Brush Myth',re:/\b(toilet|brush|dobørst|børst|eia|willy|blindern|sosiolog|myte|myth)\b/i},
-  {id:'lovebakken',n:'Løvebakken & Whip',re:/\b(løvebakken|lovebakken|storting|whip|innpisker|frank|ronja|grubbegata)\b/i},
-  {id:'imsi',n:'IMSI & Project Cross',re:/\b(imsi|peil|kryss|project cross|scanner|skanner|avlytt|wiretap|burner|kontantkort)\b/i},
-  {id:'tjuvholmen',n:'Tjuvholmen & Ring',re:/\b(tjuvholmen|kjell|ring|penthouse|baron|holmenkollen|bestikk)\b/i},
-  {id:'guild',n:'The Night Guild',re:/\b(guild|nattelaug|laug|heler|fence|vaterland|brugata|bakgård|alley)\b/i},
-  {id:'akersgata05',n:'Akersgata 05:00 Press',re:/\b(akersgata|05:00|presse|press|østli|ostli|nore|vg|aftenposten|rederhaugen|falck)\b/i},
-  {id:'jordal_kids',n:'Jordal Night Boxing',re:/\b(jordal|boksing|boxing|tøyen|toyen|ungdom|kids|leo|jonas|jørgen|jorgen|lille-leo)\b/i},
-  {id:'panama86',n:'Svartskjær Panama ’86',secret:true,re:/\b(panama|svartskjær|svartskjaer|cayman|trust|holding 86)\b/i},
-  {id:'container19',n:'Container 19 · Filipstad',secret:true,re:/\b(container 19|kontainer 19|container|filipstad|manifest|smuge|kran)\b/i},
-  {id:'signet',n:'Signet-Ring Recording',secret:true,re:/\b(signet|signetring|ring-opptak|theatercafe|theatercafé|perrong|platform)\b/i},
-  {id:'krakesolv',n:'Crow Silver (Thief Sign)',secret:true,re:/\b(kråkesølv|krakesolv|crow silver|tyvetegn|thief sign|dinarzad|kråka|kraka)\b/i},
-  {id:'frekvens49',n:'49.4 MHz Alarm Spoof',secret:true,re:/\b(49\.4|49,4|mhz|frekvens|frequency|dazzle|munch-alarm|spoof)\b/i},
-  {id:'rakeesh',n:'Oath of the Night Watch',secret:true,re:/\b(rakeesh|paladin|nattevakt|night watch|ære|honor|honour|shapeir|raseir|hero.?s quest)\b/i}];
+  {id:'fjordvask',n:'Fjordvask AS',re:kw('fjordvask|shell|hvitvask|utvikling|launder|ebitda')},
+  {id:'code501',n:'501 Street Code',re:kw('501|kodeks|code|omar|plystr|whistl|kingskurk|skurk')},
+  {id:'nmt86',n:'Aker Brygge ’86 & NMT',re:kw('1986|86|nmt|simonsen|pastell|preben|vice|scarab|eurodollar|japp')},
+  {id:'toiletbrush',n:'The Toilet-Brush Myth',re:kw('toilet|brush|dobørst|børst|eia|willy|blindern|sosiolog|myte|myth')},
+  {id:'lovebakken',n:'Løvebakken & Whip',re:kw('løvebakken|lovebakken|storting|whip|innpisker|frank|ronja|grubbegata')},
+  {id:'imsi',n:'IMSI & Project Cross',re:kw('imsi|peil|kryss|project cross|scanner|skanner|avlytt|wiretap|burner|kontantkort')},
+  {id:'tjuvholmen',n:'Tjuvholmen & Ring',re:kw('tjuvholmen|kjell|ring|penthouse|baron|holmenkollen|bestikk')},
+  {id:'guild',n:'The Night Guild',re:kw('guild|nattelaug|laug|heler|fence|vaterland|brugata|bakgård|alley')},
+  {id:'akersgata05',n:'Akersgata 05:00 Press',re:kw('akersgata|05:00|presse|press|østli|ostli|nore|vg|aftenposten|rederhaugen|falck')},
+  {id:'jordal_kids',n:'Jordal Night Boxing',re:kw('jordal|boksing|boxing|tøyen|toyen|ungdom|kids|leo|jonas|jørgen|jorgen|lille-leo')},
+  {id:'panama86',n:'Svartskjær Panama ’86',secret:true,re:kw('panama|svartskjær|svartskjaer|cayman|trust|holding 86')},
+  {id:'container19',n:'Container 19 · Filipstad',secret:true,re:kw('container 19|kontainer 19|container|filipstad|manifest|smuge|kran')},
+  {id:'signet',n:'Signet-Ring Recording',secret:true,re:kw('signet|signetring|ring-opptak|theatercafe|theatercafé|perrong|platform')},
+  {id:'krakesolv',n:'Crow Silver (Thief Sign)',secret:true,re:kw('kråkesølv|krakesolv|crow silver|tyvetegn|thief sign|dinarzad|kråka|kraka')},
+  {id:'frekvens49',n:'49.4 MHz Alarm Spoof',secret:true,re:kw('49\\.4|49,4|mhz|frekvens|frequency|dazzle|munch-alarm|spoof')},
+  {id:'rakeesh',n:'Oath of the Night Watch',secret:true,re:kw('rakeesh|paladin|nattevakt|night watch|ære|honor|honour|shapeir|raseir|hero.?s quest')}];
 
 const SPEAKERS={
   kari:{n:'Kari Spaner',role:'Wiretap Investigator · Grønland Basement',scene:'gronland_hq',
@@ -233,7 +234,7 @@ function askTopic(nodeId,rawQuery){
     const[did,cash,dx,dy,dlbl]=fx.drop;
     mem.talk.drops.push(did);
     mem.cash=(mem.cash||0)+cash;
-    plotGpsTo?.(dx,dy,tr(dlbl));
+    plotGpsTo?.(dx,dy,tr(dlbl),true);
     rewardParts.push('+'+kr(cash)+' · GPS: '+tr(dlbl));
     if(typeof Sound!=='undefined')Sound.safe?.();
   }
@@ -332,7 +333,7 @@ function tryUnlockGuild(secretText){
   syncMem();
   if(mem.talk.guild)return true;
   const q=String(secretText||'').trim();
-  const passOk=/\b(kråkesølv|krakesolv|crow silver|dinarzad|tyvetegn|thief sign|501)\b/i.test(q);
+  const passOk=kw('kråkesølv|krakesolv|crow silver|dinarzad|tyvetegn|thief sign|501').test(q);
   const signOk=!q&&(mem.rpg.arch==='thief'||(mem.rpg.stealth||0)>=32||mem.talk.topics.includes('krakesolv'));
   if(!passOk&&!signOk)return false;
   mem.talk.guild=true;

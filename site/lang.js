@@ -1324,7 +1324,8 @@ const D={
   'The chalk raven opens for those who know the old Shapeir ways. Fence your briefcases, pick up a 49.4 MHz dazzler or master lockpicks, and keep patrols blind.':'Krittravnen åpner seg for dem som kjenner de gamle Shapeir-skikkene. Omsett koffertfunnene dine, plukk med deg en 49,4 MHz blender eller mesterdirker, og hold patruljene blinde.',
   'Ronja tuned our 49.4 MHz Signal Dazzler herself — carry it into any Oslo Heist briefing to spoof dispatch and shave a full wanted star off the alarm!':'Ronja kalibrerte 49,4 MHz-signalblenderen vår selv — ta den med inn i ethvert kupp for å lure operasjonssentralen og kutte en hel stjerne av startalarmen!',
   'Thieves and Paladins rarely share a cellar, yet out here against Sindre Snusk and Kjell T. Ring, even the Night Guild respects the 501 Oath. Fund Jørgen’s boxing kids if you seek true Honor.':'Tyver og paladiner deler sjelden kjeller, men her ute mot Sindre Snusk og Kjell T. Ring respekterer selv Nattelauget 501-eden. Støtt bokseungdommen til Jørgen hvis du søker ekte ære.',
-  'Ronja Ravn · Løvebakken':'Ronja Ravn · Løvebakken','Ronja Ravn · Løvebakken (H1–H3)':'Ronja Ravn · Løvebakken (H1–H3)'
+  'Ronja Ravn · Løvebakken':'Ronja Ravn · Løvebakken','Ronja Ravn · Løvebakken (H1–H3)':'Ronja Ravn · Løvebakken (H1–H3)',
+  'Sports car':'Sportsbil','armoured van':'verditransport'
 };
 const WHAT={'a wall':'en vegg','the tunnel wall':'tunnelveggen','the railing':'rekkverket','a bus':'en buss','a tram':'en trikk','a train':'et tog','a lorry':'en lastebil','a car':'en bil','a bike':'en sykkel','a scooter':'en sparkesykkel','the courier car':'kurerbilen','the extortion SUV':'utpresser-SUV-en'};
 const ptsNb=s=>s.replace(/([\d,]+) points?/,(_,n)=>`${n.replace(/,/g,' ')} poeng`);
@@ -1465,6 +1466,7 @@ const P=[
   [/^GOAL! ⚽ (\d+)(?:( · New record!)| \(best: (\d+)\))?$/,(_,n,r,b)=>`MÅL! ⚽ ${n}${r?' · Ny rekord!':b?` (best: ${b})`:''}`],
   // a key and what it does
   [/^Hold & release Space  (.+)$/,(_,a)=>`Hold og slipp mellomrom  ${trNb(a)}`],
+  [/^(W \/ A-D \/ )?Space  (.+)$/,(_,w,a)=>`${w||''}Mellomrom  ${trNb(a)}`],
   [/^([A-Z])  (.+)$/,(all,k,a)=>`${k}  ${trNb(a)}`],
   [/^(\d+) patients? delivered$/,(_,n)=>n==='1'?'1 pasient levert':`${n} pasienter levert`],
   [/^(\d+) fires? put out$/,(_,n)=>n==='1'?'1 brann slukket':`${n} branner slukket`],

@@ -416,7 +416,7 @@ function clearPursuit(){
   G.turboT=0;O.touch.f=0;O.inp.boost=0;st.ff=false;
   if(city.idle.length)city.idle=city.idle.filter(c=>!c.wreck);
   dropHeat();
-  G.autoBoat=false;G.autoHeli=false;G.muscleArmor=false;
+  G.autoBoat=false;G.autoHeli=false;G.muscleArmor=false;G.spoofPending=false;
   G.van=null;G.yacht=null;G.raid=null;G.omar=null;G.sturla=null;G.ari=null;G.ostli=null;G.metroOrigin=null;G.rodeTransit=false;G.targets=[];
   S.heistHeli=false;He.away.delete('noir_heli');
 }
@@ -475,7 +475,7 @@ function ensureTalk(){
 }
 function openTalkWith(nodeId,onBack){
   if(!st.ready)return;
-  if(!Talk){ensureTalk().then(t=>t?.openTalk(nodeId,onBack));return}
+  if(!Talk){const tok=G.launchTok||0;ensureTalk().then(t=>{if(t&&(G.launchTok||0)===tok)t.openTalk(nodeId,onBack)});return}
   Talk.openTalk(nodeId,onBack);
 }
 function openNightGuildHub(){
@@ -637,7 +637,7 @@ function nearestHubRadio(x,y){
 
 function startFreeNight(opts){
   if(!st.ready)return;ensurePlaces();
-  G.launchTok=(G.launchTok||0)+1;
+  G.launchTok=(G.launchTok||0)+1;G.unplaced=false;
   if(!opts?.keepGps)stopGpsFollow(true);
   if(He.on)He.stop();if(Fn.on())Fn.stop();
   clearPursuit();Wire?.reset();
@@ -765,14 +765,15 @@ function backToStreet(){
   const wasWater=Fn.on()||pl.swim||world.mat(pl.x,pl.y)===9,wasAir=He.on||!!G.wasAirOrWater;
   G.wasAirOrWater=false;G.viceTemp=false;
   if(He.on)He.stop();if(Fn.on())Fn.stop();
+  pl.wait=pl.ride=null;pl.busy=0;
   clearPursuit();Wire?.reset();
   G.heist=null;G.shift=null;G.spaner=null;G.vig=null;G.event=null;G.raid=null;G.jump=null;G.hubCd=4.5;
   S.mode='free';card(null);panel(null);
-  document.body.classList.remove('hotchase');
+  document.body.classList.remove('hotchase','ride','ptp');
   $('rh').style.display='none';$('nObj').style.display='none';$('count').style.opacity=0;
   st.light=2;st.wx=mem.vice?0:1;st.snow=false;applyViceTheme(false);
   st.hold=false;st.free=null;
-  if(!st.playing){startFreeNight();return}
+  if(!st.playing||G.unplaced){G.unplaced=false;startFreeNight();return}
   if(wasWater||wasAir){
     const q=snapRoad(pl.x,pl.y,360),gc=pickedGarageCar()||mem.garage?.[0]||STARTER_CAR;
     Object.assign(pl,{x:q.x,y:q.y,z:0,a:q.a,vx:0,vy:0,om:0,jump:true,puff:1,car:spawnFromSpec(gc)});
@@ -784,8 +785,9 @@ function backToStreet(){
   setRadio(nearestHubRadio(pl.x,pl.y),false);
 }
 
-function plotGpsTo(x,y,name){
-  hooks.gpsPick(x,y,tr(name||''));
+function plotGpsTo(x,y,name,keepMap){
+  if(st.playing&&S.mode!=='free')return;
+  hooks.gpsPick(x,y,tr(name||''),keepMap);
 }
 
 function nightTaxiTo(x,y,label){
@@ -2059,15 +2061,21 @@ function stepFronts(dt){
 
 function addHeat(add,why,minStars=1){
   if(!st.playing||st.hold)return;
+  let spoofed=false;
+  if(G.spoofPending&&G.heist&&(add>0||minStars>0)){
+    G.spoofPending=false;spoofed=true;
+    add=Math.max(0,add-1);minStars=minStars>1?minStars-1:0;
+  }
   const old=G.stars,next=clamp(Math.max(old+add,minStars),0,5);
-  G.stars=next;G.cool=0;G.los=true;
-  G.lastSeen={x:pl.x,y:pl.y,tun:!!pl.tun};
+  G.stars=next;G.cool=0;G.los=next>0&&!spoofed;
+  if(spoofed){G.smokeT=Math.max(G.smokeT||0,14);say(tr('49.4 MHz Signal Spoof active — dispatch scrambled (−1★)!'),2800)}
+  if(next>0)G.lastSeen={x:pl.x,y:pl.y,tun:!!pl.tun};
   if(next>=3&&next>old){
     const dist=districtAt(pl.x,pl.y);
     if(dist)addDistrictHeat(dist.id,next>=5?32:next===4?24:16);
   }
   const where=streetNear(pl.x,pl.y);
-  if(next>old||G.radioT<=0){
+  if(next>0&&(next>old||G.radioT<=0)){
     setRadio(why+' · '+where+' ('+'★'.repeat(next)+')',next>old);
     if(next>old){$('flash').classList.remove('on');void $('flash').offsetWidth;$('flash').classList.add('on')}
   }
@@ -2076,10 +2084,11 @@ function addHeat(add,why,minStars=1){
 function onCarJack(c,live){
   G.body=c.noirBody??100;
   city.siren=!!(isPoliceRide(c)&&!c.dark);
+  if(c.garageId&&pl.car)pl.car.garageId=c.garageId;
   if(c.wireId&&Wire){Wire.onVehicleEntered(c.wireId);return}
   if(c.noirId){onHeistVehicleEntered(c.noirId);return}
   if(!live&&(c.garageId||S.mode==='spaner'||S.mode==='vig'))return;
-  if(!live&&!isPoliceRide(c)&&mem.talk?.tools?.includes('lockpick')){gainSkill('signal',1);return}
+  if(!live&&!isPoliceRide(c)&&mem.talk?.tools?.includes('lockpick')){if(!light(c)){if(!c.jackedXp)gainSkill('signal',1);c.jackedXp=true;if(pl.car)pl.car.jackedXp=true}return}
   const copClose=G.cops.some(p=>hyp(p.x-pl.x,p.y-pl.y)<80&&!!p.tun===!!pl.tun);
   if(isPoliceRide(c)){
     const isDelta=c.q===DELTA_Q||c.label==='Delta SUV';
@@ -3244,8 +3253,10 @@ function onWrecked(why){
 // ---------- The 10 Oslo Heists
 function briefHeist(h){
   if(!st.ready)return;ensurePlaces();
+  if(!st.playing)G.unplaced=true;
   G.launchTok=(G.launchTok||0)+1;stopGpsFollow(true);
   if(He.on)He.stop();if(Fn.on())Fn.stop();
+  pl.wait=pl.ride=null;pl.busy=0;document.body.classList.remove('ride','ptp');
   if(st.map)O.act.map(false);
   clearPursuit();Wire?.reset();G.heist=h;G.shift=null;G.spaner=null;G.vig=null;G.event=null;G.raid=null;G.omar=null;G.jump=null;S.mode='hbrief';
   enter();st.hold=true;panel(null);
@@ -3275,8 +3286,9 @@ function briefHeist(h){
 
 function startHeist(h){
   ensurePlaces();
-  G.launchTok=(G.launchTok||0)+1;stopGpsFollow(true);
+  G.launchTok=(G.launchTok||0)+1;G.unplaced=false;stopGpsFollow(true);
   if(He.on)He.stop();if(Fn.on())Fn.stop();
+  pl.wait=pl.ride=null;pl.busy=0;document.body.classList.remove('ride','ptp');
   clearPursuit();Wire?.reset();card(null);panel(null);
   G.heist=h;G.shift=null;G.spaner=null;G.vig=null;G.event=null;G.raid=null;G.omar=null;G.jump=null;G.hStep=0;G.hT=0;G.hLim=0;G.hPay=heistPayOf(h);G.body=100;G.sayCd=0;G.wasAirOrWater=false;
   S.mode='heist';st.hold=false;st.free=null;st.zoom=1;
@@ -3286,7 +3298,10 @@ function startHeist(h){
   st.light=2;st.wx=h.id==='fjord'?2:1;st.snow=false;O.showLayer?.();
   armPlayerHooks();
   const prep=mem.talk?.prep||'';
-  if(prep==='muscle'){G.muscleArmor=true;mem.spikes=Math.min(6,Math.max(mem.spikes||0,(mem.spikes||0)+1));keep()}
+  if(prep==='muscle'){G.muscleArmor=true;mem.spikes=Math.min(9,(mem.spikes||0)+1);keep()}
+  if(prep==='spoof'&&(mem.talk?.tools?.includes('dazzler')||mem.talk?.topics?.includes('frekvens49')||(mem.rpg?.arch==='hacker'&&(mem.rpg?.signal||0)>=30))){
+    G.spoofPending=true;G.smokeT=14;gainSkill('signal',2);
+  }
 
   if(h.id==='munch'){
     const s=snapRoad(293,-435,140),drop=snapRoad(-2745,-685,160);
@@ -3386,12 +3401,6 @@ function startHeist(h){
     G.hLim=300; // 5:00
     G.targets=[{x:fp.x,y:fp.y,n:fp.n,r:16}];
     addHeat(5,'Code Red at Holmenkollen! Stolen prototype GT racing downhill toward Sentrum!',5);
-  }
-  if(prep==='spoof'&&(mem.talk?.tools?.includes('dazzler')||mem.talk?.topics?.includes('frekvens49')||(mem.rpg?.arch==='hacker'&&(mem.rpg?.signal||0)>=30))){
-    if(G.stars>1){G.stars--;if(G.stars<4)G.heli=null}
-    G.smokeT=Math.max(G.smokeT||0,14);G.los=false;
-    gainSkill('signal',2);
-    say(tr('49.4 MHz Signal Spoof active — dispatch scrambled (−1★)!'),2800);
   }
 }
 
@@ -4197,7 +4206,7 @@ let gpsArm=false,gpsRt=null,gpsK='',gpsT=0,gpsX=0,gpsY=0;
 const gpsMode=()=>pl.car?light(pl.car)?'bike':'car':'foot';
 const drawGps=(c,X,Y,w)=>{if(!gpsRt||gpsRt.p.length<2)return;c.save();c.lineCap='round';c.lineJoin='round';for(const[s,lw]of[['rgba(7,10,16,.82)',w+3],['#38b6ff',w]]){c.strokeStyle=s;c.lineWidth=lw;c.beginPath();gpsRt.p.forEach((p,i)=>i?c.lineTo(X(p[0]),Y(p[1])):c.moveTo(X(p[0]),Y(p[1])));c.stroke()}c.restore()};
 hooks.gpsArm=()=>gpsArm;
-hooks.gpsPick=(x,y,n)=>{S.gps={x:Math.round(x),y:Math.round(y),n:n||''};gpsArm=false;gpsK='';updateGps(9);say((n?n+' · ':'Route · ')+km(gpsRt?gpsRt.L:hyp(x-pl.x,y-pl.y)),2600);O.act.map(false);return true};
+hooks.gpsPick=(x,y,n,keepMap)=>{S.gps={x:Math.round(x),y:Math.round(y),n:n||''};gpsArm=false;gpsK='';updateGps(9);say((n?n+' · ':'Route · ')+km(gpsRt?gpsRt.L:hyp(x-pl.x,y-pl.y)),2600);if(!keepMap&&!cardKeys)O.act.map(false);return true};
 function updateGps(real){
   if(!S.gps){gpsRt=null;return}
   if(hyp(S.gps.x-pl.x,S.gps.y-pl.y)<18){S.gps=gpsRt=null;gpsK='';say('You have arrived',2200);return}
@@ -4615,7 +4624,7 @@ function vehicleHint(){
 const astray=()=>!!st.free&&st.playing&&!st.hold&&!st.map&&hyp(st.free.x-pl.x,st.free.y-pl.y)>Math.max(20,cam.hx*.6);
 const backMe=()=>{st.free=null;pl.jump=true;say('You are here',1500)};
 $('bHeli').onclick=()=>He.fly();$('bBackMe').onclick=backMe;
-if($('bMapBoard'))$('bMapBoard').onclick=e=>{e.currentTarget.blur();ensureWire().then(w=>w?.openBoard())};
+if($('bMapBoard'))$('bMapBoard').onclick=e=>{e.currentTarget.blur();const tok=G.launchTok||0;ensureWire().then(w=>{if(w&&(G.launchTok||0)===tok)w.openBoard()})};
 hooks.tap=(x,y)=>He.tap(x,y);
 hooks.mapTap=(x,y,s)=>{
   if(He.mapTap(x,y,s))return true;
