@@ -389,6 +389,12 @@ const D={
   'Roll':'Rull',
   'Exit':'Avslutt',
   'seaplane':'sjøfly',
+  'slope':'helning',
+  'of':'av',
+  'up to':'inntil',
+  'max':'maks',
+  'flat':'flatt',
+  'Height':'Høyde',
   'Talk to':'Snakk med',
   'Back to':'Tilbake til',
   // Oslo Noir (oslonoir.no)

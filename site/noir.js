@@ -1,6 +1,6 @@
 // Oslo Noir (oslonoir.no): midnight heists, getaway driving and 1-5 star police pursuits across real Oslo.
 // Shares the WebGL 2 engine and map tiles with Oslo Simulator, while keeping all progress local to this browser.
-if(typeof Homes==='undefined')self.Homes={real:true,on:false,still:false,setBase(b){this._b=(b||[]).filter(h=>!h.claim)},all(){return this._b||[]},setReal(){},pins:()=>[],start(){},draw(){},tick(){}};
+if(typeof Homes==='undefined')self.Homes={real:true,on:false,still:false,setBase(b){this._b=(b||[]).filter(h=>!h.claim||h.real)},all(){return this._b||[]},setReal(){},pins:()=>[],start(){},draw(){},tick(){}};
 
 function Noir(O){
 const{st,city,pl,bus,world,hooks,say,cam,inp,Gfx}=O,$=i=>document.getElementById(i);
