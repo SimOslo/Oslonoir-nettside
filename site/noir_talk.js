@@ -3,7 +3,7 @@
 // Lazy-loaded on demand so initial Oslo Noir page startup adds 0 bytes; 100% local in browser (no external LLM/server).
 
 function NoirTalk(C){
-const{st,G,mem,keep,el,tr,kr,card,say,plotGpsTo,renderNoirSceneCanvas,gainSkill,addHonor,isPaladin,checkPaladin,ensureWire,quashHalfHeat,openLitteraturhusetHub,openPlazaHub,PERSONAS,selectPersona,openPersonaMatcher,openGullkronikkCard,openRonjaDjCard,openVibekeTapeCard,openFrontPage,chooseRonjaCareer,buildRonjaCareerBox,triggerHannahMdmaRush,chooseYousefGig,buildYousefGigBox,noteSturlaVisit,openSturlaDoorCard,spawnSturlaDoor}=C;
+const{st,S,G,mem,keep,el,tr,kr,card,say,plotGpsTo,renderNoirSceneCanvas,gainSkill,addHonor,isPaladin,checkPaladin,ensureWire,quashHalfHeat,openLitteraturhusetHub,openPlazaHub,PERSONAS,selectPersona,openPersonaMatcher,openGullkronikkCard,openRonjaDjCard,openVibekeTapeCard,openFrontPage,chooseRonjaCareer,buildRonjaCareerBox,triggerHannahMdmaRush,chooseYousefGig,buildYousefGigBox,noteSturlaVisit,openSturlaDoorCard,spawnSturlaDoor}=C;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 
 const DEF_TOPICS=['fjordvask','code501','nmt86','toiletbrush','lovebakken','brage','svarthumor','kulturprofilen','bhatti'];
@@ -1126,7 +1126,7 @@ function openTalk(nodeId,onBack){
   let last=null;
   const closeIt=()=>{
     if(onBack){onBack();return}
-    if(id==='sturla'&&st.playing&&(G?.stars||0)===0&&openSturlaDoorCard){
+    if(id==='sturla'&&st.playing&&S?.mode==='free'&&(G?.stars||0)===0&&openSturlaDoorCard){
       const who=noteSturlaVisit?.()||'lie';spawnSturlaDoor?.(who,false);openSturlaDoorCard(who);
       return;
     }

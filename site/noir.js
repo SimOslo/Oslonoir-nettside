@@ -114,15 +114,15 @@ const PAINTS=[
 
 const isEupCar=c=>!!(c&&(c.q===EUP_Q||c.gName==='VW e-Up!'||c.gName==='Bøler Svart Humor GT'||String(c.garageId||'').startsWith('yousefgt')));
 function carSpec(c){
-  const kind=(c.gName==='501 G Wolf Coupé'||c.gName==='Omar Wolf Coupé')?'omargt':c.gName==='Rakeesh Night Paladin'?'paladingt':c.gName==='’86 Blanco GT'?'vicegt':c.gName==='Salander Night Coupé'?'ronjagt':c.gName==='’63 Kellerman Pastel Coupé'?'babygt':c.gName==='Brage Noir Coupé'?'monicagt':isEupCar(c)?'yousefgt':c.gName==='Youngstorget VIP Coupé'?'drevdalgt':c.gName==='Akersgata Press GT'?'vibekegt':c.gName==='Rederhaugen ’86 GT'?'astridgt':c.gName==='Zugly Uncut Wagon'?'dehligt':c.gName==='Løkka 30. Aug Coupé'?'arigt':c.gName==='Tveita Svart RS'?'ostligt':c.gName==='Paragraf Executive GT'?'pedergt':c.gName==='Jordal Cutty Classic'?'jordalgt':c.gName==='Blindern Field Wagon'?'sturlagt':c.gName==='Ring Gold GT'?'ringgt':c.gName==='Midnight GT'?'midgt':c.q===PROTO_Q?'proto':c.under||c.q===UNDER_Q?'under':c.q===SPORTS_Q?'sports':c.q===VAN_Q?'van':c.q===LORRY_Q?'lorry':c.q===DELTA_Q||c.label==='Delta SUV'?'delta':c.police?'police':'std';
+  const kind=(c.gName==='501 G Wolf Coupé'||c.gName==='Omar Wolf Coupé')?'omargt':c.gName==='Rakeesh Night Paladin'?'paladingt':c.gName==='’86 Blanco GT'?'vicegt':c.gName==='Salander Night Coupé'?'ronjagt':c.gName==='’63 Kellerman Pastel Coupé'?'babygt':c.gName==='Brage Noir Coupé'?'monicagt':isEupCar(c)?'yousefgt':c.gName==='Youngstorget VIP Coupé'?'drevdalgt':c.gName==='Akersgata Press GT'?'vibekegt':c.gName==='Rederhaugen ’86 GT'?'astridgt':c.gName==='Zugly Uncut Wagon'?'dehligt':c.gName==='Løkka 30. Aug Coupé'?'arigt':c.gName==='Tveita Svart RS'?'ostligt':c.gName==='Paragraf Executive GT'?'pedergt':c.gName==='Jordal Cutty Classic'?'jordalgt':c.gName==='Blindern Field Wagon'?'sturlagt':c.gName==='Ring Gold GT'?'ringgt':c.gName==='Midnight GT'?'midgt':(c.gName==='31. August Coupé'||c.gName==='Cannes Gold Coupé')?'std':c.q===PROTO_Q?'proto':c.under||c.q===UNDER_Q?'under':c.q===SPORTS_Q?'sports':c.q===VAN_Q?'van':c.q===LORRY_Q?'lorry':c.q===DELTA_Q||c.label==='Delta SUV'?'delta':c.police?'police':'std';
   const n=kind==='yousefgt'?'VW e-Up!':(c.gName||(kind==='proto'?'Prototype GT':kind==='under'?'Undercover Sedan':kind==='sports'?'Sports Coupé':kind==='van'?'Armoured Van':kind==='lorry'?'Gold Lorry':kind==='delta'?'Delta SUV':kind==='police'?'Patrol Car':CAR[c.ty]?.n||'Sedan'));
   const rgb=(c.c||[.14,.18,.26]).slice(0,3);
   return{id:kind+'_'+Math.round(rgb[0]*99)+'_'+Math.round(rgb[1]*99)+'_'+Math.round(rgb[2]*99),n,ty:c.ty||0,c:rgb,police:!!c.police,under:!!c.under,dark:!!c.dark,grip:c.grip||0,turbo:kind==='yousefgt'?false:!!c.turbo,kind};
 }
 function spawnFromSpec(g){
-  const isYf=g.kind==='yousefgt';
-  const q=isYf?EUP_Q:g.kind==='proto'||g.kind==='midgt'||g.kind==='ringgt'||g.kind==='omargt'||g.kind==='paladingt'||g.kind==='vicegt'||g.kind==='ronjagt'||g.kind==='babygt'||g.kind==='monicagt'||g.kind==='drevdalgt'||g.kind==='vibekegt'||g.kind==='astridgt'||g.kind==='dehligt'||g.kind==='arigt'||g.kind==='ostligt'||g.kind==='pedergt'?PROTO_Q:g.kind==='under'?UNDER_Q:g.kind==='sports'||g.kind==='sturlagt'||g.kind==='jordalgt'?SPORTS_Q:g.kind==='van'?VAN_Q:g.kind==='lorry'?LORRY_Q:g.kind==='delta'?DELTA_Q:undefined;
-  const label=isYf?'VW e-Up!':g.kind==='proto'||g.kind==='midgt'||g.kind==='ringgt'||g.kind==='omargt'||g.kind==='paladingt'||g.kind==='vicegt'||g.kind==='ronjagt'||g.kind==='babygt'||g.kind==='monicagt'||g.kind==='drevdalgt'||g.kind==='vibekegt'||g.kind==='astridgt'||g.kind==='dehligt'||g.kind==='arigt'||g.kind==='ostligt'||g.kind==='pedergt'?'prototype GT':g.kind==='sturlagt'?'heavy SUV':g.kind==='under'?'undercover sedan':g.kind==='sports'||g.kind==='jordalgt'?'luxury sports car':g.kind==='van'?'armoured van':g.kind==='lorry'?'gold lorry':g.kind==='delta'?'Delta SUV':g.kind==='police'?'police car':'night sedan';
+  const isYf=g.kind==='yousefgt',isLieC=g.n==='31. August Coupé',isBgC=g.n==='Cannes Gold Coupé';
+  const q=isYf?EUP_Q:g.kind==='proto'||g.kind==='midgt'||g.kind==='ringgt'||g.kind==='omargt'||g.kind==='paladingt'||g.kind==='vicegt'||g.kind==='ronjagt'||g.kind==='babygt'||g.kind==='monicagt'||g.kind==='drevdalgt'||g.kind==='vibekegt'||g.kind==='astridgt'||g.kind==='dehligt'||g.kind==='arigt'||g.kind==='ostligt'||g.kind==='pedergt'?PROTO_Q:g.kind==='under'?UNDER_Q:g.kind==='sports'||g.kind==='sturlagt'||g.kind==='jordalgt'||isLieC||isBgC?SPORTS_Q:g.kind==='van'?VAN_Q:g.kind==='lorry'?LORRY_Q:g.kind==='delta'?DELTA_Q:undefined;
+  const label=isYf?'VW e-Up!':isLieC?'doctor coupé':isBgC?'director coupé':g.kind==='proto'||g.kind==='midgt'||g.kind==='ringgt'||g.kind==='omargt'||g.kind==='paladingt'||g.kind==='vicegt'||g.kind==='ronjagt'||g.kind==='babygt'||g.kind==='monicagt'||g.kind==='drevdalgt'||g.kind==='vibekegt'||g.kind==='astridgt'||g.kind==='dehligt'||g.kind==='arigt'||g.kind==='ostligt'||g.kind==='pedergt'?'prototype GT':g.kind==='sturlagt'?'heavy SUV':g.kind==='under'?'undercover sedan':g.kind==='sports'||g.kind==='jordalgt'?'luxury sports car':g.kind==='van'?'armoured van':g.kind==='lorry'?'gold lorry':g.kind==='delta'?'Delta SUV':g.kind==='police'?'police car':'night sedan';
   return{ty:g.ty||0,c:g.c.slice(),br:0,police:!!g.police,...(g.under&&{under:true}),...(g.dark&&{dark:true}),...(g.grip&&{grip:g.grip}),...(!isYf&&g.turbo&&{turbo:true}),...(q&&{q}),...(isYf&&{eupBat:100}),label,noirBody:100,garageId:g.id,gName:isYf?'VW e-Up!':g.n};
 }
 function spawnYousefEup(keepBat=true){
@@ -574,7 +574,7 @@ if($('bMapVice'))$('bMapVice').onclick=e=>{e.currentTarget.blur();toggleViceMode
 let wireLoad=null,talkLoad=null;
 function initTalk(){
   if(Talk||typeof NoirTalk!=='function')return Talk;
-  Talk=NoirTalk({st,G,mem,keep,el,tr,kr,card,say,plotGpsTo,shareNoirHash,renderNoirSceneCanvas,gainSkill,addHonor,isPaladin,checkPaladin,ensureWire,quashHalfHeat,openLitteraturhusetHub,openPlazaHub,PERSONAS,selectPersona,openGullkronikkCard,openRonjaDjCard,openVibekeTapeCard,openFrontPage,chooseRonjaCareer,buildRonjaCareerBox,triggerHannahMdmaRush,chooseYousefGig,buildYousefGigBox,chargeYousefEup,openPersonaMatcher,noteSturlaVisit,openSturlaDoorCard,spawnSturlaDoor});
+  Talk=NoirTalk({st,S,G,mem,keep,el,tr,kr,card,say,plotGpsTo,shareNoirHash,renderNoirSceneCanvas,gainSkill,addHonor,isPaladin,checkPaladin,ensureWire,quashHalfHeat,openLitteraturhusetHub,openPlazaHub,PERSONAS,selectPersona,openGullkronikkCard,openRonjaDjCard,openVibekeTapeCard,openFrontPage,chooseRonjaCareer,buildRonjaCareerBox,triggerHannahMdmaRush,chooseYousefGig,buildYousefGigBox,chargeYousefEup,openPersonaMatcher,noteSturlaVisit,openSturlaDoorCard,spawnSturlaDoor});
   if(self.OSLO_NOIR_API)self.OSLO_NOIR_API.talk=Talk;
   return Talk;
 }
@@ -1305,18 +1305,21 @@ function startSturlaDoorRun(who='lie'){
   if(!st.ready)return false;
   ensurePlaces();ensureSturlaDoorState();
   G.launchTok=(G.launchTok||0)+1;
+  stopGpsFollow(true);if(st.map)O.act.map(false);
   const w=who==='borgli'?'borgli':'lie',isLie=w==='lie',isYf=mem.persona==='yousef';
   if((mem.pActs.sturlaVisits||0)<1)mem.pActs.sturlaVisits=1;
   mem.pActs.sturlaDoor=w;
   if(mem.talk&&Array.isArray(mem.talk.topics)&&!mem.talk.topics.includes('gullmanus'))mem.talk.topics.push('gullmanus');
   const doorCar=()=>isYf?spawnYousefEup(true):isLie?{ty:0,c:[.10,.24,.26],br:0,q:SPORTS_Q,label:'doctor coupé',gName:'31. August Coupé',noirBody:100}:{ty:0,c:[.26,.20,.08],br:0,q:SPORTS_Q,label:'director coupé',gName:'Cannes Gold Coupé',noirBody:100};
+  const q=snapRoad(-548,1872,140);
   if(!st.playing||S.mode!=='free'){
     startFreeNight({x:-548,y:1872});
-    pl.car=doorCar();city.siren=false;G.body=100;
+    pl.fresh=null;
+    Object.assign(pl,{x:q.x,y:q.y,z:0,a:q.a,vx:0,vy:0,om:0,jump:true,puff:1,car:doorCar()});
+    city.siren=false;O.noirTeleport=true;G.body=100;
   }else{
     if(He.on)He.stop();if(Fn.on())Fn.stop();
     dropHeat();
-    const q=snapRoad(-548,1872,140);
     panel(null);st.ff=false;G.jump=null;pl.air=false;
     pl.reset();city.clear();O.restock();
     Object.assign(pl,{x:q.x,y:q.y,z:0,a:q.a,vx:0,vy:0,om:0,jump:true,puff:1,car:doorCar()});
@@ -1338,6 +1341,7 @@ function startSturlaDoorRun(who='lie'){
 function openSturlaDoorCard(forceWho,onBack){
   ensureSturlaDoorState();
   const who=forceWho==='lie'||forceWho==='borgli'?forceWho:mem.pActs.sturlaDoor==='borgli'?'borgli':'lie';
+  if(mem.persona==='yousef'&&!Talk){const tok=G.launchTok||0;ensureTalk().then(t=>{if(t&&(G.launchTok||0)===tok&&(!st.playing||S.mode==='free'))openSturlaDoorCard(who,onBack)});return true}
   if((mem.pActs.sturlaVisits||0)<1)mem.pActs.sturlaVisits=1;
   mem.pActs.sturlaDoor=who;
   if(mem.talk&&Array.isArray(mem.talk.topics)&&!mem.talk.topics.includes('gullmanus'))mem.talk.topics.push('gullmanus');
@@ -1364,6 +1368,10 @@ function openSturlaDoorCard(forceWho,onBack){
         el('small','',tr(isLie?(paid?'Hush bonus claimed (+38 000 kr) · Clinical Calm unlocked & Oslo district heat halved':'+38 000 kr discreet doctor-actor hush fee, +5 Streetwise, unlocks Clinical Calm & halves Oslo district heat'):(paid?'Script fee claimed (+40 000 kr) · +6 Streetwise, +3 Signal & Oslo district heat halved':'+40 000 kr A24/NFI script consultant cut, +6 Streetwise, +3 Signal & halves Oslo district heat'))));
       db.onclick=()=>{claimSturlaDoorDeal(who);draw()};
       grid.append(db);box.append(grid);c.append(box);
+      if(mem.persona==='yousef'&&Talk){
+        const kb=Talk.buildYousefKritaBox(who,draw,closeIt);
+        if(kb)c.append(kb);
+      }
       const B=el('div','btns'),
         go=el('button','pri'),
         tk=el('button','sec',isLie?'Ask Anders Danielsen Lie …':'Ask Kristoffer Borgli …'),
@@ -1428,6 +1436,7 @@ function startGullkronikkRun(mode='sex'){
   if(!st.ready)return false;
   ensurePlaces();
   G.launchTok=(G.launchTok||0)+1;
+  stopGpsFollow(true);if(st.map)O.act.map(false);
   const m=mode==='nattings'?'nattings':mode==='meta'?'meta':'sex',pid=m==='nattings'?'yousef':'ronja';
   selectPersona(pid,false);
   if(!st.playing||S.mode!=='free')startFreeNight({x:-548,y:1872});
@@ -1534,6 +1543,7 @@ function startRonjaDjRun(){
   if(!st.ready)return false;
   ensurePlaces();
   G.launchTok=(G.launchTok||0)+1;
+  stopGpsFollow(true);if(st.map)O.act.map(false);
   selectPersona('ronja',false);
   const cx=CORNERS?.drevdal?.x??18,cy=CORNERS?.drevdal?.y??735;
   if(!st.playing||S.mode!=='free')startFreeNight({x:cx,y:cy});
@@ -1588,6 +1598,7 @@ function startVibekeTapeRun(){
   if(!st.ready)return false;
   ensurePlaces();
   G.launchTok=(G.launchTok||0)+1;
+  stopGpsFollow(true);if(st.map)O.act.map(false);
   selectPersona('vibeke',false);
   const cx=CORNERS?.akersgata?.x??-420,cy=CORNERS?.akersgata?.y??290;
   if(!st.playing||S.mode!=='free')startFreeNight({x:cx,y:cy});

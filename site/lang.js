@@ -2167,7 +2167,9 @@ const D={
   'Anders Danielsen Lie’s Rx Gold Op-Ed printed in Akersgata 55!':'Anders Danielsen Lies resept-gullkronikk er trykket i Akersgata 55!',
   'Kristoffer Borgli’s Gold Screenplay delivered to Filmens Hus!':'Kristoffer Borglis gullmanus er levert på Filmens hus!',
   '05:00 Rx Gold Op-Ed':'05:00 Resept-gullkronikk',
-  'Gold Screenplay':'Gullmanus'
+  'Gold Screenplay':'Gullmanus',
+  'doctor coupé':'legecoupé',
+  'director coupé':'regissørcoupé'
 };
 const WHAT={'a wall':'en vegg','the tunnel wall':'tunnelveggen','the railing':'rekkverket','a bus':'en buss','a tram':'en trikk','a train':'et tog','a lorry':'en lastebil','a car':'en bil','a bike':'en sykkel','a scooter':'en sparkesykkel','the courier car':'kurerbilen','the extortion SUV':'utpresser-SUV-en'};
 const ptsNb=s=>s.replace(/([\d,]+) points?/,(_,n)=>`${n.replace(/,/g,' ')} poeng`);
