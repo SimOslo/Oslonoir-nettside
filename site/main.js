@@ -1,5 +1,5 @@
 {
-const $=i=>document.getElementById(i),go=$('go'),fail=m=>{go.disabled=true;go.firstChild.textContent=m};
+const $=i=>document.getElementById(i),go=$('go'),fail=m=>{$('start').classList.remove('in');go.disabled=true;go.firstChild.textContent=m};
 if($('bCreate'))$('bCreate').onclick=()=>{const s=$('start');s.classList.remove('gp');s.classList.add('cp');s.scrollTop=0};
 if($('bBack'))$('bBack').onclick=()=>{const s=$('start'),c=s.classList.contains('cp');s.classList.remove('gp','cp');s.scrollTop=0;$(c?'bCreate':'bGames')?.focus({preventScroll:true})};
 const MARK=[['Opera House',150,-279],['Royal Palace',-1264,796],['City Hall',-915,225],['Stortinget',-554,335],['Munch Museum',293,-476],['Akershus Fortress',-772,-370],['Oslo Cathedral',-173,282],['Oslo Central Station',168,109],['National Theatre',-880,488],['National Museum',-1185,189],['Aker Brygge',-1230,103],['Astrup Fearnley Museum',-1570,-342],['Tjuvholmen sjøbad',-1662,-412],['Sørenga sjøbad',166,-778],['Frogner Park, Monolith',-2858,1970],['Holmenkollen ski jump',-4691,6076],['Ullevaal Stadion',-878,4360],['Bislett Stadion',-929,1672],['Olaf Ryes plass',462,1435],['St. Hanshaugen',-486,1911],['Youngstorget',-56,544],['Botanical Garden',1143,911],['Fram Museum',-2825,-740],['Ekebergparken',540,-1270],['Intility Arena',3167,888],['Nydalen',1172,4670],['Majorstuen',-1944,2235],['Lambertseter',3377,-4088],['Grorud',7404,5428]];
@@ -12,19 +12,19 @@ const LIGHTS=[
 const nz=v=>{const l=Math.hypot(...v)||1;return v.map(x=>x/l)};LIGHTS.forEach(l=>l.sun=nz(l.sun));
 const mix=(a,b,t)=>Array.isArray(a)?a.map((v,i)=>v+(b[i]-v)*t):typeof a==='number'?a+(b-a)*t:b;
 const LAT=59.91,LON=10.75,azAlt=(az,al,lo=16)=>{const r=Math.PI/180,a=az*r,e=clamp(al,lo,75)*r,c=Math.cos(e);return nz([Math.sin(a)*c,Math.cos(a)*c,Math.sin(e)])};
-function osloSky(mode,winter,now=new Date(),wx=winter?3:0){
+function osloSky(mode,winter,now=new Date(),wx=winter?3:0,minAlt=15){
   const SC=self.SunCalc,cloudy=wx===1||wx===2, overcast=o=>!cloudy?o:{...o,sunC:o.sunC.map(v=>v*(wx===1?.48:.58)),sky:o.sky.map((v,i)=>v*(wx===1?.88:.96)+(1-o.night)*(i===2?.14:.11)),exp:o.exp*(wx===1?1.08:1.04),grade:[.96,.99,1.04]};
   if(!SC)return overcast(LIGHTS[mode%3]);
   const base=new Date(winter?'2026-12-21T12:00:00Z':'2026-06-21T12:00:00Z'),T=SC.getTimes(base,LAT,LON);
   const d=mode===3?now:mode===0?new Date(winter?'2026-12-21T11:45:00Z':'2026-06-21T13:30:00Z'):mode===1?(T.sunsetStart&&!isNaN(T.sunsetStart)?T.sunsetStart:new Date(winter?'2026-12-21T14:10:00Z':'2026-06-21T20:35:00Z')):new Date(winter?'2026-12-21T22:00:00Z':'2026-06-21T23:15:00Z');
   const sp=SC.getPosition(d,LAT,LON),mp=SC.getMoonPosition(d,LAT,LON),mi=SC.getMoonIllumination(d),al=sp.altitude;
-  const sun=al>-4?azAlt(sp.azimuth,mode===0&&winter?22:al,15):azAlt(mp.altitude>5?mp.azimuth:155,Math.max(mp.altitude,36),26);
+  const sun=al>-4?azAlt(sp.azimuth,mode===0&&winter?22:al,minAlt):azAlt(mp.altitude>5?mp.azimuth:155,Math.max(mp.altitude,36),26);
   if(mode===0)return overcast(winter?{...LIGHTS[0],sun,sunC:[2.85,2.46,2.04],sky:[.76,.86,1.04],gnd:[.34,.33,.32],exp:.65}:{...LIGHTS[0],sun});
   if(mode===1)return overcast(winter?{...LIGHTS[1],sun,night:.34,exp:.86}:{...LIGHTS[1],sun,night:.24});
   const mk=.75+.5*(mi.fraction??.5),N={...LIGHTS[2],sun,sunC:LIGHTS[2].sunC.map(v=>v*mk)};
   if(mode===2)return overcast(self.OSLO_NOIR?(self.OSLO_VICE?{...N,sun:azAlt(305,8,6),sunC:[.85,.24,.58],sky:[.16,.065,.24],gnd:[.045,.065,.10],night:.92,exp:1.48,bloom:1.18,grade:[1.12,.94,1.16]}:{...N,sky:[.055,.08,.16],gnd:[.032,.038,.058],night:1,exp:1.46,bloom:1.45,grade:[.92,.97,1.14]}):winter?N:{...N,sky:[.14,.175,.28],gnd:[.07,.075,.105],night:.88,exp:1.28});
   const dayT=clamp((al-4)/20,0,1),nt=clamp((-al+1.5)/8.5,0,1),wD=dayT,wN=nt*(1-dayT),wE=Math.max(0,1-wD-wN),S=wD+wE+wN||1,f=k=>mix(mix(N[k],LIGHTS[1][k],(wE+wD)/S),LIGHTS[0][k],wD/(wE+wD||1));
-  return overcast({n:'Live sun',sun,sunC:f('sunC'),sky:f('sky'),gnd:f('gnd'),night:nt,exp:f('exp'),bloom:f('bloom'),grade:f('grade'),alt:al})}
+  return overcast({n:'Live sun',sun,sunC:f('sunC'),sky:f('sky'),gnd:f('gnd'),night:nt,exp:f('exp'),bloom:f('bloom'),grade:f('grade'),alt:al,az:sp.azimuth})}
 const SKEY=self.OSLO_NOIR?'oslonoir-view':'oslo-simulator';
 let store={};try{store=JSON.parse(localStorage.getItem(SKEY)||'{}')}catch(e){}
 const wx0=clamp(store.wx??(store.snow?3:self.OSLO_NOIR?1:0),0,3);
@@ -76,7 +76,8 @@ let glows=[];const lightOf=L=>L.flatMap(h=>{const l=Math.hypot(...h.u),a=h.u[0]/
 // new hand-drawn buildings: the tiles they stand on are built again, one at a time, and the old picture stays until the new one is ready
 const redo=new Set();let redoing=null;
 function setExtra(L,keys){glows=lightOf(L);for(const w of workers)w.postMessage({extra:L});for(const k of keys)redo.add(k)}
-function setFronts(L,keys){for(const w of workers)w.postMessage({fronts:L});for(const k of keys)redo.add(k)}
+// gives the number of this change: a tile whose fv is at least that, was built with it
+let fv=0;function setFronts(L,keys){fv++;for(const w of workers)w.postMessage({fronts:L,fv});for(const k of keys)redo.add(k);return fv}
 function again(){if(redoing)return;for(const k of redo){if(pending.has(k))continue;redo.delete(k);if(!tiles.get(k))continue;redoing=k;const[i,j]=k.split(',').map(Number);bundle(i,j).then(text=>{const w=workers.reduce((a,b)=>b.busy<a.busy?b:a);w.busy++;w.postMessage({ti:i,tj:j,text})}).catch(e=>{console.warn(k,e.message);redoing=null});return}}
 let prog=0;const bar=(n,t)=>{prog=Math.max(prog,n);go.lastChild.style.width=prog*100+'%';if(t)go.firstChild.textContent=t};
 (async()=>{
@@ -195,10 +196,10 @@ function stream(cx,cy,r){
 const keys=new Set(),inp={up:0,down:0,left:0,right:0,brake:0,coast:0,stop:0},PHONE=matchMedia('(pointer:coarse)').matches,touch={x:0,y:0,b:0,f:0,r:0};
 const say=(()=>{let h;return(m,ms=2200)=>{const t=$('toast');t.textContent=m;t.style.opacity=1;clearTimeout(h);h=setTimeout(()=>t.style.opacity=0,ms)}})();
 const label=(b,t)=>$(b).firstChild.textContent=t;
-const ui=()=>{skyGoal=osloSky(st.light,st.snow,new Date(),st.wx);label('bTime',LIGHTS[st.light].n);label('bSnow',WX[st.wx]);label('bView',st.tilt?'Tilted':'Top-down');if($('bEco'))label('bEco',st.eco?'Eco':'Full');if($('bReal'))label('bReal',Homes.real?'Real Oslo':'All houses')};ui();
+const ui=()=>{skyGoal=st.sunDate?osloSky(3,st.snow,st.sunDate,0,4):osloSky(st.light,st.snow,new Date(),st.wx);if(st.sunDate)st.L={...skyGoal};label('bTime',LIGHTS[st.light].n);label('bSnow',WX[st.wx]);label('bView',st.tilt?'Tilted':'Top-down');if($('bEco'))label('bEco',st.eco?'Eco':'Full');if($('bReal'))label('bReal',Homes.real?'Real Oslo':'All houses')};ui();
 const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify({light:st.light,wx:st.wx,snow:st.snow,tilt:st.tilt,eco:st.eco,pos:pl?{x:Math.round(pl.x),y:Math.round(pl.y)}:null}))}catch(e){}};
 const osloClock=()=>{try{return new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Oslo',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date())}catch(e){const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}};
-const act={time(){st.light=(st.light+1)%LIGHTS.length;ui();save();if(st.light===3&&skyGoal.alt!==undefined)say(`Live sun in Oslo: ${osloClock()} (${Math.round(skyGoal.alt)}°)`)},snow(){st.wx=(st.wx+1)%WX.length;st.snow=st.wx===3;ui();save()},view(){st.tilt=!st.tilt;ui();save()},sound(){if(typeof Sound!=='undefined')Sound.toggle()},eco(){st.eco=!st.eco;Q0=Math.min(devicePixelRatio||1,st.eco?1:1.5);st.q=Q0;ui();save();say(st.eco?'Power saver on (30 FPS, cooler phone)':'Full quality on',2400)},map(v){st.map=v??!st.map;$('map').classList.toggle('on',st.map);if(st.map){keys.clear();mapOpen()}else{mapDirty=false;hooks.mapClose?.()}},use(){if(hooks.use?.())return;const m=pl.toggle();if(m)say(m)}};
+const act={time(){st.sunDate=null;st.light=(st.light+1)%LIGHTS.length;ui();save();if(st.light===3&&skyGoal.alt!==undefined)say(`Live sun in Oslo: ${osloClock()} (${Math.round(skyGoal.alt)}°)`)},snow(){st.wx=(st.wx+1)%WX.length;st.snow=st.wx===3;ui();save()},view(){st.tilt=!st.tilt;ui();save()},sound(){if(typeof Sound!=='undefined')Sound.toggle()},eco(){st.eco=!st.eco;Q0=Math.min(devicePixelRatio||1,st.eco?1:1.5);st.q=Q0;ui();save();say(st.eco?'Power saver on (30 FPS, cooler phone)':'Full quality on',2400)},map(v){st.map=v??!st.map;$('map').classList.toggle('on',st.map);if(st.map){keys.clear();mapOpen()}else{mapDirty=false;hooks.mapClose?.()}},use(){if(hooks.use?.())return;const m=pl.toggle();if(m)say(m)}};
 const begin=()=>{if(!st.ready||st.playing)return;st.playing=true;$('start').classList.add('off');document.body.classList.add('play');if(matchMedia('(pointer:coarse)').matches)$('touch').classList.add('on')};
 $('bTime').onclick=e=>{act.time();e.currentTarget.blur()};$('bSnow').onclick=e=>{act.snow();e.currentTarget.blur()};$('bView').onclick=e=>{act.view();e.currentTarget.blur()};if($('bSound'))$('bSound').onclick=e=>{act.sound();e.currentTarget.blur()};if($('bEco'))$('bEco').onclick=e=>{act.eco();e.currentTarget.blur()};if($('bReal'))$('bReal').onclick=e=>{Homes.setReal(!Homes.real);say(Homes.real?'Oslo as it is, without the houses players have built':'Oslo with the houses players have built',2600);e.currentTarget.blur()};$('bMap').onclick=$('bMini').onclick=e=>{act.map(true);e.currentTarget.blur()};$('bClose').onclick=()=>act.map(false);
 addEventListener('keydown',e=>{if(e.target?.tagName==='INPUT'||/^(SELECT|TEXTAREA)$/.test(e.target?.tagName)&&e.code!=='Escape')return;
@@ -245,7 +246,7 @@ const lean=()=>Math.max(st.ti*.62,(st.ahead||0)>.01?st.ahead*.45:0),leans=()=>st
 const cam={x:0,y:0,h:150,r:100,fov:.86,vx:0,vy:0,yaw:Math.PI/2};let obj=new Float32Array(12*6000);
 function tick(dt){
   st.t+=dt;read();if(world.waves.length){for(const w of world.waves)w[3]+=dt;world.waves=world.waves.filter(w=>w[3]<4.2)}
-  if(st.light===3&&(skyT-=dt)<=0){skyT=20;skyGoal=osloSky(3,st.snow,new Date(),st.wx)}
+  if(!st.sunDate&&st.light===3&&(skyT-=dt)<=0){skyT=20;skyGoal=osloSky(3,st.snow,new Date(),st.wx)}
   const a=skyGoal,k=1-Math.exp(-dt*1.6);for(const n of['sun','sunC','sky','gnd','night','exp','bloom','grade'])st.L[n]=mix(st.L[n],a[n],k);st.L.sun=nz(st.L.sun);
   const snG=st.snow?1:0,rnG=st.wx===1?1:0,fgG=st.wx===2?1:st.wx===1?.38:0;
   st.sn+=(snG-st.sn)*k;if(Math.abs(st.sn-snG)<.01)st.sn=snG;st.rn+=(rnG-st.rn)*k;if(Math.abs(st.rn-rnG)<.01)st.rn=rnG;st.fg+=(fgG-st.fg)*k;if(Math.abs(st.fg-fgG)<.01)st.fg=fgG;
@@ -269,7 +270,7 @@ function tick(dt){
   if(!pl.ride)pl.sub='';{const u=!!pl.sub&&!st.free;if(st.sub!==u){if(st.sub!==undefined)st.dim=.96;st.sub=u;st.zc=undefined}else if(st.dim)st.dim=st.dim>.02?st.dim*Math.exp(-dt*5):0}
   {const t=pl.tun?0:Math.max(hgt(cam.x,cam.y),hgt(pl.x,pl.y)*.5+hgt(cam.x,cam.y)*.5)+(st.free?0:clamp(pl.z,0,8));st.zc=st.zc===undefined||far?t:st.zc+(t-st.zc)*(1-Math.exp(-dt*4))}
   const av=st.air=hooks.air?.(dt)||null;if(av){cam.x=av.x;cam.y=av.y;cam.h=av.h;st.zc=av.zc;st.free=null}
-  const hh=Math.tan(cam.fov/2)*cam.h,asp=innerWidth/innerHeight;cam.hx=hh*asp;cam.hy=hh;cam.r=Math.hypot(hh,hh*asp);
+  const hh=Math.tan(cam.fov/2)*Math.max(cam.h,av?.reach||0),asp=innerWidth/innerHeight;cam.hx=hh*asp;cam.hy=hh;cam.r=Math.hypot(hh,hh*asp);
   st.gapNow=!here;intake();
   const need=st.need=av?stream(cam.x+Math.cos(av.yaw)*hh*.5,cam.y+Math.sin(av.yaw)*hh*.5,Math.max(cam.hx,cam.hy)*1.35+220):stream(cam.x,cam.y,Math.max(cam.hx,cam.hy)*(leans()?1.7:1.05)+260);
   if(!st.ready){const L=[...tiles.values()].filter(Boolean).length;bar(.72+.28*Math.min(1,L/Math.max(1,L+need)));if(need===0||L>=4){st.ready=true;go.disabled=false;go.firstChild.textContent=self.OSLO_NOIR?'Enter the night':'Explore freely';go.lastChild.style.width='0';hooks.ready?.();loadBg()}}
@@ -317,7 +318,7 @@ function frame(dt=.016){
   let n=0;const groups=[];B.push(P);const tot=B.reduce((a,b)=>a+b.length,0);if(tot>obj.length)obj=new Float32Array(tot*2);B.forEach((b,i)=>{obj.set(b,n);groups.push([b===P?'ped':i,n/12,b.length/12]);n+=b.length});
   // skid marks are kept relative to a fixed corner so they stay precise
   let sk=[];if(pl.skids.length){sk=new Float32Array(pl.skids);const ox=world.sx=Math.round(cx/500)*500,oy=world.sy=Math.round(cy/500)*500;for(let i=0;i<sk.length;i+=3){sk[i]=pl.skids[i]-ox;sk[i+1]=pl.skids[i+1]-oy}}
-  const[gx,gy,gw,gh,gt]=meta.grid;Gfx.render({gap:st.need>0,box:[gx,gy,gx+gw*gt,gy+gh*gt],cx,cy,h:cam.h,fov:cam.fov,tilt:st.air?(st.air.tilt??.62):lean(),yaw:st.air?st.air.yaw:cam.yaw!==Math.PI/2?cam.yaw:undefined,low:st.air?st.air.low:undefined,tiles:[...tiles.values()].filter(Boolean),L:st.sn>0?{...st.L,exp:st.L.exp*(1-.10*st.sn),sunC:st.L.sunC.map(v=>v*(1-.38*st.sn*st.L.night)),sky:st.L.sky.map(v=>v*(1-.42*st.sn*st.L.night))}:st.L,obj:obj.subarray(0,Math.max(12,n)),groups,lights:new Float32Array(li),waves:new Float32Array(world.waves.flatMap(w=>[w[0]-cx,w[1]-cy,w[2],w[3],w[4],w[5],0,0])),snow:st.sn,rain:st.rn,fog:st.fg,time:st.t,tunnel:tn&&(pl.tun||pl.sub==='b'?'road':pl.sub),skids:sk,sx:world.sx||0,sy:world.sy||0,zc:st.zc||0,me:[pl.x-cx,pl.y-cy,pl.z+1+hgt(pl.x,pl.y),st.playing&&!(st.air&&(pl.z>90||st.air.solid))&&!pl.ride&&!st.free?1:0],dark:Math.max(pl.busy>0?.5:0,st.dim||0),eco:st.eco,still:matchMedia('(prefers-reduced-motion:reduce)').matches});
+  const[gx,gy,gw,gh,gt]=meta.grid;Gfx.render({gap:st.need>0,box:[gx,gy,gx+gw*gt,gy+gh*gt],cx,cy,h:cam.h,fov:cam.fov,tilt:st.air?(st.air.tilt??.62):lean(),yaw:st.air?st.air.yaw:cam.yaw!==Math.PI/2?cam.yaw:undefined,low:st.air?st.air.low:undefined,open:st.air?.open,reach:st.air?.reach,tiles:[...tiles.values()].filter(Boolean),L:st.sn>0?{...st.L,exp:st.L.exp*(1-.10*st.sn),sunC:st.L.sunC.map(v=>v*(1-.38*st.sn*st.L.night)),sky:st.L.sky.map(v=>v*(1-.42*st.sn*st.L.night))}:st.L,obj:obj.subarray(0,Math.max(12,n)),groups,lights:new Float32Array(li),waves:new Float32Array(world.waves.flatMap(w=>[w[0]-cx,w[1]-cy,w[2],w[3],w[4],w[5],0,0])),snow:st.sn,rain:st.rn,fog:st.fg,time:st.t,tunnel:tn&&(pl.tun||pl.sub==='b'?'road':pl.sub),skids:sk,sx:world.sx||0,sy:world.sy||0,zc:st.zc||0,me:[pl.x-cx,pl.y-cy,pl.z+1+hgt(pl.x,pl.y),st.playing&&!(st.air&&(pl.z>90||st.air.solid))&&!pl.ride&&!st.free?1:0],dark:Math.max(pl.busy>0?.5:0,st.dim||0),eco:st.eco,still:matchMedia('(prefers-reduced-motion:reduce)').matches});
 }
 // ---------- street name, speed, minimap
 const mc=$('mini').firstChild,mx=mc.getContext('2d');let hudT=0,lastName='';
@@ -365,7 +366,7 @@ let last=0,slow=0,fast=0,ups=0,avg=16,Q0=st.q,mapT=0;
 function loop(t){
   requestAnimationFrame(loop);if(document.hidden||st.away)return;const idle=!st.playing||document.body.classList.contains('carded'),cap=st.eco?(idle?95:31):0;if(cap&&last&&t-last<cap)return;const ms=last?t-last:16;last=t;const dt=Math.min(.05,ms/1000);
   // behind a game that covers the screen the city stands still and is not drawn, to spare the battery
-  if(hooks.covered?.()){hooks.tick?.(0,dt);if(typeof Sound!=='undefined')Sound.tick(dt,window.OSLO);return}
+  if(hooks.covered?.()||typeof Film!=='undefined'&&Film.on){hooks.tick?.(0,dt);if(typeof Sound!=='undefined')Sound.tick(dt,window.OSLO);return}
   tick(dt);if(typeof Sound!=='undefined')Sound.tick(dt,window.OSLO);if(st.map){if(mapDirty||(mapT-=dt)<=0){mapDirty=false;mapT=.2;mapDraw()}return}frame(dt);
   Homes.draw();hudT-=dt;if(hudT<=0){hudT=.1;hud();Homes.tick()}
   if(st.eco)return;avg+=(Math.min(ms,100)-avg)*.05;const lim=st.air?20.5:24;if(avg>lim){fast=0;if((slow+=dt)>(st.air?.8:1.5)&&st.q>.6){if(st.air)st.q=Math.min(st.q,Math.sqrt(2.1e6/(innerWidth*innerHeight)));st.q=Math.max(.6,st.q*.85);slow=0;avg=17}}else{slow=Math.max(0,slow-dt*.5);if(avg<17.6&&st.q<Q0&&ups<3&&(fast+=dt)>9){st.q=Math.min(Q0,st.q*1.15);fast=0;ups++}}

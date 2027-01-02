@@ -674,7 +674,7 @@ function toMenu(){
   $('rh').style.display='none';$('nObj').style.display='none';$('count').style.opacity=0;
   $('noirGear')?.classList.remove('on');$('touch')?.classList.remove('on');
   document.body.classList.remove('play','carded','ptp','ride','heli','hdown','look','car','hotchase');
-  $('start').classList.remove('off');
+  $('start').classList.remove('off','in');
   pl.tough=null;pl.onJack=null;city.hitPed=null;
   renderDossier();
 }
@@ -699,7 +699,7 @@ function insideOsloGrid(x,y){
 }
 
 function buildShareUrl(frag){
-  const base=location.origin&&location.origin!=='null'?location.origin+location.pathname:'https://oslonoir.no/';
+  const base=/^https?:$/.test(location.protocol)?location.origin+location.pathname:'https://oslonoir.no/';
   return base+'#'+frag;
 }
 function shareNoirHash(frag){
@@ -766,8 +766,45 @@ addEventListener('hashchange',()=>{if(st.ready)applyNoirHash()});
 hooks.ready=()=>{
   ensurePlaces();renderDossier();
   const tok=G.launchTok||0;
-  ensureWire().then(()=>{if((G.launchTok||0)===tok&&location.hash)applyNoirHash()});
+  ensureWire().then(()=>{if((G.launchTok||0)===tok&&!(location.hash&&applyNoirHash()))wayIn?.()});
 };
+
+// The way in: the name, and for a new player gender and age. Both only choose the character (matchPersona) and are not kept.
+// The game asks for the position while the city loads and then starts by itself. In Oslo: in the player's own street, and the part of town counts in the choice of character.
+// Outside Oslo, or without a position: one of the four characters for that gender and age, one for each part of town, at the character's own corner. ?menu stops at the menu instead
+const wayIn=(()=>{
+  if(/[?&]menu\b/.test(location.search)){$('start').classList.remove('in');return null}
+  let at=null,known=false,ready=false,tok=-1,x0=0,y0=0,wait=0;
+  const fresh=mem.persona==='shadow'&&!Array.isArray(mem.lastPos)&&!location.hash,me=fresh?{}:null;
+  const launch=()=>{
+    if(me)selectPersona(matchPersona({...me,zone:at?resolveOsloZone(at.x,at.y):OSLO_ZONES[Math.random()*OSLO_ZONES.length|0].id}));
+    const p=curPersona(),c=CORNERS[p.corner];
+    startFreeNight({...(at||{x:c.rx??c.x,y:c.ry??c.y}),gps:!!at,who:p.id==='shadow'?'':p.short});
+    tok=G.launchTok;x0=pl.x;y0=pl.y;
+  };
+  const begin=late=>{
+    if(!ready||tok>=0||st.playing||S.mode!=='menu'||me&&!(me.gender&&me.age))return;
+    if(known||late===true)launch();else if(!wait)wait=setTimeout(()=>begin(true),9000); // some browsers never answer when the question is closed
+  };
+  const answer=p=>{
+    if(p){const[x,y]=gpsToMetres(p.coords.latitude,p.coords.longitude);if(O.meta&&insideOsloGrid(x,y))at={x,y}}
+    known=true;if(tok<0)begin();
+    // the answer came after the game began: move only a player who has not set off. The character stays
+    else if(at&&G.launchTok===tok&&st.playing&&!st.hold&&!st.map&&S.mode==='free'&&!G.stars&&hyp(pl.x-x0,pl.y-y0)<8){startFreeNight({...at,gps:true});tok=G.launchTok}
+  };
+  if(me){
+    const box=el('div','who');
+    for(const[k,opts]of[['gender',[['f','Woman'],['m','Man'],['x','Other']]],['age',[['u30','Under 30'],['30_45','30–45'],['45p','45+']]]]){
+      const row=el('div');row.setAttribute('role','group');
+      for(const[v,n]of opts){const b=el('button','',n);b.type='button';b.setAttribute('aria-pressed','false');b.onclick=()=>{me[k]=v;for(const o of row.children)o.setAttribute('aria-pressed',String(o===b));begin()};row.append(b)}
+      box.append(row);
+    }
+    $('start').querySelector('h1').after(box);
+  }
+  if(!location.hash&&navigator.geolocation)navigator.geolocation.getCurrentPosition(answer,()=>answer(),{enableHighAccuracy:true,timeout:7000,maximumAge:60000});
+  else known=true;
+  return()=>{ready=true;begin()};
+})();
 
 function armPlayerHooks(){
   applyPersonaCoat();
@@ -833,7 +870,8 @@ function startFreeNight(opts){
   const area=placeLbl||streetNear(pl.x,pl.y);
   setRadio(nearestHubRadio(pl.x,pl.y),false);
   enter();
-  if(opts?.outside)say(tr('Outside the Oslo map — dropping you off at Grønland'),3200);
+  if(opts?.who)say(tr(opts.who)+' · '+area+(gc?' · '+tr(gc.n):''),3200);
+  else if(opts?.outside)say(tr('Outside the Oslo map — dropping you off at Grønland'),3200);
   else if(opts?.gps)say(tr('Your street in Oslo')+': '+area+(gc?' · '+tr(gc.n):''),3000);
   else say(tr('Free Night')+' · '+area+(gc?' · '+tr(gc.n):''),2600);
 }
@@ -4884,5 +4922,5 @@ if(!own&&isSecureContext&&'serviceWorker'in navigator){const arm=()=>{if(!st.rea
 r.active?.postMessage({ver,keep:[location.href,wu,tu,hu,...performance.getEntriesByType('resource').map(e=>e.name)]})}).catch(()=>{})};setTimeout(arm,800)}}
 renderDossier();
 self.OSLO_RACE={Fn,He,S,G,mem,keep,toMenu};
-self.OSLO_NOIR_API={G,S,mem,PERSONAS,OSLO_ZONES,HEISTS,PAINTS,SLIPS,FRONTS_RAW,FRONTS:()=>FRONTS,DISTRICTS,NOIR_CHOICES,HUBS:getWorldHubs,CASES:()=>CASES,RAMPS:()=>RAMPS,SKR,KS1,ARI,wire:Wire,ensureWire,talk:Talk,ensureTalk,hubs:Hubs,ensureHubs,selectPersona,resolveOsloZone,matchPersona,openPersonaMatcher,triggerPersonaAction,triggerOmarWhistle,hasVisitedSturla,noteSturlaVisit,claimSturlaDoorDeal,buildSturlaDoorStory,startSturlaDoorRun,openSturlaDoorCard,spawnSturlaDoor,nearSturlaDoor,openGullkronikkCard,startGullkronikkRun,openRonjaDjCard,startRonjaDjRun,openVibekeTapeCard,startVibekeTapeRun,chooseRonjaCareer,buildRonjaCareerBox,ronjaColumnYield,ronjaDjYield,hannahFameYield,babyDanceYield,triggerHannahMdmaRush,vibekePressYield,EUP_Q,isEupCar,chargeYousefEup,chooseYousefGig,buildYousefGigBox,yousefNffYield,openTalkWith,openNightGuildHub,openLitteraturhusetHub,openPlazaHub,openKulturprofilHub,isMetacog,gainSkill,addHonor,isPaladin,checkPaladin,quashHalfHeat,viceOn,toggleViceMode,setTempVice,makeNoirChoice,districtAt,distHeatOf,isHotDistrict,addDistrictHeat,quashDistrictHeat,frontPrice,lawyerPrice,heistPayOf,spawnFrontRaid,gpsToMetres,insideOsloGrid,toggleGpsFollow,stopGpsFollow,setGpsFollowCoords,shareNoirHash,applyNoirHash,renderNoirSceneCanvas,startFreeNight,startAtCoords,startAtGps,backToStreet,nightTaxiTo,openGronlandHub,openDossierCard,openAkersgataHub,openTinghusetHub,openNightShiftHub,openFrontCard,openMapPinCard,startHeist,briefHeist,startNightShift,startSpanerShift,buyFront,callLawyer,openFrontPage,renderFrontPageCanvas,addHeat,spawnCop,deploySpike,deploySmoke,setRadio,syncSkravle,toggleFm,nextSkravle,openSkravleList,tuneSkravleMatch,nextKs1,openKs1List,nextAri,openAriList,tuneAri,toggleLights,triggerTurbo,toggleVigilante,spawnNightEvent,spawnOmar,spawnSturla,spawnAri,spawnOstli,openWorkshop,stashCar,stashSpec,canTransit,openStops,toMenu};
+self.OSLO_NOIR_API={G,S,mem,corner:id=>CORNERS[PERSONAS.find(p=>p.id===id).corner],PERSONAS,OSLO_ZONES,HEISTS,PAINTS,SLIPS,FRONTS_RAW,FRONTS:()=>FRONTS,DISTRICTS,NOIR_CHOICES,HUBS:getWorldHubs,CASES:()=>CASES,RAMPS:()=>RAMPS,SKR,KS1,ARI,wire:Wire,ensureWire,talk:Talk,ensureTalk,hubs:Hubs,ensureHubs,selectPersona,resolveOsloZone,matchPersona,openPersonaMatcher,triggerPersonaAction,triggerOmarWhistle,hasVisitedSturla,noteSturlaVisit,claimSturlaDoorDeal,buildSturlaDoorStory,startSturlaDoorRun,openSturlaDoorCard,spawnSturlaDoor,nearSturlaDoor,openGullkronikkCard,startGullkronikkRun,openRonjaDjCard,startRonjaDjRun,openVibekeTapeCard,startVibekeTapeRun,chooseRonjaCareer,buildRonjaCareerBox,ronjaColumnYield,ronjaDjYield,hannahFameYield,babyDanceYield,triggerHannahMdmaRush,vibekePressYield,EUP_Q,isEupCar,chargeYousefEup,chooseYousefGig,buildYousefGigBox,yousefNffYield,openTalkWith,openNightGuildHub,openLitteraturhusetHub,openPlazaHub,openKulturprofilHub,isMetacog,gainSkill,addHonor,isPaladin,checkPaladin,quashHalfHeat,viceOn,toggleViceMode,setTempVice,makeNoirChoice,districtAt,distHeatOf,isHotDistrict,addDistrictHeat,quashDistrictHeat,frontPrice,lawyerPrice,heistPayOf,spawnFrontRaid,gpsToMetres,insideOsloGrid,toggleGpsFollow,stopGpsFollow,setGpsFollowCoords,shareNoirHash,applyNoirHash,renderNoirSceneCanvas,startFreeNight,startAtCoords,startAtGps,backToStreet,nightTaxiTo,openGronlandHub,openDossierCard,openAkersgataHub,openTinghusetHub,openNightShiftHub,openFrontCard,openMapPinCard,startHeist,briefHeist,startNightShift,startSpanerShift,buyFront,callLawyer,openFrontPage,renderFrontPageCanvas,addHeat,spawnCop,deploySpike,deploySmoke,setRadio,syncSkravle,toggleFm,nextSkravle,openSkravleList,tuneSkravleMatch,nextKs1,openKs1List,nextAri,openAriList,tuneAri,toggleLights,triggerTurbo,toggleVigilante,spawnNightEvent,spawnOmar,spawnSturla,spawnAri,spawnOstli,openWorkshop,stashCar,stashSpec,canTransit,openStops,toMenu};
 }
