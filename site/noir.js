@@ -699,7 +699,7 @@ function insideOsloGrid(x,y){
 }
 
 function buildShareUrl(frag){
-  const base=/^https?:$/.test(location.protocol)?location.origin+location.pathname:'https://oslonoir.no/';
+  const base=/^https?:$/.test(location.protocol)&&!self.OSLO_APP?location.origin+location.pathname:'https://oslonoir.no/';
   return base+'#'+frag;
 }
 function shareNoirHash(frag){
@@ -4920,7 +4920,7 @@ hooks.map=(c,X,Y,s,used)=>{
 
 initWire();
 {const own=/^(localhost|127\.|\[::1\])/.test(location.hostname)&&!/[?&]app\b/.test(location.search);
-if(!own&&isSecureContext&&'serviceWorker'in navigator){const arm=()=>{if(!st.ready)return setTimeout(arm,1200);navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(r=>{const ver=document.querySelector('meta[name="oslo-ver"]')?.content||'',wu=new URL((self.osloUrl?self.osloUrl('noir_wire.js'):'noir_wire.js')+(ver?'?v='+ver:''),location.href).href,tu=new URL((self.osloUrl?self.osloUrl('noir_talk.js'):'noir_talk.js')+(ver?'?v='+ver:''),location.href).href,hu=new URL((self.osloUrl?self.osloUrl('noir_hubs.js'):'noir_hubs.js')+(ver?'?v='+ver:''),location.href).href;
+if(!own&&!self.OSLO_APP&&isSecureContext&&'serviceWorker'in navigator){const arm=()=>{if(!st.ready)return setTimeout(arm,1200);navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(r=>{const ver=document.querySelector('meta[name="oslo-ver"]')?.content||'',wu=new URL((self.osloUrl?self.osloUrl('noir_wire.js'):'noir_wire.js')+(ver?'?v='+ver:''),location.href).href,tu=new URL((self.osloUrl?self.osloUrl('noir_talk.js'):'noir_talk.js')+(ver?'?v='+ver:''),location.href).href,hu=new URL((self.osloUrl?self.osloUrl('noir_hubs.js'):'noir_hubs.js')+(ver?'?v='+ver:''),location.href).href;
 r.active?.postMessage({ver,keep:[location.href,wu,tu,hu,...performance.getEntriesByType('resource').map(e=>e.name)]})}).catch(()=>{})};setTimeout(arm,800)}}
 renderDossier();
 self.OSLO_RACE={Fn,He,S,G,mem,keep,toMenu};
