@@ -307,6 +307,8 @@ const D={
   'A hard landing':'En hard landing',
   'You crashed':'Du krasjet',
   'The city did not load. Tap to try again.':'Byen ble ikke lastet inn. Trykk for å prøve igjen.',
+  'The graphics stopped. Tap to carry on.':'Grafikken stoppet. Trykk for å fortsette.',
+  'The graphics stopped for a moment. You are back where you were':'Grafikken stoppet et øyeblikk. Du er tilbake der du var',
   'You fell into deep water and sank':'Du falt i dypt vann og sank',
   'You fell on the stairs':'Du falt i trappa',
   'You crashed into a wall':'Du krasjet i en vegg',

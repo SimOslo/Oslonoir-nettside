@@ -763,6 +763,8 @@ function applyNoirHash(raw){
 }
 addEventListener('hashchange',()=>{if(st.ready)applyNoirHash()});
 
+// the page lost its graphics and loaded again (main.js): the night goes on where the player was, whatever the address or the phone's position says
+hooks.back=b=>{startFreeNight({x:b.x,y:b.y});say(tr('The graphics stopped for a moment. You are back where you were'),4200)};
 hooks.ready=()=>{
   ensurePlaces();renderDossier();
   const tok=G.launchTok||0;
