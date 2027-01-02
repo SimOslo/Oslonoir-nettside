@@ -3,7 +3,7 @@
 // Lazy-loaded on demand so initial Oslo Noir page startup adds 0 bytes; 100% local in browser (no external LLM/server).
 
 function NoirTalk(C){
-const{st,G,mem,keep,el,tr,kr,card,say,plotGpsTo,renderNoirSceneCanvas,gainSkill,addHonor,isPaladin,checkPaladin,ensureWire,quashHalfHeat,openLitteraturhusetHub,openPlazaHub,PERSONAS,selectPersona,openPersonaMatcher,openGullkronikkCard,openRonjaDjCard,openVibekeTapeCard,openFrontPage,chooseRonjaCareer,buildRonjaCareerBox,triggerHannahMdmaRush,chooseYousefGig,buildYousefGigBox}=C;
+const{st,G,mem,keep,el,tr,kr,card,say,plotGpsTo,renderNoirSceneCanvas,gainSkill,addHonor,isPaladin,checkPaladin,ensureWire,quashHalfHeat,openLitteraturhusetHub,openPlazaHub,PERSONAS,selectPersona,openPersonaMatcher,openGullkronikkCard,openRonjaDjCard,openVibekeTapeCard,openFrontPage,chooseRonjaCareer,buildRonjaCareerBox,triggerHannahMdmaRush,chooseYousefGig,buildYousefGigBox,noteSturlaVisit,openSturlaDoorCard,spawnSturlaDoor}=C;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 
 const DEF_TOPICS=['fjordvask','code501','nmt86','toiletbrush','lovebakken','brage','svarthumor','kulturprofilen','bhatti'];
@@ -12,7 +12,7 @@ const numOr=(v,d)=>typeof v==='number'&&Number.isFinite(v)?v:typeof v==='string'
 function syncMem(){
   const pIds=Array.isArray(PERSONAS)&&PERSONAS.length?PERSONAS.map(p=>p.id):VALID_PERSONAS;
   if(typeof mem.persona!=='string'||!pIds.includes(mem.persona))mem.persona='shadow';
-  if(!mem.pActs||typeof mem.pActs!=='object'||Array.isArray(mem.pActs))mem.pActs={gullkronikk:'',gullPrinted:'',gullCareer:'',bookAdv:false,ronjaDj:'',ronjaDjPay:false,hannahMdma:{drevdal:'',sturla:'',forfatter:''},hannahMdmaPaid:{drevdal:false,sturla:false,forfatter:false},hannahFame:false,hannahFamePaid:false,babyArc:'',babyPaid:false,vibekeAffair:'',vibekePaid:false,krita:[],nattings:0,yousefOpEds:0,yousefVoucher:0,yousefBags:1,yousefGigs:{minister:0,nff:0,nammo:0},yousefLastGig:''};
+  if(!mem.pActs||typeof mem.pActs!=='object'||Array.isArray(mem.pActs))mem.pActs={gullkronikk:'',gullPrinted:'',gullCareer:'',bookAdv:false,ronjaDj:'',ronjaDjPay:false,hannahMdma:{drevdal:'',sturla:'',forfatter:''},hannahMdmaPaid:{drevdal:false,sturla:false,forfatter:false},hannahFame:false,hannahFamePaid:false,babyArc:'',babyPaid:false,vibekeAffair:'',vibekePaid:false,krita:[],nattings:0,yousefOpEds:0,yousefVoucher:0,yousefBags:1,yousefGigs:{minister:0,nff:0,nammo:0},yousefLastGig:'',sturlaVisits:0,sturlaDoor:'',sturlaDoorPaid:{lie:false,borgli:false},sturlaDoorRun:{lie:false,borgli:false}};
   if(typeof mem.pActs.gullkronikk!=='string')mem.pActs.gullkronikk='';
   if(typeof mem.pActs.gullPrinted!=='string')mem.pActs.gullPrinted='';
   if(typeof mem.pActs.gullCareer!=='string')mem.pActs.gullCareer='';
@@ -37,6 +37,12 @@ function syncMem(){
   const yg=mem.pActs.yousefGigs&&typeof mem.pActs.yousefGigs==='object'&&!Array.isArray(mem.pActs.yousefGigs)?mem.pActs.yousefGigs:{};
   mem.pActs.yousefGigs={minister:Math.max(0,numOr(yg.minister,0)|0),nff:Math.max(0,numOr(yg.nff,0)|0),nammo:Math.max(0,numOr(yg.nammo,0)|0)};
   if(typeof mem.pActs.yousefLastGig!=='string')mem.pActs.yousefLastGig='';
+  mem.pActs.sturlaVisits=clamp(numOr(mem.pActs.sturlaVisits,0)|0,0,999);
+  mem.pActs.sturlaDoor=mem.pActs.sturlaDoor==='lie'||mem.pActs.sturlaDoor==='borgli'?mem.pActs.sturlaDoor:'';
+  const sdp=mem.pActs.sturlaDoorPaid&&typeof mem.pActs.sturlaDoorPaid==='object'&&!Array.isArray(mem.pActs.sturlaDoorPaid)?mem.pActs.sturlaDoorPaid:{};
+  mem.pActs.sturlaDoorPaid={lie:!!sdp.lie,borgli:!!sdp.borgli};
+  const sdr=mem.pActs.sturlaDoorRun&&typeof mem.pActs.sturlaDoorRun==='object'&&!Array.isArray(mem.pActs.sturlaDoorRun)?mem.pActs.sturlaDoorRun:{};
+  mem.pActs.sturlaDoorRun={lie:!!sdr.lie,borgli:!!sdr.borgli};
   if(!mem.rpg||typeof mem.rpg!=='object'||Array.isArray(mem.rpg))mem.rpg={stealth:15,drive:15,signal:15,street:15,honor:50,hits:0,arch:'',paladin:false};
   for(const[k,d]of[['stealth',15],['drive',15],['signal',15],['street',15],['honor',50]])mem.rpg[k]=clamp(numOr(mem.rpg[k],d),0,100);
   mem.rpg.hits=Math.max(0,numOr(mem.rpg.hits,0)|0);
@@ -87,6 +93,7 @@ const TOPICS=[
   {id:'dirtydancing',n:'Dirty Dancing · Watermelon & The Lift',secret:true,re:kw('dirty dancing|baby|husmann|hjørne|hjorne|corner|vannmelon|watermelon|johnny|løftet|loftet|the lift|kellerman')},
   {id:'nattings',n:'Hash on Tab · Nattings & Krita',secret:true,re:kw('hasj|hash|nattings|krita|krite|kriter|dop|tjall|bønne|blås|joint')},
   {id:'yousefgigs',n:'Minister, NFF TV or Nammo MC',secret:true,re:kw('kulturminister|kulturministeren|minister|fotballforbund|fotballforbundet|nff|ullevaal|nammo|konferansier|konfransier|e-up|eup')},
+  {id:'gullmanus',n:'Doorway · Rx Op-Ed & Gold Script',secret:true,re:kw('anders|danielsen|danielsen lie|fastlege|vanedannende|medisin|medisiner|resept|reseptblokk|b-preparat|sobril|valium|borgli|kristoffer|kristoffer borgli|gullmanus|gullmanuset|filmmanus|syk pike|dream scenario')},
   {id:'panama86',n:'Svartskjær Panama ’86',secret:true,re:kw('panama|svartskjær|svartskjaer|cayman|trust|holding 86')},
   {id:'container19',n:'Container 19 · Filipstad',secret:true,re:kw('container 19|kontainer 19|container|filipstad|manifest|smuge|kran')},
   {id:'signet',n:'Signet-Ring Recording',secret:true,re:kw('signet|signetring|ring-opptak|theatercafe|theatercafé|perrong|platform')},
@@ -144,7 +151,11 @@ const SPEAKERS={
   forfatter:{n:'St. Hanshaugen Novelist',role:'Acclaimed Literary Author · St. Hanshaugen Loft',scene:'blindern',
     greet:'Come in, close the double doors — Waldemar Thranes gate is freezing tonight. Everyone from Gyldendal and Blindern is in the kitchen, and I saved pure crystal MDMA on a vintage Penguin paperback. Are you in, or just taking notes?'},
   holt:{n:'Anne Holt',role:'Crime Queen, Lawyer & Ex-Justice Minister · Litteraturhuset & Bygdøy',scene:'litteraturhuset',
-    greet:'Forty million books sold and a term as Minister of Justice teach you to spot an ambush from across the room. You have ten minutes for your portrait interview — keep your questions civil.'}};
+    greet:'Forty million books sold and a term as Minister of Justice teach you to spot an ambush from across the room. You have ten minutes for your portrait interview — keep your questions civil.'},
+  lie:{n:'Anders Danielsen Lie',role:'Actor & Medical Doctor · Sturla’s Doorway',scene:'sturla_door_lie',
+    greet:'Keep your voice down in the stairwell — I came straight from clinic hours and traded a discreet prescription of addictive sedatives for two thousand words from Sturla’s gold pen. Nobody in Akersgata needs to know who drafted my morning op-ed.'},
+  borgli:{n:'Kristoffer Borgli',role:'Film Director & Satirist · Sturla’s Doorway',scene:'sturla_door_borgli',
+    greet:'Careful on the stairs — the ink on this gold screenplay is still wet! Sturla Haugsgjerd just turned half of Oslo’s midnight narcissists into three acts of pure festival gold for me.'}};
 
 // Specific cross-character answers: [reply, {unlock, drop:[id,cash,x,y,lbl], honor, skill:[k,v], heatHalf, guardStreet, metacog}]
 const LINES={
@@ -320,7 +331,27 @@ const LINES={
     brage:['Monica Goksøyr is a fellow jurist — she knows exactly where libel law stops and lethal psychological portraiture begins, whether the model is Lars Dehli or Richard Eriksen.',{honor:3,skill:['street',4]}],
     bhatti:['As a former Minister of Justice, hearing that Aslak Henlegg is blackmailing Chief Editor Vibeke Vika with an old sealed PST wiretap on Arfan Bhatti makes my blood boil — expose Police Command!',{honor:4,skill:['street',4]}],
     akersgata05:['Forty million crime readers want tidy endings; Akersgata 55 at 05:00 is pure power, deadlines and ambushes.',{skill:['street',3]}],
-    fjordvask:['Shell companies on Tjuvholmen washing Grønland cash are straight out of a Hanne Wilhelmsen plot — ask Kari Spaner about Filipstad.',{unlock:'container19',skill:['street',4]}]}};
+    fjordvask:['Shell companies on Tjuvholmen washing Grønland cash are straight out of a Hanne Wilhelmsen plot — ask Kari Spaner about Filipstad.',{unlock:'container19',skill:['street',4]}]},
+  lie:{
+    gullmanus:['*Tucks his blue prescription pad into his coat.* Hannah paid in romance and Yousef in unpaid hash — as a GP I paid Sturla in addictive sedatives for a Gold Op-Ed, right as Kristoffer Borgli left with a Gold Screenplay!',{metacog:true,skill:['street',5]}],
+    gullkronikk:['Panels think I write 2 000-word essays between patients and film shoots — truth is, two packs of B-preparater on Sturla’s hallway table buy Norway’s sharpest prose.',{unlock:'gullmanus',skill:['street',5]}],
+    nattings:['Yousef pays Sturla’s gold pen in krita-hash; I use a clean Norwegian prescription pad. Medically dubious, rhetorically unbeatable.',{unlock:'gullmanus',skill:['street',4]}],
+    mdma:['Drevdal and the novelist pass street MDMA on paperbacks; Sturla prefers pharmacy-stamped sedatives.',{skill:['street',4]}],
+    brage:['You think Monica Goksøyr’s Chapter 4 is wild? Wait till you see what Borgli and Sturla put in that Gold Screenplay on the stairs!',{unlock:'gullmanus',skill:['street',4]}],
+    toiletbrush:['In "Oslo, 31. august" and in clinic hours it’s the same: polite Oslo hides every vice until 03:30 in Sturla’s stairwell.',{honor:2,skill:['street',4]}]},
+  borgli:{
+    gullmanus:['*Hugs a brass-bradded script.* Sturla uncapped his gold pen and handed me a complete Gold Screenplay — bygda climbers, krita-hash comics, and Anders Danielsen Lie paying for op-eds with addictive prescription meds in the doorway!',{skill:['street',5]}],
+    gullkronikk:['Sturla’s flat is Oslo’s ghostwriting factory: columnists get 05:00 op-eds, doctors pay in sedatives, and I walk out with a Cannes-ready Gold Screenplay!',{unlock:'gullmanus',skill:['street',5]}],
+    brage:['Goksøyr trapped Litteraturhuset in one novel; when Sturla’s Gold Screenplay hits cinemas, every Frogner narcissist will swear Act II is someone else!',{unlock:'kapittel4',skill:['street',4]}],
+    kulturprofilen:['Desperate to be seen at 02:30 and desperate to scrub the guestlist at 09:00 — pure "Sick of Myself" fuel for Act I!',{skill:['street',4]}],
+    anneholt:['Hannah ambushing Anne Holt for overnight fame is pure Borgli cinema — Sturla wrote her straight into my Gold Screenplay!',{unlock:'anneholt',skill:['street',4]}],
+    nattings:['Yousef in a 9%-battery VW e-Up! paying Sturla in krita-hash while I leave with a Gold Screenplay? Hollywood would never buy it!',{skill:['street',4]}]}};
+
+Object.assign(LINES.sturla,{gullmanus:['My doorway is pure Mauss gift-economy! Hannah trades romance, Yousef brings krita-nattings, Dr. Anders Danielsen Lie pays in addictive prescription meds for a Gold Op-Ed — and Kristoffer Borgli just left with a Gold Screenplay!',{unlock:'gullmanus',skill:['street',5]}]});
+Object.assign(LINES.ronja,{gullmanus:['Leaving Sturla’s door I nearly hit Anders Danielsen Lie pocketing a prescription-bought Gold Op-Ed — and Kristoffer Borgli carrying a fresh Gold Screenplay downstairs!',{skill:['street',4]}]});
+Object.assign(LINES.yousef,{gullmanus:['The queue at Sturla’s door at 03:45 is wild! I pay in krita-nattings, Anders Danielsen Lie pays in addictive prescription pills for a Gold Op-Ed, and Kristoffer Borgli walks out with a Gold Screenplay!',{skill:['street',4]}]});
+Object.assign(LINES.monica,{gullmanus:['Anders Danielsen Lie trading addictive prescription meds for a Sturla op-ed while Kristoffer Borgli leaves the same door with a Gold Screenplay? St. Hanshaugen outdoes any satire.',{honor:2,skill:['street',4]}]});
+Object.assign(LINES.ostli,{gullmanus:['Whenever an Anders Danielsen Lie op-ed lands at 04:55 full of Blindern semicolons, check Sturla’s medicine cabinet — and Borgli’s next Gold Screenplay!',{skill:['street',4]}]});
 
 Object.assign(LINES.peder,{kulturprofilen:['Marathon weeks in Oslo Courthouse and Borgarting! Half of Oslo’s cultural establishment prayed my cross-examinations would keep their own afterparty texts out of the court transcript.',{skill:['street',4]}]});
 Object.assign(LINES.ostli,{kulturprofilen:['Years of anonymized "Kulturprofilen" headlines exposed Akersgata’s own blind spot — too many culture-desk regulars had stood in the exact same VIP queue off Youngstorget.',{skill:['street',4]}]});
@@ -363,6 +394,7 @@ LINES.vibeke={
   brage:['Whether Monica Goksøyr’s psychologist is Lars Dehli or Richard Eriksen, her Brage book sold out three printings — and made Peder Paragraf threaten half of Akersgata with injunctions!',{unlock:'kapittel4',skill:['street',4]}],
   kulturprofilen:['Every editor in Oslo swears they never stood in Gaute Drevdal’s VIP queue off Youngstorget — funny how many press passes turned up in his coat-check ledger.',{skill:['street',4]}],
   gullkronikk:['When Sturla Haugsgjerd’s prose lands on my desk at 04:52 — whether brokered by his bygda protégée Hannah Bull Thorvik on St. Hanshaugen or fuelled by Yousef Hadaoui’s unpaid nattings — I clear page three and print every word.',{skill:['street',4]}],
+  gullmanus:['If Anders Danielsen Lie brings a page-three Gold Op-Ed from Sturla’s pen — even paid in addictive prescription meds — I print it at 05:00 before Borgli films it!',{skill:['street',4]}],
   anneholt:['Hannah Bull Thorvik’s revolver interview with Anne Holt gave VG its biggest morning surge all year! Ruthless bygda hunger beats polite Akersgata consensus every time.',{unlock:'anneholt',skill:['street',5]}],
   nattings:['Yousef Hadaoui walked straight into my 5th-floor corner office with a Svart Humor microphone and somehow put backstage hash on Akersgata’s representation account!',{skill:['street',3]}]};
 Object.assign(LINES.ostli,{bhatti:['The whole crime desk froze the morning PST’s wiretap on Arfan Bhatti picked up Vibeke Vika whispering after midnight! She stared down the board, called it source cultivation, and still climbed straight to Chief Editor in Akersgata 55.',{skill:['street',5]}]});
@@ -575,7 +607,9 @@ const KRITA_LINES={
   vibeke:'«Chief Editor Vibeke Vika raises an eyebrow in Akersgata 55: "Charging nattings to the Chief Editor’s expense account, Yousef?! Take it and bring back Sturla’s 05:00 op-ed!"»',
   forfatter:'«The St. Hanshaugen novelist chuckles by his bookshelf: "Only Yousef Hadaoui skips my MDMA and puts Moroccan hash on a literary grant tab instead!"»',
   holt:'«Anne Holt raises one eyebrow: "Putting contraband on a former Justice Minister’s tab for a Svart Humor bit, Hadaoui? Disappear before I remember my penal code."»',
-  jorgen:'«Jørgen «Jordal» laughs outside the gym: "Keep it away from the kids, Yousef — take that confiscated stash off Sindre’s hood on credit!"»'};
+  jorgen:'«Jørgen «Jordal» laughs outside the gym: "Keep it away from the kids, Yousef — take that confiscated stash off Sindre’s hood on credit!"»',
+  lie:'«Anders Danielsen Lie glances down Sturla’s stairwell: "I’m a medical doctor, Yousef, I don’t write prescriptions for Moroccan hash! …Fine, put one nattings on the Cannes tab and keep my prescription pad out of Svart Humor."»',
+  borgli:'«Kristoffer Borgli grins, clutching Sturla’s gold screenplay: "Putting hash on an A24 production tab right outside Sturla’s door, Yousef? Take it — that scene is going straight into my cut!"»'};
 let lastKritaMsg={id:'',text:''};
 
 function kriteNattings(whoId='gronland_torg'){
@@ -827,6 +861,8 @@ function defaultLine(nodeId,tp){
   if(nodeId==='vibeke')return`Vibeke Vika leans over the layout desk: «${tp.n}? Bring hard documentation before 04:55 and Akersgata 55 puts it on page one.»`;
   if(nodeId==='forfatter')return`The St. Hanshaugen novelist swirls his wine glass: «${tp.n}? Every scandal in Oslo ends up as autofiction on Waldemar Thranes gate sooner or later.»`;
   if(nodeId==='holt')return`Anne Holt folds her arms: «${tp.n}? After forty million crime novels and a stint at the Ministry of Justice, very little in Oslo surprises me.»`;
+  if(nodeId==='lie')return`Anders Danielsen Lie lowers his voice in the stairwell: «${tp.n}? Between a doctor’s prescription pad and Sturla’s gold pen, half of Oslo self-medicates its own vanity.»`;
+  if(nodeId==='borgli')return`Kristoffer Borgli taps his gold screenplay folder: «${tp.n}? Keep talking — every desperate status move in Oslo goes straight into my third act.»`;
   return`${sp.n} glances into the rain: «${tp.n} connects straight back to the same money trail between Grønland, Tjuvholmen and Akersgata 55.»`;
 }
 
@@ -1090,6 +1126,10 @@ function openTalk(nodeId,onBack){
   let last=null;
   const closeIt=()=>{
     if(onBack){onBack();return}
+    if(id==='sturla'&&st.playing&&(G?.stars||0)===0&&openSturlaDoorCard){
+      const who=noteSturlaVisit?.()||'lie';spawnSturlaDoor?.(who,false);openSturlaDoorCard(who);
+      return;
+    }
     card(null);st.hold=false;
   };
   const draw=focusInp=>{
@@ -1176,8 +1216,8 @@ function openTalk(nodeId,onBack){
         gb.onclick=()=>openGuild(()=>openTalk(id,onBack));
         B.append(gb);
       }
-      if(id==='monica'||id==='dehli'||id==='yousef'||id==='drevdal'||id==='vibeke'||id==='forfatter'||id==='holt'){
-        const lb=el('button','sec',id==='monica'?'GPS: Lars Dehli · Oslo Plaza':id==='dehli'?'GPS: Monica Goksøyr · Litteraturhuset':id==='drevdal'?'GPS: Peder Paragraf · Oslo Courthouse':id==='vibeke'?'GPS: Grønland Basement · Project Cross':id==='forfatter'?'GPS: St. Hanshaugen · Literary Loft':id==='holt'?'GPS: Akersgata 55 · Rotary Press':'GPS: Grønland Torg · Svart Humor');lb.type='button';
+      if(id==='monica'||id==='dehli'||id==='yousef'||id==='drevdal'||id==='vibeke'||id==='forfatter'||id==='holt'||id==='lie'||id==='borgli'){
+        const lb=el('button','sec',id==='monica'?'GPS: Lars Dehli · Oslo Plaza':id==='dehli'?'GPS: Monica Goksøyr · Litteraturhuset':id==='drevdal'?'GPS: Peder Paragraf · Oslo Courthouse':id==='vibeke'?'GPS: Grønland Basement · Project Cross':id==='forfatter'?'GPS: St. Hanshaugen · Literary Loft':id==='holt'?'GPS: Akersgata 55 · Rotary Press':id==='lie'||id==='borgli'?'GPS: Sturla Haugsgjerd · Blindern & St. Hanshaugen':'GPS: Grønland Torg · Svart Humor');lb.type='button';
         lb.onclick=()=>{
           card(null);st.hold=false;
           if(id==='monica')plotGpsTo?.(274,290,tr('Lars Dehli · Oslo Plaza'),true);
@@ -1186,6 +1226,7 @@ function openTalk(nodeId,onBack){
           else if(id==='vibeke')plotGpsTo?.(904,156,tr('Grønland Basement · Project Cross'),true);
           else if(id==='forfatter')plotGpsTo?.(-548,1872,tr('St. Hanshaugen · Literary Loft'),true);
           else if(id==='holt')plotGpsTo?.(-420,290,tr('Akersgata 55 · Rotary Press'),true);
+          else if(id==='lie'||id==='borgli')plotGpsTo?.(-1310,3220,tr('Sturla Haugsgjerd · Blindern & St. Hanshaugen'),true);
           else plotGpsTo?.(646,224,tr('Grønland Torg · Svart Humor'),true);
         };
         B.append(lb);
