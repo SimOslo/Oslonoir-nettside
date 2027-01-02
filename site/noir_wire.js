@@ -482,18 +482,44 @@ CHAPTERS.forEach((c,i)=>c.order=i);
 
 let W=null;
 
-const boardChapters=()=>CHAPTERS.filter(c=>!c.offBoard);
-function clearedCount(){return CHAPTERS.filter(c=>mem.wire.done[c.id]).length}
+const isVanHijack=ch=>!!(ch?.hijack||ch?.kind==='omar_revenge');
+const visibleForPersona=ch=>!(C.isFemalePersona?.()&&isVanHijack(ch));
+const boardChapters=()=>CHAPTERS.filter(c=>!c.offBoard&&visibleForPersona(c));
+function clearedCount(){return CHAPTERS.filter(c=>visibleForPersona(c)&&mem.wire.done[c.id]).length}
 function boardClearedCount(){return boardChapters().filter(c=>mem.wire.done[c.id]).length}
 function storyClearedMax(){return Math.max(0,...CHAPTERS.filter(c=>c.seq>=0&&mem.wire.done[c.id]).map(c=>c.seq+1))}
 function isUnlocked(ch){
-  if(ch.prev)return!!mem.wire.done[ch.prev];
+  if(!visibleForPersona(ch))return false;
+  if(ch.prev){
+    const p=CHAPTERS.find(x=>x.id===ch.prev);
+    return!p||!visibleForPersona(p)?(!p?.prev||isUnlocked(p)):!!mem.wire.done[ch.prev];
+  }
   if(ch.seq<=0)return true;
-  const prev=CHAPTERS.find(x=>x.seq===ch.seq-1);
-  return!prev||!!mem.wire.done[prev.id];
+  for(let s=ch.seq-1;s>=0;s--){
+    const prev=CHAPTERS.find(x=>x.seq===s);
+    if(prev&&visibleForPersona(prev))return!!mem.wire.done[prev.id];
+  }
+  return true;
 }
-function nextChapter(){return CHAPTERS.find(c=>c.seq>=0&&!mem.wire.done[c.id])||CHAPTERS.find(c=>!c.offBoard&&!mem.wire.done[c.id])||boardChapters()[boardChapters().length-1]}
-function nextOmarChapter(){return CHAPTERS.find(c=>c.act===0&&!mem.wire.done[c.id])||CHAPTERS.find(c=>c.act===0)||CHAPTERS[0]}
+const FEMALE_WIRE_PREF={
+  ronja:['h1','h2','h3','p1','p3','w1','w2','w7','w8','w12'],
+  monica:['d1','d3','h1','h2','p1','p3','w2','w7','w8'],
+  vibeke:['p1','p3','h1','h2','h3','w1','w2','w7','w8','w15'],
+  baby:['v1','v3','a2','a3','w4','w7','w8'],
+  astrid:['v1','v3','l1','l3','w4','w6','w7','w14'],
+  kari:['w1','w2','w3','w4','w6','w7','w8','w10','w12','w14','w15']};
+function nextChapter(){
+  if(C.isFemalePersona?.()){
+    const prefs=FEMALE_WIRE_PREF[mem.persona]||[];
+    for(const id of prefs){
+      const ch=CHAPTERS.find(c=>c.id===id);
+      if(ch&&visibleForPersona(ch)&&!mem.wire.done[ch.id]&&isUnlocked(ch))return ch;
+    }
+    return boardChapters().find(c=>!mem.wire.done[c.id]&&c.kind!=='intercept'&&c.kind!=='omar_hunt'&&c.kind!=='vice_cross'&&isUnlocked(c))||boardChapters().find(c=>!mem.wire.done[c.id]&&isUnlocked(c))||boardChapters()[0];
+  }
+  return CHAPTERS.find(c=>c.seq>=0&&!mem.wire.done[c.id])||CHAPTERS.find(c=>!c.offBoard&&!mem.wire.done[c.id])||boardChapters()[boardChapters().length-1];
+}
+function nextOmarChapter(){const pool=CHAPTERS.filter(c=>c.act===0&&visibleForPersona(c));return pool.find(c=>!mem.wire.done[c.id])||pool[0]||nextChapter()}
 function nextSturlaChapter(){return CHAPTERS.find(c=>c.act===-1&&!mem.wire.done[c.id])||CHAPTERS.find(c=>c.act===-1)||CHAPTERS[0]}
 function nextAriChapter(){return CHAPTERS.find(c=>c.act===-2&&!mem.wire.done[c.id])||CHAPTERS.find(c=>c.act===-2)||CHAPTERS[0]}
 function nextOstliChapter(){return CHAPTERS.find(c=>c.act===-3&&!mem.wire.done[c.id])||CHAPTERS.find(c=>c.act===-3)||CHAPTERS[0]}
@@ -540,10 +566,12 @@ function renderList(box){
   bar.append(txt,bBtn);box.append(bar);
 
   for(const act of ACTS){
+    const actChs=CHAPTERS.filter(x=>x.act===act.id&&visibleForPersona(x));
+    if(!actChs.length)continue;
     const hdr=el('div','actHdr');
     hdr.append(el('b','',tr(act.n)),el('span','',tr(act.place)));
     box.append(hdr);
-    for(const ch of CHAPTERS.filter(x=>x.act===act.id)){
+    for(const ch of actChs){
       const rec=mem.wire.done[ch.id],open=isUnlocked(ch);
       const b=el('button','heist'+((ch.id===nxt.id||ch.id==='v1'||ch.id==='o1'||ch.id==='h1'||ch.id==='s1'||ch.id==='a1'||ch.id==='p1'||ch.id==='l1'||ch.id==='j1')&&!rec?' next':''));b.type='button';
       b.disabled=!st.ready||!open;
@@ -708,7 +736,9 @@ function openBoard(focusId,onBack){
 
 // ---------- Briefing, Launch, Step, 3D NPC Rendering & Finale Epilogue
 function briefChapter(ch){
-  if(!st.ready)return;G.launchTok=(G.launchTok||0)+1;self.OSLO_NOIR_API?.stopGpsFollow?.(true);G.raid=null;G.gull=null;C.ensurePlaces();
+  if(!st.ready)return;
+  if(!visibleForPersona(ch))ch=nextChapter();
+  G.launchTok=(G.launchTok||0)+1;self.OSLO_NOIR_API?.stopGpsFollow?.(true);G.raid=null;G.gull=null;C.ensurePlaces();
   if(!st.playing)G.unplaced=true;
   if(He.on)He.stop();if(Fn.on())Fn.stop();
   if(st.map)O.act.map(false);
@@ -748,6 +778,7 @@ function briefChapter(ch){
 }
 
 function startChapter(ch){
+  if(!visibleForPersona(ch))ch=nextChapter();
   G.launchTok=(G.launchTok||0)+1;G.unplaced=false;self.OSLO_NOIR_API?.stopGpsFollow?.(true);G.raid=null;G.gull=null;
   C.ensurePlaces();
   if(He.on)He.stop();if(Fn.on())Fn.stop();
@@ -1496,5 +1527,5 @@ return{
   activeChapter:()=>W?.ch||null,
   state:()=>W,
   retry:()=>{if(W?.ch)startChapter(W.ch)},
-  isUnlocked,nodeCoords,clearedCount,boardClearedCount,nextChapter,nextOmarChapter,nextSturlaChapter,nextAriChapter,nextOstliChapter,nextPederChapter,nextJorgenChapter,nextRonjaChapter,nextViceChapter,nextDehliChapter,renderList,openBoard,briefChapter,startChapter,onVehicleEntered,onHitPed,atWorkshop,atBoatSlip,step,goals,frame,hud,reset};
+  visibleForPersona,boardChapters,isUnlocked,nodeCoords,clearedCount,boardClearedCount,nextChapter,nextOmarChapter,nextSturlaChapter,nextAriChapter,nextOstliChapter,nextPederChapter,nextJorgenChapter,nextRonjaChapter,nextViceChapter,nextDehliChapter,renderList,openBoard,briefChapter,startChapter,onVehicleEntered,onHitPed,atWorkshop,atBoatSlip,step,goals,frame,hud,reset};
 }

@@ -1504,17 +1504,18 @@ function toggleMetacogCalm(){
 
 function buildHeistPrepBox(h,onPick){
   syncMem();
-  const spoofOk=canSpoofHeist(),fenceOk=canSilentFence(),metaOk=canMetacog();
+  const fem=!!(h?.female||C.isFemalePersona?.());
+  const spoofOk=fem||canSpoofHeist(),fenceOk=fem||canSilentFence(),metaOk=canMetacog();
   const cur=mem.talk.prep||'';
   const box=el('div','choiceBox');
   box.append(
-    el('strong','',tr('Tactical Approach · Fighter / Hacker / Night Thief')),
-    el('p','',tr('Solve the job your way: brute ramming armor, 49.4 MHz OSINT alarm spoof, Night Guild fence routing, or Lars Dehli’s metacognitive calm.')));
+    el('strong','',tr(fem?'Tactical Approach · Press / Cover / Metacognition':'Tactical Approach · Fighter / Hacker / Night Thief')),
+    el('p','',tr(fem?'Solve the mission your way: clean cover plates & smoke screen, 49.4 MHz scanner spoof, discreet source bonus, or Lars Dehli’s metacognitive calm.':'Solve the job your way: brute ramming armor, 49.4 MHz OSINT alarm spoof, Night Guild fence routing, or Lars Dehli’s metacognitive calm.')));
   const grid=el('div','choiceBtns');
   const opts=[
-    {id:'muscle',ok:true,n:'Brute Force · Enforcer',sub:'+25% ramming armor & +1 free Spike Strip on launch'},
+    fem?{id:'cover',ok:true,n:'Discreet Cover · Clean Plates',sub:'−20% pursuit sight radius & +1 free Smoke Screen on launch'}:{id:'muscle',ok:true,n:'Brute Force · Enforcer',sub:'+25% ramming armor & +1 free Spike Strip on launch'},
     {id:'spoof',ok:spoofOk,n:'49.4 MHz Signal Spoof',sub:spoofOk?'−1★ initial alarm heat & 14s radar jammer window':'Ask Hannah/Østli about 49.4 MHz or buy Night Guild Dazzler'},
-    {id:'silent',ok:fenceOk,n:'Night Guild Fence Line',sub:fenceOk?'+15% clean fence bonus on heist payout & silent lockpick':'Unlock The Night Guild in Vaterland Alley or choose Night Thief'},
+    {id:'silent',ok:fenceOk,n:fem?'Clean Source Line':'Night Guild Fence Line',sub:fenceOk?(fem?'+15% discreet source bonus on mission payout':'+15% clean fence bonus on heist payout & silent lockpick'):'Unlock The Night Guild in Vaterland Alley or choose Night Thief'},
     {id:'metacog',ok:metaOk,n:'Metacognitive Calm · Dehli',sub:metaOk?'−25% tailing spook & +20% faster star cooldown with lights OFF (L)':'Visit Lars Dehli at Oslo Plaza or uncover Chapter 4'}];
   for(const o of opts){
     const on=cur===o.id&&o.ok,b=el('button','cbtn'+(on?' on':''));b.type='button';

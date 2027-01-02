@@ -42,20 +42,20 @@ function matchPersona({gender='m',age='30_45',zone='east'}={}){
 }
 const PERSONAS=[
   {id:'shadow',n:'The Shadow · Freelancer',short:'The Shadow',sub:'Free mercenary across all Oslo factions · Can earn 501 Paladin rank',coat:[.16,.19,.26],car:STARTER_CAR,corner:'gronland'},
-  {id:'ronja',n:'Hannah Bull Thorvik · Bygda Zoe Barnes',short:'Hannah Bull Thorvik',sub:'Bygda prodigy found by Sturla · Signal 60, MDMA choices, Anne Holt revolver fame, Sturla Op-Ed & Gaute DJ gig',coat:[.12,.08,.15],car:{id:'ronjagt_6_7_10',n:'Salander Night Coupé',ty:0,c:[.06,.07,.10],police:false,dark:true,grip:1.25,turbo:true,kind:'ronjagt'},corner:'lovebakken'},
-  {id:'baby',n:'Francesca «Baby» Husmann · West-End Dirty Dancing',short:'«Baby» Husmann',sub:'Frogner surgeon’s daughter crossing Akerselva · Driving 65, 0 kr Fjord Slips, +50% "The Lift" jumps & G-key "Nobody puts Baby in a corner"',coat:[.94,.64,.74],car:{id:'babygt_96_70_78',n:'’63 Kellerman Pastel Coupé',ty:0,c:[.96,.70,.78],police:false,grip:1.25,turbo:true,kind:'babygt'},corner:'baby'},
+  {id:'ronja',female:true,n:'Hannah Bull Thorvik · Bygda Zoe Barnes',short:'Hannah Bull Thorvik',sub:'Bygda prodigy found by Sturla · Signal 60, MDMA choices, Anne Holt revolver fame, Sturla Op-Ed & Gaute DJ gig',coat:[.12,.08,.15],car:{id:'ronjagt_6_7_10',n:'Salander Night Coupé',ty:0,c:[.06,.07,.10],police:false,dark:true,grip:1.25,turbo:true,kind:'ronjagt'},corner:'lovebakken'},
+  {id:'baby',female:true,n:'Francesca «Baby» Husmann · West-End Dirty Dancing',short:'«Baby» Husmann',sub:'Frogner surgeon’s daughter crossing Akerselva · Driving 65, 0 kr Fjord Slips, +50% "The Lift" jumps & G-key "Nobody puts Baby in a corner"',coat:[.94,.64,.74],car:{id:'babygt_96_70_78',n:'’63 Kellerman Pastel Coupé',ty:0,c:[.96,.70,.78],police:false,grip:1.25,turbo:true,kind:'babygt'},corner:'baby'},
   {id:'omar',n:'KingSkurkOne · 501 Street Code',short:'KingSkurkOne',sub:'Stealth 60 & free Night Guild entry · Press G to whistle & panic couriers',coat:[.06,.22,.14],car:{id:'omargt_6_16_12',n:'501 G Wolf Coupé',ty:0,c:[.06,.16,.12],police:false,dark:true,grip:1.25,turbo:true,kind:'omargt'},corner:'omar'},
   {id:'ari',n:'Ari Bajgora · Løkka Night Flow',short:'Ari Bajgora',sub:'Driving 65 & FM 6 Løkka radio · +20% Night Shift & Løkka front pay',coat:[.32,.14,.46],car:{id:'arigt_30_11_44',n:'Løkka 30. Aug Coupé',ty:0,c:[.30,.11,.44],police:false,grip:1.25,turbo:true,kind:'arigt'},corner:'ari'},
-  {id:'kari',n:'Kari Spaner · Project Cross',short:'Kari Spaner',sub:'Unmarked police car & radar reveal · Detective badge bypasses street guards',coat:[.14,.24,.40],car:{id:'under_9_12_18',n:'Spaner Unmarked',ty:0,c:[.09,.12,.18],police:true,under:true,grip:1.25,turbo:false,kind:'under'},corner:'gronland'},
-  {id:'monica',n:'Monica Goksøyr · Jurist & Brage Author',short:'Monica Goksøyr',sub:'Jurist immunity (0 kr seized on arrest) · +15% Brage, Press & Løvebakken pay',coat:[.20,.14,.22],car:{id:'monicagt_16_11_18',n:'Brage Noir Coupé',ty:0,c:[.16,.11,.18],police:false,dark:true,grip:1.25,turbo:true,kind:'monicagt'},corner:'litteratur'},
+  {id:'kari',female:true,n:'Kari Spaner · Project Cross',short:'Kari Spaner',sub:'Unmarked police car & radar reveal · Detective badge bypasses street guards',coat:[.14,.24,.40],car:{id:'under_9_12_18',n:'Spaner Unmarked',ty:0,c:[.09,.12,.18],police:true,under:true,grip:1.25,turbo:false,kind:'under'},corner:'gronland'},
+  {id:'monica',female:true,n:'Monica Goksøyr · Jurist & Brage Author',short:'Monica Goksøyr',sub:'Jurist immunity (0 kr seized on arrest) · +15% Brage, Press & Løvebakken pay',coat:[.20,.14,.22],car:{id:'monicagt_16_11_18',n:'Brage Noir Coupé',ty:0,c:[.16,.11,.18],police:false,dark:true,grip:1.25,turbo:true,kind:'monicagt'},corner:'litteratur'},
   {id:'yousef',n:'Yousef Hadaoui · Svart Humor Hidden Mic',short:'Yousef Hadaoui',sub:'Locked to short-range VW e-Up! · Scores hash/nattings on credit (0 kr) for repeatable Sturla Gold Op-Eds → Minister, NFF TV or Nammo MC',coat:[.36,.24,.10],car:{id:'yousefgt_78_90_95',n:'VW e-Up!',ty:0,c:[.78,.90,.95],police:false,grip:1.15,turbo:false,kind:'yousefgt'},corner:'yousef'},
   {id:'dehli',n:'Lars Dehli · Uncut & Metacognition',short:'Lars Dehli',sub:'Permanent Metacognitive Calm (−25% tailing spook & +20% dark-lights star cooldown)',coat:[.10,.12,.16],car:{id:'dehligt_11_13_17',n:'Zugly Uncut Wagon',ty:0,c:[.11,.13,.17],police:false,dark:true,grip:1.25,turbo:true,kind:'dehligt'},corner:'plaza'},
   {id:'drevdal',n:'Gaute Drevdal · Club VIP & «Kulturprofilen»',short:'Gaute Drevdal',sub:'VIP Backroom List (−25% club/west heat & −25% Lawyer retainer) · Press G for VIP backdoor (−1★)',coat:[.18,.08,.24],car:{id:'drevdalgt_15_8_20',n:'Youngstorget VIP Coupé',ty:0,c:[.15,.08,.20],police:false,dark:true,grip:1.25,turbo:true,kind:'drevdalgt'},corner:'drevdal'},
   {id:'ostli',n:'Kjetil Østli · Crime Desk',short:'Kjetil Østli',sub:'Undercover radar reveal · +15% Oslo Heist & Project Cross payouts',coat:[.20,.24,.30],car:{id:'ostligt_14_18_24',n:'Tveita Svart RS',ty:0,c:[.14,.18,.24],police:false,grip:1.25,turbo:true,kind:'ostligt'},corner:'akersgata'},
   {id:'sturla',n:'Sturla Haugsgjerd · The Gold Pen',short:'Sturla Haugsgjerd',sub:'Streetwise 65 & +25% Night Guild fence · Press G for 100% real Fjordvask cash tip',coat:[.52,.30,.12],car:{id:'sturlagt_44_26_12',n:'Blindern Field Wagon',ty:1,c:[.44,.26,.12],police:false,grip:1.25,turbo:true,kind:'sturlagt'},corner:'sturla'},
   {id:'preben',n:'Preben «Pastell» · 1986 Yacht Broker',short:'Preben «Pastell»',sub:'1986 Vice summer sky & 0 kr Fjord Boat Slips · +20% boat heist & Vice payouts',coat:[.94,.38,.68],car:{id:'vicegt_95_96_98',n:'’86 Blanco GT',ty:0,c:[.95,.96,.98],police:false,grip:1.25,turbo:true,kind:'vicegt'},corner:'vice'},
-  {id:'vibeke',n:'Vibeke Vika · Chief Editor',short:'Vibeke Vika',sub:'Undercover radar & −25% Front/Lawyer prices · Sealed Bhatti PST wiretap crisis (Cover-Up or Page-One Confession)',coat:[.34,.10,.14],car:{id:'vibekegt_28_8_12',n:'Akersgata Press GT',ty:0,c:[.28,.08,.12],police:false,grip:1.25,turbo:true,kind:'vibekegt'},corner:'akersgata'},
-  {id:'astrid',n:'Astrid Reder · Bygdøy Shipping',short:'Astrid Reder',sub:'0 kr Fjord Boat Slips & −25% west-side heat · +15% west-side heist & Tjuvholmen yield',coat:[.10,.30,.34],car:{id:'astridgt_10_28_34',n:'Rederhaugen ’86 GT',ty:0,c:[.10,.28,.34],police:false,grip:1.25,turbo:true,kind:'astridgt'},corner:'tjuvholmen'}];
+  {id:'vibeke',female:true,n:'Vibeke Vika · Chief Editor',short:'Vibeke Vika',sub:'Undercover radar & −25% Front/Lawyer prices · Sealed Bhatti PST wiretap crisis (Cover-Up or Page-One Confession)',coat:[.34,.10,.14],car:{id:'vibekegt_28_8_12',n:'Akersgata Press GT',ty:0,c:[.28,.08,.12],police:false,grip:1.25,turbo:true,kind:'vibekegt'},corner:'akersgata'},
+  {id:'astrid',female:true,n:'Astrid Reder · Bygdøy Shipping',short:'Astrid Reder',sub:'0 kr Fjord Boat Slips & −25% west-side heat · +15% west-side heist & Tjuvholmen yield',coat:[.10,.30,.34],car:{id:'astridgt_10_28_34',n:'Rederhaugen ’86 GT',ty:0,c:[.10,.28,.34],police:false,grip:1.25,turbo:true,kind:'astridgt'},corner:'tjuvholmen'}];
 const PALADIN_TROPHY={id:'paladingt_88_92_99',n:'Rakeesh Night Paladin',ty:0,c:[.88,.92,.99],police:false,grip:1.25,turbo:true,kind:'paladingt'};
 const GARAGE_MAX=20;
 let mem={alias:'',persona:'shadow',pActs:{gullkronikk:'',gullPrinted:'',gullCareer:'',bookAdv:false,ronjaDj:'',ronjaDjPay:false,hannahMdma:{drevdal:'',sturla:'',forfatter:''},hannahMdmaPaid:{drevdal:false,sturla:false,forfatter:false},hannahFame:false,hannahFamePaid:false,babyArc:'',babyPaid:false,vibekeAffair:'',vibekePaid:false,krita:[],nattings:0,yousefOpEds:0,yousefVoucher:0,yousefBags:1,yousefGigs:{minister:0,nff:0,nammo:0},yousefLastGig:'',sturlaVisits:0,sturlaDoor:'',sturlaDoorPaid:{lie:false,borgli:false},sturlaDoorRun:{lie:false,borgli:false}},cash:25000,heists:{},shiftBest:0,survBest:0,vigBest:0,spanerBest:0,spawn:'gronland',spikes:2,smoke:2,lawyer:0,fronts:[],jammer:false,armor:false,vice:false,fm:1,skrIdx:0,skrT:0,ks1Idx:0,ariIdx:0,cases:[],jumps:[],ride:'',lastStory:null,distHeat:{...DEF_DIST},choices:{...DEF_CHOICES},rpg:{...DEF_RPG},talk:{topics:DEF_TALK_TOPICS.slice(),asked:{},drops:[],guild:false,tools:[],prep:'',metacog:false,calm:true,fenced:0,charity:0},garage:[STARTER_CAR]};
@@ -93,6 +93,7 @@ try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'{}');if(isObj(s)){
 const keep=()=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify(mem))}catch(e){}};
 const isMetacog=()=>!!(mem.persona==='dehli'||(mem.talk?.metacog&&mem.talk?.calm!==false)||mem.talk?.prep==='metacog'||mem.choices?.brage_psy==='dehli');
 const curPersona=()=>PERSONAS.find(p=>p.id===mem.persona)||PERSONAS[0];
+const isFemalePersona=(id=mem.persona)=>!!PERSONAS.find(p=>p.id===id)?.female;
 function applyPersonaCoat(){pl.coat=mem.persona&&mem.persona!=='shadow'?curPersona().coat.slice():[.16,.19,.26]}
 
 // ---------- custom vehicle physics profiles, paints & Safehouse Garage
@@ -222,6 +223,11 @@ function selectPersona(id,move=false){
   const p=PERSONAS.find(x=>x.id===id);if(!p)return false;
   mem.persona=p.id;
   applyPersonaCoat();
+  if(p.female){
+    if(S.mode==='vig'){S.mode='free';G.vig=null;if($('rh'))$('rh').style.display='none';city.siren=false}
+    if(G.event&&(G.event.kind!=='fmission'||G.event.persona&&G.event.persona!==p.id))G.event=null;
+    G.omar=null;G.sturla=null;G.ari=null;G.raid=null;
+  }else if(G.event?.kind==='fmission')G.event=null;
   if(p.id!=='shadow'){
     if(p.id==='yousef'){
       const ex=(mem.garage||[]).find(g=>g.kind==='yousefgt');
@@ -250,10 +256,10 @@ function selectPersona(id,move=false){
         }
       }else if(!He.on&&!Fn.on()){
         if(move&&G.stars===0&&CORNERS?.[p.corner]){
-          pl.car=spawnFromSpec(gCar);
+          pl.car=spawnFromSpec(gCar);if(p.id==='kari')pl.car.dark=true;
           nightTaxiTo(CORNERS[p.corner].x,CORNERS[p.corner].y,p.short);
         }else if(pl.car&&!light(pl.car)){
-          pl.car=spawnFromSpec(gCar);G.body=100;city.siren=!!(isPoliceRide(pl.car)&&!pl.car.dark);
+          pl.car=spawnFromSpec(gCar);if(p.id==='kari')pl.car.dark=true;G.body=100;city.siren=!!(isPoliceRide(pl.car)&&!pl.car.dark);
         }
       }
     }
@@ -346,7 +352,7 @@ function quashDistrictHeat(){
 }
 const frontPrice=f=>Math.round(f.cost*(mem.choices?.law_angle==='peder'||mem.persona==='vibeke'?.75:1));
 const lawyerPrice=()=>mem.choices?.law_angle==='peder'||mem.persona==='vibeke'||mem.persona==='drevdal'||(mem.persona==='ronja'&&mem.pActs?.gullCareer==='book')||(mem.persona==='baby'&&mem.pActs?.babyArc==='doctor')?33750:45000;
-const heistPayOf=h=>Math.round(h.pay*(mem.choices?.press_leak==='nore'&&['repo','fjord','yacht','kollen'].includes(h.id)?1.2:1)*(mem.choices?.vice_1986==='pastell86'&&['fjord','yacht'].includes(h.id)?1.2:1)*(mem.persona==='ostli'?1.15:1)*(mem.persona==='preben'&&['fjord','yacht'].includes(h.id)?1.2:1)*(mem.persona==='astrid'&&['munch','repo','yacht','kollen'].includes(h.id)?1.15:1)*(mem.talk?.prep==='silent'&&(mem.talk?.guild||mem.talk?.tools?.includes('lockpick')||mem.rpg?.arch==='thief')?1.15:1));
+const heistPayOf=h=>Math.round(h.pay*(mem.choices?.press_leak==='nore'&&(['repo','fjord','yacht','kollen'].includes(h.id)||h.persona==='astrid'||h.persona==='baby')?1.2:1)*(mem.choices?.vice_1986==='pastell86'&&(['fjord','yacht'].includes(h.id)||h.fkind==='boat')?1.2:1)*(mem.persona==='ostli'?1.15:1)*(mem.persona==='preben'&&['fjord','yacht'].includes(h.id)?1.2:1)*(mem.persona==='astrid'&&(['munch','repo','yacht','kollen'].includes(h.id)||h.persona==='astrid')?1.15:1)*(mem.persona==='monica'&&h.persona==='monica'?1.15:1)*(mem.persona==='vibeke'&&h.persona==='vibeke'?1.15:1)*(mem.persona==='ronja'&&(mem.pActs?.gullCareer==='book'||mem.pActs?.hannahFame)&&h.persona==='ronja'?1.2:1)*(mem.talk?.prep==='silent'&&(h.female||mem.talk?.guild||mem.talk?.tools?.includes('lockpick')||mem.rpg?.arch==='thief')?1.15:1));
 const SLIPS=[
   {id:'lindoya',n:'Lindøya Boat Slip',x:-2150,y:-1850,cost:6000},
   {id:'gressholmen',n:'Gressholmen Seaplane Slip',x:-1560,y:-2580,cost:6000}];
@@ -403,7 +409,6 @@ function ensurePlaces(){
   FRONTS=FRONTS_RAW.map(f=>({...f,...snapCurb(f.x,f.y,170)}));
   NIGHTLIFE=NIGHTLIFE_RAW.map(([x,y,n,col],id)=>{const q=snapRoad(x,y,150),ox=q.x+Math.sin(q.a)*3.1,oy=q.y-Math.cos(q.a)*3.1;return{id,x:ox,y:oy,a:q.a,n,col}});
   LEGEVAKT=snapRoad(238,695,150);
-  HEIST_PTS=Object.fromEntries(HEISTS.map(h=>[h.id,snapCurb(h.loc[0],h.loc[1],180)]));
   CORNERS={
     gronland:snapCurb(904,156,150),
     yousef:snapCurb(646,224,150),
@@ -422,6 +427,21 @@ function ensurePlaces(){
     plaza:snapCurb(274,290,150),
     drevdal:snapCurb(18,735,150),
     baby:snapCurb(-1486,878,150)};
+  HEIST_PTS=Object.fromEntries(HEISTS.map(h=>[h.id,snapCurb(h.loc[0],h.loc[1],180)]));
+  const fixedAvoid=[...Object.values(CORNERS),...FRONTS,...SHOPS];
+  for(const pid of PERSONAS.filter(p=>p.female).map(p=>p.id)){
+    const seen=fixedAvoid.slice();
+    for(const h of FEMALE_HEISTS.filter(x=>x.persona===pid)){
+      let q=snapCurb(h.loc[0],h.loc[1],180),m=world.mat(q.x,q.y);
+      if(m===9||m===200||seen.some(s=>hyp(s.x-q.x,s.y-q.y)<24)){
+        outer:for(const d of[38,75,120,175,230])for(let k=0;k<8;k++){
+          const a=q.a+k*.7854,c=snapCurb(h.loc[0]+Math.cos(a)*d,h.loc[1]+Math.sin(a)*d,160),cm=world.mat(c.x,c.y);
+          if(cm!==9&&cm!==200&&!seen.some(s=>hyp(s.x-c.x,s.y-c.y)<24)){q=c;break outer}
+        }
+      }
+      HEIST_PTS[h.id]=q;seen.push(q);
+    }
+  }
   CASES=CASES_RAW.map(([x,y,n,roof],id)=>{
     if(roof)return{id,x,y,n,roof:true,snapped:true};
     const hasT=!!world.tile(x,y),m=world.mat(x,y);
@@ -478,6 +498,138 @@ const HEISTS=[
     sub:'Tear down from Holmenkollen in a stolen prototype GT through 5-star roadblocks to Filipstad Dockyard within 5:00',
     brief:'You just cracked a collector’s vault high above Oslo at Holmenkollen and took the keys to his prototype GT. Race 470 vertical metres down the winding hillside roads in pouring midnight rain, dodge 5-star Delta roadblocks and the searchlight, and reach Filipstad Dockyard within 5:00.'}];
 
+// ---------- 18 Tailored Non-Ramming Missions for the 6 Female Characters (3 per persona — replaces HEISTS when playing a female character)
+const FEMALE_HEISTS=[
+  // Hannah Bull Thorvik (ronja)
+  {id:'ronja_leak',persona:'ronja',female:true,fkind:'tail',scene:'lovebakken',col:'#f43f5e',over:'Hannah Bull Thorvik · Press Leak',
+    n:'Løvebakken Committee Leak',pay:260000,stars:2,lim:240,loc:[-565,285,'Eidsvolls plass'],start:[-555,295],
+    foeStart:[-635,328],foeCol:[.07,.08,.12],foeV:13.4,wps:[[-926,476],[-1486,878],[-1590,-345]],drop:[-245,485,'Night Desk · Akersgata 55'],dropStars:2,
+    sub:'Switch headlights OFF (L) at Eidsvolls plass, shadow the state secretary’s black sedan to Tjuvholmen without spooking him, and rush the tape to Akersgata 55',
+    brief:'01:20 AM outside Stortinget. A state secretary just slipped out from a closed harbour-committee briefing with an unlogged folder. Kill your headlights (L) in the Salander Night Coupé, follow his black sedan discreetly past Theatercaféen to Tjuvholmen until the directional mic locks 100% audio — never bump or spook him — then race the recording to Akersgata 55.'},
+  {id:'ronja_imsi',persona:'ronja',female:true,fkind:'stops',peil:true,scene:'lovebakken',col:'#f43f5e',over:'Hannah Bull Thorvik · Source Shield',
+    n:'Source Shield in Grubbegata',pay:310000,stars:3,lim:225,loc:[-289,427,'Grubbegata'],start:[-289,427],
+    pts:[
+      {x:-926,y:476,n:'Encrypted Relay · Theatercaféen',r:24,stars:2,msg:'Relay 1/3 mirrored — keep moving so the IMSI van loses lock!'},
+      {x:-705,y:646,n:'Galley Vault · Sehesteds plass',r:22,stars:3,msg:'Relay 2/3 backed up — head north toward Blindern!'},
+      {x:-1578,y:3196,n:'Sociology Archive · Blindern',r:24,needClearLos:true}],
+    sub:'Keep moving to beat the IMSI scanner while Hannah mirrors leaked ministry files across Theatercaféen, Sehesteds plass and Blindern',
+    brief:'A nervous ministry advisor handed Hannah unredacted Fjordvask subsidy memos in Grubbegata — and Frank Løvebakken’s security team immediately deployed an IMSI-catcher. Keep your speed up so signal triangulation never hits 100%, bounce encrypted backups via Theatercaféen and Sehesteds plass, lose any tail and stash the master drive at Blindern.'},
+  {id:'ronja_metro',persona:'ronja',female:true,fkind:'transit',scene:'lovebakken',col:'#f43f5e',over:'Hannah Bull Thorvik · Undercover Courier',
+    n:'Midnight Metro from Karl Johan',pay:285000,stars:3,lim:255,loc:[-355,250,'Egertorget · Karl Johan'],start:[-445,318],
+    station:[-459,313,'Stortinget Station (R)'],drop:[-1152,1215,'Salon Desk · Litteraturhuset'],
+    sub:'Slip past party-whip spotters onto the metro or tram at Stortinget (R), ride 750 m clear of Sentrum and deliver the proofs to Litteraturhuset',
+    brief:'Party-whip fixers have every road out of Karl Johan watched after Hannah’s latest front-page scoop. Duck into Stortinget station (R) on foot with the sealed galley envelope, ride Ruter metro or tram at least 750 m out of the cordon, and bring the proofs clean to Litteraturhuset.'},
+  // Francesca «Baby» Husmann (baby)
+  {id:'baby_lift',persona:'baby',female:true,fkind:'stops',scene:'lokka',col:'#f9a8d4',over:'«Baby» Husmann · Dirty Dancing',
+    n:'Last Dance on Grünerløkka',pay:270000,stars:2,lim:215,loc:[535,1425,'Olaf Ryes plass'],start:[-1486,878],
+    pts:[
+      {x:-926,y:476,n:'Charity Gala Exit · Theatercaféen',r:24,stars:1,msg:'Slipped out of Overlege Husmann’s dinner — cross Akerselva!'},
+      {x:185,y:1230,n:'Vinyl & Stage Lights · Blå (Brenneriveien)',r:24,stars:2,msg:'Soundtrack crate loaded! Floor the ’63 Pastel Coupé up to Olaf Ryes plass!'},
+      {x:518,y:1522,n:'Final Lift Stage · Parkteatret (Løkka)',r:24,needClearLos:true}],
+    sub:'Slip out of Frogner’s society dinner, pick up the vinyl crate by Akerselva and reach Parkteatret on Grünerløkka in time for The Lift',
+    brief:'Overlege Husmann expects Francesca at a polite West-End dinner — while across Akerselva, Johnny’s dance crew is twenty minutes from losing their stage slot at Parkteatret. Take the ’63 Kellerman Pastel Coupé past Theatercaféen, grab the vinyl master and stage lights outside Blå in Brenneriveien, shake any patrol tail and make curtain call on Grünerløkka.'},
+  {id:'baby_alibi',persona:'baby',female:true,fkind:'tail',scene:'vice',col:'#f9a8d4',over:'«Baby» Husmann · Frogner Alibi',
+    n:'Midnight Alibi on Frogner',pay:300000,stars:3,lim:240,loc:[-2120,910,'Bygdøy allé · Frogner'],start:[-2090,895],
+    foeStart:[-1980,860],foeCol:[.88,.58,.12],foeV:13.6,wps:[[-1486,878],[-1218,105],[-1590,-345]],drop:[-230,510,'Night Clerk · Oslo Courthouse'],dropStars:2,
+    sub:'Kill your headlights (L) on Bygdøy allé, shadow the country-club heir who framed Johnny to Tjuvholmen, and file the photo proof at Oslo Courthouse',
+    brief:'A snobbish yacht-club heir accused an East-Side dancer of lifting luxury watches at Aker Brygge — because Johnny was with Baby at midnight and wouldn’t break her alibi. Switch headlights OFF (L) on Bygdøy allé, shadow the real thief’s gold coupé discreetly to his Tjuvholmen fence until you lock 100% camera proof without spooking him, and deliver the evidence to Oslo Courthouse.'},
+  {id:'baby_fjord',persona:'baby',female:true,fkind:'boat',boatId:'ab1',scene:'vice',col:'#f9a8d4',over:'«Baby» Husmann · Fjord Rehearsal',
+    n:'Summer Pier off Bygdøynes',pay:325000,stars:3,lim:240,loc:[-1195,55,'Aker Brygge Pier'],start:[-1193,6],
+    crates:[
+      {x:-955,y:-1475,n:'Waterproof Case 1 · Hovedøya Cove',r:32},
+      {x:-2160,y:-1910,n:'Waterproof Case 2 · Lindøya Pier',r:32},
+      {x:-2640,y:-780,n:'Waterproof Case 3 · Bygdøynes',r:34}],
+    fjordDrop:{x:-1193,y:-24,n:'Aker Brygge Marina',r:34},
+    sub:'Pilot a fast boat out from Aker Brygge to gather three island dance-party sound cases off Hovedøya, Lindøya and Bygdøynes past harbour patrol',
+    brief:'Harbour noise inspectors shut down the midnight island rehearsal, leaving the dance troupe’s waterproof sound cases moored off Hovedøya, Lindøya and Bygdøynes. Launch a speedboat from Aker Brygge, sweep all three island coves past the Harbour Police searchlight, and glide cleanly back into Aker Brygge Marina.'},
+  // Kari Spaner (kari)
+  {id:'kari_tail',persona:'kari',female:true,noHeat:true,fkind:'tail',scene:'gronland_hq',col:'#38bdf8',over:'Kari Spaner · Project Cross',
+    n:'Night Tail from Grønland',pay:280000,stars:3,lim:240,loc:[1025,295,'Tøyengata · Grønland'],start:[960,210],
+    foeStart:[840,185],foeCol:[.14,.18,.26],foeV:13.5,wps:[[172,112],[-472,196],[-1218,105],[-1752,98]],drop:[-230,510,'Duty Judge · Oslo Courthouse'],dropStars:0,
+    sub:'In Spaner Unmarked with headlights OFF (L), shadow Fjordvask’s courier from Grønland to Filipstad without ramming or spooking him, then file for a warrant at Tinghuset',
+    brief:'Deputy Chief Aslak Henlegg will throw out any case built on street collisions without probable cause. Keep headlights OFF (L) in Spaner Unmarked, maintain a discreet surveillance tail on Fjordvask’s night accountant from Grønland all the way to Filipstad Pier until you lock 100% court-grade photo evidence — zero contact — then file the warrant application at Oslo Courthouse.'},
+  {id:'kari_drives',persona:'kari',female:true,noHeat:true,fkind:'stops',scene:'gronland_hq',col:'#38bdf8',over:'Kari Spaner · Wiretap Archive',
+    n:'Evidence Lockers Before Dawn',pay:320000,stars:3,lim:210,loc:[755,55,'Grønlandsleiret'],start:[904,156],
+    pts:[
+      {x:-315,y:360,n:'Wiretap Backup 1 · Sentrum Police',r:22,stars:0,msg:'Sentrum IMSI drive signed out — race west to Majorstuen before Henlegg’s clerk arrives!'},
+      {x:-1830,y:1790,n:'Wiretap Backup 2 · Majorstuen Police',r:22,stars:0,msg:'Majorstuen audio logs secured — collect the harbour ledger at Akershus Fortress!'},
+      {x:-656,y:-124,n:'Harbour Ledger · Akershus Fortress',r:24,stars:0,msg:'All three Project Cross drives safe — lock them in the Grønland basement!'},
+      {x:904,y:156,n:'Project Cross Vault · Grønland Basement',r:24}],
+    sub:'Beat Deputy Chief Henlegg’s 05:00 purge clock across Sentrum, Majorstuen and Akershus Fortress to rescue three Project Cross wiretap drives',
+    brief:'Deputy Chief Aslak Henlegg just signed an administrative order to wipe Project Cross’s off-site wiretap backups before the 09:00 budget meeting. Take Spaner Unmarked out of Grønland, beat the purge clock across Sentrum Police Station, Majorstuen Police Station and Akershus Fortress, and lock all three master drives back in your Grønland basement.'},
+  {id:'kari_witness',persona:'kari',female:true,noHeat:true,fkind:'transit',scene:'gronland_hq',col:'#38bdf8',over:'Kari Spaner · Witness Protection',
+    n:'Metro Witness Extraction',pay:300000,stars:4,lim:250,loc:[62,52,'Jernbanetorget Vest'],start:[145,95],
+    station:[168,109,'Jernbanetorget Station (R)'],drop:[-230,510,'Witness Chamber · Oslo Courthouse'],
+    sub:'Escort a docklands bookkeeper unseen onto Ruter metro or tram at Jernbanetorget (R), ride 750 m clear of spotters and reach Oslo Courthouse',
+    brief:'A Filipstad shipping clerk is ready to testify on Kjell T. Ring’s shell invoices, but syndicate lookouts are watching every unmarked police car around Oslo S. Escort the witness underground onto Ruter transit at Jernbanetorget (R), ride at least 750 m clear of the station spotters, and bring him safely to the night judge at Oslo Courthouse.'},
+  // Monica Goksøyr (monica)
+  {id:'monica_proof',persona:'monica',female:true,fkind:'stops',scene:'litteraturhuset',col:'#fbbf24',over:'Monica Goksøyr · Brage Key-Novel',
+    n:'Chapter 4 at Sehesteds plass',pay:290000,stars:2,lim:215,loc:[-705,646,'Sehesteds plass'],start:[-1152,1215],
+    pts:[
+      {x:-705,y:646,n:'Publisher’s Safe · Sehesteds plass',r:22,stars:2,msg:'Uncorrected Chapter 4 proofs stamped with statutory notice — cut through Operatunnelen!'},
+      {x:210,y:-265,n:'Operatunnelen Portal',r:42,needTun:true,stars:2,msg:'Process servers lost in Operatunnelen — deliver the review proof to Akersgata 55!'},
+      {x:-245,y:485,n:'Culture Desk · Akersgata 55',r:24,needClearLos:true}],
+    sub:'Stamp the injunction-proof Chapter 4 proofs at Sehesteds plass, lose tabloid tails in Operatunnelen and deliver the review copy to Akersgata 55',
+    brief:'Tjuvholmen’s lawyers are desperate to halt Monica Goksøyr’s Brage key-novel before morning reviews hit print. Drive the Brage Noir Coupé from Litteraturhuset to Sehesteds plass to attach your jurist statutory counter-brief, slip through Operatunnelen to shake Peder Paragraf’s process servers, and hand-deliver the review copy to Akersgata 55.'},
+  {id:'monica_salon',persona:'monica',female:true,fkind:'tail',scene:'litteraturhuset',col:'#fbbf24',over:'Monica Goksøyr · Literary Observation',
+    n:'The Key-Novel & The Glass Lift',pay:315000,stars:2,lim:240,loc:[-1015,415,'Henrik Ibsens gate'],start:[-1015,415],
+    foeStart:[-880,465],foeCol:[.12,.15,.22],foeV:13.4,wps:[[274,290],[-675,-95],[-1590,-345]],drop:[-1152,1215,'Writing Salon · Litteraturhuset'],dropStars:2,
+    sub:'With headlights OFF (L), observe the midnight sedan from Henrik Ibsens gate past Oslo Plaza to Tjuvholmen for your epilogue, then return to Litteraturhuset',
+    brief:'Truth in Oslo is always stranger than autofiction. When Chapter 4’s real-life model slips out from Henrik Ibsens gate toward Oslo Plaza’s glass lift and Tjuvholmen after midnight, switch headlights OFF (L) in the Brage Noir Coupé, observe from a discreet distance until your epilogue notes hit 100% — never spook the subject — and return to Litteraturhuset.'},
+  {id:'monica_audio',persona:'monica',female:true,fkind:'transit',scene:'litteraturhuset',col:'#fbbf24',over:'Monica Goksøyr · Launch Night',
+    n:'The Audiobook Master Underground',pay:280000,stars:3,lim:255,loc:[-880,488,'Nationaltheatret T'],start:[-875,492],
+    station:[-880,488,'Nationaltheatret Station (R)'],drop:[409,1547,'Mastering Studio · Markveien 32'],
+    sub:'Carry the sealed Brage audiobook master onto the metro or tram at Nationaltheatret (R), ride 750 m past gossip photographers and deliver it to Markveien on Løkka',
+    brief:'Culture-desk photographers and Tjuvholmen PR fixers have surrounded Nationaltheatret hoping to leak the final chapter of Monica’s self-narrated audiobook before launch night. Step onto Ruter metro or tram at Nationaltheatret (R), ride at least 750 m out of the west-center cordon, and deliver the master drive to the sound studio in Markveien on Grünerløkka.'},
+  // Vibeke Vika (vibeke)
+  {id:'vibeke_press',persona:'vibeke',female:true,fkind:'stops',peil:true,scene:'akersgata',col:'#34d399',over:'Vibeke Vika · Front-Page Scoop',
+    n:'05:00 Press Deadline',pay:340000,stars:3,lim:220,loc:[-255,345,'Grensen · Akersgata'],start:[-420,290],
+    pts:[
+      {x:-472,y:196,n:'Committee Source · Stortinget',r:22,stars:2,msg:'Affidavit 1/3 signed — keep moving so Police Command’s IMSI sweep loses lock!'},
+      {x:-1590,y:-345,n:'Auditor’s Envelope · Tjuvholmen',r:24,stars:3,msg:'Fjordvask transfers verified (2/3) — race back to Akersgata 55!'},
+      {x:-245,y:485,n:'Rotary Press · Akersgata 55',r:24,needClearLos:true}],
+    sub:'Protect your anonymous sources from IMSI triangulation across Stortinget and Tjuvholmen and lock page one in Akersgata 55 before 05:00',
+    brief:'Deputy Chief Henlegg is sweeping Sentrum towers to unmask Akersgata 55’s Fjordvask whistleblowers before the rotary presses roll. Take the Akersgata Press GT, keep your speed up so the IMSI lock never reaches 100%, collect sworn source affidavits at Stortinget and Tjuvholmen, shake any tail and lock tomorrow’s front page in Akersgata 55.'},
+  {id:'vibeke_pst',persona:'vibeke',female:true,fkind:'tail',scene:'akersgata',col:'#34d399',over:'Vibeke Vika · Editorial Investigation',
+    n:'The Meeting Behind Akershus Fortress',pay:325000,stars:3,lim:240,loc:[-295,-95,'Bankplassen · Kvadraturen'],start:[-295,-95],
+    foeStart:[-310,-210],foeCol:[.10,.12,.16],foeV:13.6,wps:[[-675,-95],[-1218,105],[-1938,2228]],drop:[-420,290,'Chief Editor’s Desk · Akersgata 55'],dropStars:3,
+    sub:'Kill your headlights (L) at Bankplassen, shadow the unmarked staff car trading leaked transcripts toward Majorstuen, and bring the proof to Akersgata 55',
+    brief:'A midnight tip warns that someone in Police Command is peddling sealed wiretap transcripts outside Akershus Fortress to bury Akersgata’s investigation. Switch headlights OFF (L) at Bankplassen, shadow the dark staff car discreetly to its West-End drop until you document 100% of the handoff without spooking the driver, then race back to Akersgata 55.'},
+  {id:'vibeke_harbour',persona:'vibeke',female:true,fkind:'boat',boatId:'rb1',scene:'akersgata',col:'#34d399',over:'Vibeke Vika · Source Protection',
+    n:'Whistleblower on the Fjord',pay:350000,stars:3,lim:240,loc:[-695,-145,'Rådhusbryggene'],start:[-1012,22],
+    crates:[
+      {x:-955,y:-1475,n:'Sealed Ledger 1 · Hovedøya',r:32},
+      {x:-1500,y:-2600,n:'Sealed Ledger 2 · Gressholmen',r:32},
+      {x:-2160,y:-1910,n:'Sealed Ledger 3 · Lindøya',r:32}],
+    fjordDrop:{x:-1193,y:-24,n:'Press Courier · Aker Brygge Marina',r:34},
+    sub:'Take a fast boat from Rådhusbryggene through the night mist to retrieve three waterproof accounting tubes off Hovedøya, Gressholmen and Lindøya',
+    brief:'With street cameras watched across Kvadraturen, a shipping auditor moored three waterproof accounting cylinders off the fjord islands instead. Pilot the press boat from Rådhusbryggene across Hovedøya, Gressholmen and Lindøya past Harbour Police searchlights, and bring all three cylinders into Aker Brygge Marina.'},
+  // Astrid Reder (astrid)
+  {id:'astrid_regatta',persona:'astrid',female:true,fkind:'boat',boatId:'tj1',scene:'vice',col:'#2dd4bf',over:'Astrid Reder · Bygdøy Shipping',
+    n:'Shipowner’s Reckoning on the Fjord',pay:360000,stars:3,lim:240,loc:[-1218,95,'Tjuvholmen Marina'],start:[-1636,-420],
+    crates:[
+      {x:-2640,y:-780,n:'Charter Tube 1 · Bygdøynes',r:34},
+      {x:-2160,y:-1910,n:'Charter Tube 2 · Lindøya Sound',r:32},
+      {x:-955,y:-1475,n:'Charter Tube 3 · Hovedøya',r:32}],
+    fjordDrop:{x:-1193,y:-24,n:'Rederhaugen Slip · Aker Brygge Marina',r:34},
+    sub:'Launch from Tjuvholmen by speedboat to secure three sealed family-trust charter tubes off Bygdøynes, Lindøya and Hovedøya before the 09:00 board vote',
+    brief:'Kjell T. Ring’s raiders are attempting a dawn hostile takeover of Rederhaugen’s fleet while harbour auditors patrol the sound. Launch from Tjuvholmen in a fast boat, collect the three original family-trust charter cylinders moored off Bygdøynes, Lindøya and Hovedøya, and dock cleanly at Aker Brygge Marina to keep Bygdøy control intact.'},
+  {id:'astrid_art',persona:'astrid',female:true,fkind:'stops',scene:'vice',col:'#2dd4bf',over:'Astrid Reder · Art Foundation',
+    n:'Private View: MUNCH to Bygdøy',pay:330000,stars:3,lim:215,loc:[-1470,75,'Tjuvholmen allé'],start:[-1590,-345],
+    pts:[
+      {x:298,y:-432,n:'Curator’s Provenance · MUNCH (Bjørvika)',r:24,stars:2,msg:'Provenance papers signed at MUNCH — dive back west through Operatunnelen!'},
+      {x:210,y:-265,n:'Operatunnelen Portal',r:42,needTun:true,stars:3,msg:'Creditor’s spotters lost in Operatunnelen — deliver the painting crate to Bygdøynes!'},
+      {x:-2742,y:-682,n:'Foundation Vault · Bygdøynes (Bygdøy)',r:24,needClearLos:true}],
+    sub:'Collect the signed provenance at MUNCH in Bjørvika, slip creditor spotters through Operatunnelen and secure the foundation’s canvas on Bygdøy',
+    brief:'Before tonight’s private vernissage at Tjuvholmen, a speculative creditor filed to freeze Rederhaugen Art Foundation’s coastal loan painting. Drive the Rederhaugen ’86 GT to MUNCH in Bjørvika for the curator’s signed provenance deed, cut west through Operatunnelen to lose the creditor’s tails, and secure the crated canvas on Bygdøy.'},
+  {id:'astrid_board',persona:'astrid',female:true,fkind:'tail',scene:'vice',col:'#2dd4bf',over:'Astrid Reder · Maritime Board',
+    n:'The Shadow from Rederhaugen',pay:345000,stars:3,lim:240,loc:[-1820,290,'Skillebekk · Drammensveien'],start:[-1820,290],
+    foeStart:[-1715,195],foeCol:[.14,.16,.20],foeV:13.6,wps:[[-1218,105],[-675,-95],[298,-432]],drop:[-230,510,'Commercial Registry · Oslo Courthouse'],dropStars:2,
+    sub:'Switch headlights OFF (L) at Skillebekk, shadow a disloyal shipping director to his secret Fjordvask meeting, and file the proxy revocation at Tinghuset',
+    brief:'One of Astrid Reder’s own board directors is meeting Kjell T. Ring’s fixers after midnight to pledge Rederhaugen voting shares behind Bygdøy’s back. Switch headlights OFF (L) at Skillebekk in the Rederhaugen ’86 GT, shadow his dark sedan discreetly along the harbour until you document 100% of the breach without spooking him, and register the proxy revocation at Oslo Courthouse.'}];
+const femaleHeistsFor=(pid=mem.persona)=>FEMALE_HEISTS.filter(h=>h.persona===pid);
+const activeHeists=()=>isFemalePersona()?femaleHeistsFor():HEISTS;
+
 // ---------- shared runtime state
 const S={mode:'menu',t:0,wp:[],wi:0,gps:null,heistHeli:false};
 const G={
@@ -532,8 +684,8 @@ function clearPursuit(){
   G.turboT=0;G.mdmaT=0;G.mdmaSrc='';O.touch.f=0;O.inp.boost=0;st.ff=false;
   if(city.idle.length)city.idle=city.idle.filter(c=>!c.wreck);
   dropHeat();
-  G.autoBoat=false;G.autoHeli=false;G.muscleArmor=false;G.spoofPending=false;
-  G.van=null;G.yacht=null;G.raid=null;G.omar=null;G.sturla=null;G.sturlaDoor=null;G.ari=null;G.ostli=null;G.metroOrigin=null;G.rodeTransit=false;G.targets=[];
+  G.autoBoat=false;G.autoHeli=false;G.muscleArmor=false;G.coverPrep=false;G.spoofPending=false;
+  G.van=null;G.yacht=null;G.fFoe=null;G.fIntel=0;G.fSpook=0;G.fPeil=0;G.fWarnT=0;G.raid=null;G.omar=null;G.sturla=null;G.sturlaDoor=null;G.ari=null;G.ostli=null;G.metroOrigin=null;G.rodeTransit=false;G.targets=[];
   S.heistHeli=false;He.away.delete('noir_heli');
 }
 
@@ -574,7 +726,7 @@ if($('bMapVice'))$('bMapVice').onclick=e=>{e.currentTarget.blur();toggleViceMode
 let wireLoad=null,talkLoad=null,hubsLoad=null;
 function initHubs(){
   if(Hubs||typeof NoirHubs!=='function')return Hubs;
-  Hubs=NoirHubs({O,st,city,pl,world,say,He,Fn,S,G,mem,PERSONAS,OSLO_ZONES,DISTRICTS,HEISTS,PAINTS,SKR,SPAWN_RAW,STARTER_CAR,CASES_RAW,RAMPS_RAW,keep,el,$,tr,fmt,km,kr,card,panel,enter,btnFocus,isObj,numOr,resolveOsloZone,matchPersona,selectPersona,curPersona,gpsToMetres,insideOsloGrid,streetNear,snapRoad,startFreeNight,backToStreet,plotGpsTo,nightTaxiTo,shareNoirHash,stopGpsFollow,clearPursuit,dropHeat,setRadio,openTalkWith,ensurePlaces,ensureTalk,ensureWire,hasVisitedSturla,ensureSturlaDoorState,noteSturlaVisit,claimSturlaDoorDeal,buildSturlaDoorStory,startSturlaDoorRun,spawnSturlaDoor,startGullkronikkRun,startRonjaDjRun,startVibekeTapeRun,startNightShift,startSpanerShift,startHeist,ronjaOpEdPrinted,ronjaColumnYield,ronjaDjYield,hannahFameYield,babyDanceYield,vibekePressYield,yousefNffYield,chargeYousefEup,isEupCar,spawnYousefEup,buildYousefGigBox,buildRonjaCareerBox,buildChoiceBox,buildDistrictGrid,isMetacog,viceOn,toggleViceMode,distHeatOf,isHotDistrict,quashDistrictHeat,hasFront,frontPrice,frontIncOf,frontYield,buyFront,shopFreeByFront,lawyerPrice,heistPayOf,isPoliceRide,carSpec,pickedGarageCar,stashCar,syncGarageCar,spawnFromSpec,syncSkravle,updateFmUi,loadSkravle,loadKs1,loadAri,ensureSkrAudio,ensureKs1Audio,ensureAriAudio,playSkravle,playKs1,playAri,get Wire(){return Wire},get Talk(){return Talk},get CORNERS(){return CORNERS},get FRONTS(){return FRONTS},get SHOPS(){return SHOPS},get fmTok(){return fmTok},set fmTok(v){fmTok=v},get fmListHold(){return fmListHold},set fmListHold(v){fmListHold=v},get cardKeys(){return cardKeys}});
+  Hubs=NoirHubs({O,st,city,pl,world,say,He,Fn,S,G,mem,PERSONAS,OSLO_ZONES,DISTRICTS,HEISTS,FEMALE_HEISTS,isFemalePersona,femaleHeistsFor,activeHeists,PAINTS,SKR,SPAWN_RAW,STARTER_CAR,CASES_RAW,RAMPS_RAW,keep,el,$,tr,fmt,km,kr,card,panel,enter,btnFocus,isObj,numOr,resolveOsloZone,matchPersona,selectPersona,curPersona,gpsToMetres,insideOsloGrid,streetNear,snapRoad,startFreeNight,backToStreet,plotGpsTo,nightTaxiTo,shareNoirHash,stopGpsFollow,clearPursuit,dropHeat,setRadio,openTalkWith,ensurePlaces,ensureTalk,ensureWire,hasVisitedSturla,ensureSturlaDoorState,noteSturlaVisit,claimSturlaDoorDeal,buildSturlaDoorStory,startSturlaDoorRun,spawnSturlaDoor,startGullkronikkRun,startRonjaDjRun,startVibekeTapeRun,startNightShift,startSpanerShift,startHeist,ronjaOpEdPrinted,ronjaColumnYield,ronjaDjYield,hannahFameYield,babyDanceYield,vibekePressYield,yousefNffYield,chargeYousefEup,isEupCar,spawnYousefEup,buildYousefGigBox,buildRonjaCareerBox,buildChoiceBox,buildDistrictGrid,isMetacog,viceOn,toggleViceMode,distHeatOf,isHotDistrict,quashDistrictHeat,hasFront,frontPrice,frontIncOf,frontYield,buyFront,shopFreeByFront,lawyerPrice,heistPayOf,isPoliceRide,carSpec,pickedGarageCar,stashCar,syncGarageCar,spawnFromSpec,syncSkravle,updateFmUi,loadSkravle,loadKs1,loadAri,ensureSkrAudio,ensureKs1Audio,ensureAriAudio,playSkravle,playKs1,playAri,get Wire(){return Wire},get Talk(){return Talk},get CORNERS(){return CORNERS},get FRONTS(){return FRONTS},get SHOPS(){return SHOPS},get fmTok(){return fmTok},set fmTok(v){fmTok=v},get fmListHold(){return fmListHold},set fmListHold(v){fmListHold=v},get cardKeys(){return cardKeys}});
   if(self.OSLO_NOIR_API)self.OSLO_NOIR_API.hubs=Hubs;
   return Hubs;
 }
@@ -603,7 +755,7 @@ function lazyCanvas(fn,w,h,cls,arg){
 }
 function initTalk(){
   if(Talk||typeof NoirTalk!=='function')return Talk;
-  Talk=NoirTalk({st,S,G,mem,keep,el,tr,kr,card,say,plotGpsTo,shareNoirHash,renderNoirSceneCanvas,gainSkill,addHonor,isPaladin,checkPaladin,ensureWire,quashHalfHeat,openLitteraturhusetHub,openPlazaHub,PERSONAS,selectPersona,openGullkronikkCard,openRonjaDjCard,openVibekeTapeCard,openFrontPage,chooseRonjaCareer,buildRonjaCareerBox,triggerHannahMdmaRush,chooseYousefGig,buildYousefGigBox,chargeYousefEup,openPersonaMatcher,noteSturlaVisit,openSturlaDoorCard,spawnSturlaDoor});
+  Talk=NoirTalk({st,S,G,mem,keep,el,tr,kr,card,say,plotGpsTo,shareNoirHash,renderNoirSceneCanvas,gainSkill,addHonor,isPaladin,checkPaladin,ensureWire,quashHalfHeat,openLitteraturhusetHub,openPlazaHub,PERSONAS,isFemalePersona,selectPersona,openGullkronikkCard,openRonjaDjCard,openVibekeTapeCard,openFrontPage,chooseRonjaCareer,buildRonjaCareerBox,triggerHannahMdmaRush,chooseYousefGig,buildYousefGigBox,chargeYousefEup,openPersonaMatcher,noteSturlaVisit,openSturlaDoorCard,spawnSturlaDoor});
   if(self.OSLO_NOIR_API)self.OSLO_NOIR_API.talk=Talk;
   return Talk;
 }
@@ -634,7 +786,7 @@ function openNightGuildHub(){
 }
 function initWire(){
   if(Wire||typeof NoirWire!=='function')return Wire;
-  Wire=NoirWire({O,st,city,pl,world,say,He,Fn,S,G,mem,keep,el,$,tr,fmt,km,kr,card,panel,enter,clearPursuit,armPlayerHooks,setRadio,addHeat,snapRoad,streetNear,stepAICar,stashSpec,onCarKnock,onWrecked,toMenu,backToStreet,plotGpsTo,renderDossier,ensurePlaces,toggleFm,tuneKs1,tuneAri,tuneSkravleMatch,openFrontPage,callLawyer,viceOn,setTempVice,toggleViceMode,tuneViceBoats,buildChoiceBox,openTalkWith,openLitteraturhusetHub,openPlazaHub,isMetacog,gainSkill,addHonor,SLIPS,SHOPS:()=>SHOPS,SPORTS_Q,PROTO_Q,UNDER_Q,VAN_Q,LORRY_Q,DELTA_Q});
+  Wire=NoirWire({O,st,city,pl,world,say,He,Fn,S,G,mem,keep,el,$,tr,fmt,km,kr,card,panel,enter,clearPursuit,armPlayerHooks,setRadio,addHeat,snapRoad,streetNear,stepAICar,stashSpec,onCarKnock,onWrecked,toMenu,backToStreet,plotGpsTo,renderDossier,ensurePlaces,toggleFm,tuneKs1,tuneAri,tuneSkravleMatch,openFrontPage,callLawyer,viceOn,setTempVice,toggleViceMode,tuneViceBoats,buildChoiceBox,openTalkWith,openLitteraturhusetHub,openPlazaHub,isMetacog,isFemalePersona,gainSkill,addHonor,SLIPS,SHOPS:()=>SHOPS,SPORTS_Q,PROTO_Q,UNDER_Q,VAN_Q,LORRY_Q,DELTA_Q});
   if(self.OSLO_NOIR_API)self.OSLO_NOIR_API.wire=Wire;
   return Wire;
 }
@@ -719,7 +871,10 @@ function applyNoirHash(raw){
   let val='';try{val=decodeURIComponent(m[2])}catch(e){return false}
   const kind=m[1].toLowerCase();
   if(kind==='heist'){
-    const hs=HEISTS.find(x=>x.id===val);if(!hs)return false;
+    const fh=FEMALE_HEISTS.find(x=>x.id===val);
+    let hs=fh||HEISTS.find(x=>x.id===val);if(!hs)return false;
+    if(fh&&mem.persona!==fh.persona)selectPersona(fh.persona,false);
+    else if(!fh&&isFemalePersona())hs=femaleHeistsFor()[0]||hs;
     if(!Hubs){const tok=G.launchTok||0;ensureHubs().then(m=>{if(m&&(G.launchTok||0)===tok)applyNoirHash(raw)});return true}
     if(st.map)O.act.map(false);
     const p=HEIST_PTS[hs.id];startFreeNight({x:p.rx??p.x,y:p.ry??p.y});briefHeist(hs);return true;
@@ -1199,6 +1354,18 @@ function stepGullkronikk(dt){
   }
 }
 
+function launchFemaleEvent({persona=mem.persona,pick,drop,pay,lbl,pickMsg,doneMsg,radio,stars=0,heatMsg='',wiretap=false,skill='street',honor=0,plot=false}){
+  ensurePlaces();
+  const pq=snapRoad(pick[0],pick[1],140),dq=snapRoad(drop[0],drop[1],140);
+  const p0={x:pq.x,y:pq.y,n:pick[2]},p1={x:dq.x,y:dq.y,n:drop[2]};
+  const s0=wiretap?`Wiretap Ping: ${pick[2]}`:`Pick up: ${pick[2]}`,s1=`Drop off: ${drop[2]}`;
+  G.event={kind:'fmission',persona,stage:0,pts:[p0,p1],wiretap:!!wiretap,peil:0,warnT:0,pay,lbl,stepLbl:s0,dropLbl:s1,pickMsg:pickMsg||'Handoff secured',doneMsg:doneMsg||'Mission complete!',stars,heatMsg,skill,honor,t:135};
+  if(plot)plotGpsTo(p0.x,p0.y,tr(lbl),true);
+  if(radio)setRadio(radio,true);
+  say(tr(lbl)+' · '+kr(pay),3200);
+  return G.event;
+}
+
 function openRonjaDjCard(){return callHub('openRonjaDjCard')}
 
 function startRonjaDjRun(){
@@ -1221,11 +1388,7 @@ function startRonjaDjRun(){
   }
   card(null);st.hold=false;
   G.gull=null;G.raid=null;G.omar=null;G.sturla=null;G.ari=null;G.ostli=null;
-  const pay=132000,lbl='Youngstorget DJ Booth: VIP USB Courier',foe=spawnAIStreetCar(115,225,0,[.20,.08,.26],78,18.1);
-  G.event={kind:'courier',foe,pay,lbl,t:95};
-  plotGpsTo(foe.x,foe.y,tr(lbl),true);
-  setRadio('Sniffed off Gaute’s VIP DJ mixer Wi-Fi: a panicked Tjuvholmen fixer bolted from Torggata with an encrypted guestlist USB — ram his coupé!',true);
-  say(tr(lbl)+' · '+kr(pay),3200);
+  launchFemaleEvent({persona:'ronja',pick:[220,818,'Torggata VIP Alley'],drop:[-245,485,'Akersgata 55'],pay:132000,lbl:'Youngstorget DJ Booth: VIP Guestlist USB',pickMsg:'Encrypted VIP guestlist USB retrieved',doneMsg:'VIP guestlist archive backed up!',stars:2,heatMsg:'Club security noticed the missing VIP drive — slip clear to Akersgata 55!',skill:'signal',plot:true,radio:'Sniffed off Gaute’s VIP DJ mixer Wi-Fi: pick up the mirrored guestlist USB in Torggata Alley and rush it to Akersgata 55!'});
   return true;
 }
 
@@ -1251,11 +1414,7 @@ function startVibekeTapeRun(){
   }
   card(null);st.hold=false;
   G.gull=null;G.raid=null;G.omar=null;G.sturla=null;G.ari=null;G.ostli=null;
-  const pay=148000,lbl='Akersgata Cover-Up: Bhatti PST Tape Courier',foe=spawnAIStreetCar(115,225,0,[.32,.10,.14],80,18.2);
-  G.event={kind:'courier',foe,pay,lbl,t:95};
-  plotGpsTo(foe.x,foe.y,tr(lbl),true);
-  setRadio('Aslak Henlegg’s courier bolted toward Sentrum with the unredacted Bhatti PST wiretap — ram his sedan and shred the tape!',true);
-  say(tr(lbl)+' · '+kr(pay),3200);
+  launchFemaleEvent({persona:'vibeke',pick:[-295,-95,'Bankplassen Dead-Drop'],drop:[-420,290,'Akersgata 55'],pay:148000,lbl:'Akersgata Cover-Up: Bhatti PST Cassette',pickMsg:'Unredacted PST cassette retrieved before rival reporters',doneMsg:'Bhatti PST cassette locked in Chief Editor’s safe!',stars:2,heatMsg:'Police Command noticed the missing PST cassette — get back to Akersgata 55!',skill:'stealth',plot:true,radio:'Tip from Kvadraturen: reach the Bankplassen dead-drop before rival reporters and lock the sealed Bhatti PST cassette in Akersgata 55!'});
   return true;
 }
 
@@ -1496,13 +1655,28 @@ function getWorldHubs(){
   L.push({id:'litteraturhuset',kind:'lit',pin:'M',col:'#f59e0b',x:C.litteratur.x,y:C.litteratur.y,a:C.litteratur.a,npc:mem.persona==='monica'?null:[.18,.14,.20],title:'Litteraturhuset · Monica Goksøyr (D1)',hint:'Talk to Monica Goksøyr (Litteraturhuset · Brage Key-Novel)',sub:'Wergelandsveien 29 · Brage Prize key-novel & D1 manuscript run',open:openLitteraturhusetHub});
   L.push({id:'plaza',kind:'psy',pin:'D',col:'#38bdf8',x:C.plaza.x,y:C.plaza.y,a:C.plaza.a,npc:mem.persona==='dehli'?null:[.09,.11,.15],title:'Oslo Plaza · Lars Dehli (D2–D3)',hint:'Talk to Lars Dehli (Oslo Plaza Glass Lift · Uncut & Metacognition)',sub:'Sonja Henies plass · Metacognitive Calm, Wolfgang Uncut & D2–D3',open:openPlazaHub});
   L.push({id:'vip_club',kind:'club',pin:'U',col:'#c084fc',x:C.drevdal.x,y:C.drevdal.y,a:C.drevdal.a,npc:mem.persona==='drevdal'?null:[.18,.08,.24],title:'Youngstorget VIP · «Kulturprofilen»',hint:'Talk to Gaute Drevdal (Youngstorget VIP Backdoor · Nightclub Contact)',sub:'Torggata & Youngstorget · Velvet-rope guestlists, press secrets & night talk',open:openKulturprofilHub});
-  const avoid=[...L,C.lovebakken,C.vice,C.omar,C.jorgen,C.ari,C.sturla,...Object.values(HEIST_PTS),...(FRONTS||[]),...(SHOPS||[])];
+  const curH=activeHeists(),fixedHubs=[...L,C.lovebakken,C.vice,C.omar,C.jorgen,C.ari,C.sturla,...(FRONTS||[]),...(SHOPS||[])];
+  for(let hi=0;hi<curH.length;hi++){
+    const h=curH[hi],p=HEIST_PTS[h.id];
+    if(h.female&&p&&!p.tileOk&&world.tile(p.x,p.y)){
+      p.tileOk=true;
+      const others=[...fixedHubs,...curH.filter((_,j)=>j!==hi).map(x=>HEIST_PTS[x.id]).filter(Boolean)];
+      const m=world.mat(p.x,p.y);
+      if(m===9||m===200||others.some(s=>hyp(s.x-p.x,s.y-p.y)<22)){
+        outerH:for(const d of[0,38,75,120,175,240])for(let k=0;k<(d?8:1);k++){
+          const a=(p.a||0)+k*.7854,c=snapCurb(h.loc[0]+Math.cos(a)*d,h.loc[1]+Math.sin(a)*d,165),cm=world.mat(c.x,c.y);
+          if(cm!==9&&cm!==200&&!others.some(s=>hyp(s.x-c.x,s.y-c.y)<22)){Object.assign(p,c,{tileOk:true});break outerH}
+        }
+      }
+    }
+  }
+  const avoid=[...fixedHubs,...curH.map(h=>HEIST_PTS[h.id])];
   const placeWire=(x,y)=>{
-    let q=snapCurb(x,y,170);
-    if(avoid.some(h=>hyp(h.x-q.x,h.y-q.y)<24)){
+    let q=snapCurb(x,y,170),qm=world.mat(q.x,q.y);
+    if(qm===9||qm===200||avoid.some(h=>hyp(h.x-q.x,h.y-q.y)<24)){
       outer:for(const d of[45,90,145,210])for(let k=0;k<8;k++){
-        const a=q.a+k*.7854,c=snapCurb(q.x+Math.cos(a)*d,q.y+Math.sin(a)*d,150);
-        if(!avoid.some(h=>hyp(h.x-c.x,h.y-c.y)<24)){q=c;break outer}
+        const a=q.a+k*.7854,c=snapCurb(q.x+Math.cos(a)*d,q.y+Math.sin(a)*d,150),cm=world.mat(c.x,c.y);
+        if(cm!==9&&cm!==200&&!avoid.some(h=>hyp(h.x-c.x,h.y-c.y)<24)){q=c;break outer}
       }
     }
     return q;
@@ -1520,9 +1694,13 @@ function getWorldHubs(){
   L.push({id:'wire_jorgen',kind:'wire',pin:'J',col:'#4ade80',x:C.jorgen.x,y:C.jorgen.y,a:C.jorgen.a,npc:[.12,.30,.18],title:'Jørgen «Jordal» · Night Gym (J1–J3)',hint:'Talk to Jørgen «Jordal» (Night Boxing Gym)',sub:'Jordal & Tøyen boxing gym · Street Code chapters',open:()=>openWireArcHub(-5,'Jørgen «Jordal» · Night Gym','jorgen')});
   L.push({id:'wire_ari',kind:'wire',pin:'A',col:'#e879f9',x:C.ari.x,y:C.ari.y,a:C.ari.a,npc:mem.persona==='ari'?null:[.32,.12,.44],title:'Ari Bajgora · Markveien 32 (A1–A3)',hint:'Talk to Ari Bajgora (Løkka Studio)',sub:'Grünerløkka studio · Oslo, 30. aug chapters',open:()=>openWireArcHub(-2,'Ari Bajgora · Løkka Studio','ari')});
   L.push({id:'wire_sturla',kind:'wire',pin:'S',col:'#fb923c',x:C.sturla.x,y:C.sturla.y,a:C.sturla.a,npc:mem.persona==='sturla'?null:[.52,.30,.12],title:'Sturla Haugsgjerd · Blindern (S1–S3)',hint:'Talk to Sturla Haugsgjerd (Blindern)',sub:'Sociology & street myths · S1–S3 chapters',open:()=>openWireArcHub(-1,'Sturla Haugsgjerd · Blindern','sturla')});
-  for(const h of HEISTS){
+  for(const h of curH){
     const p=HEIST_PTS[h.id],done=!!mem.heists[h.id];
-    L.push({id:'heist_'+h.id,kind:'heist',pin:'B',col:done?'#37d67a':'#cbd5e1',x:p.x,y:p.y,a:p.a,title:`${tr('Heist')}: ${tr(h.n)}`,hint:`${tr('Plan Heist')}: ${tr(h.n)}`,sub:`${kr(heistPayOf(h))} · ${'★'.repeat(h.stars)}`,open:()=>briefHeist(h)});
+    if(h.female){
+      L.push({id:'heist_'+h.id,kind:'heist',pin:'!',col:done?'#37d67a':(h.col||'#f9a8d4'),x:p.x,y:p.y,a:p.a,title:`${tr('Mission')}: ${tr(h.n)}`,hint:`${tr('Start Mission')}: ${tr(h.n)}`,sub:`${kr(heistPayOf(h))} · ${'★'.repeat(h.stars)}`,open:()=>briefHeist(h)});
+    }else{
+      L.push({id:'heist_'+h.id,kind:'heist',pin:'B',col:done?'#37d67a':'#cbd5e1',x:p.x,y:p.y,a:p.a,title:`${tr('Heist')}: ${tr(h.n)}`,hint:`${tr('Plan Heist')}: ${tr(h.n)}`,sub:`${kr(heistPayOf(h))} · ${'★'.repeat(h.stars)}`,open:()=>briefHeist(h)});
+    }
   }
   for(const f of FRONTS){
     const own=hasFront(f.id),price=frontPrice(f),inc=frontIncOf(f);
@@ -2025,7 +2203,7 @@ function stepFrontRaid(dt){
   if(S.mode!=='free'){G.raid=null;return}
   if(!G.raid){
     const owned=(mem.fronts||[]).length;
-    if(!owned||G.stars>=3)return;
+    if(!owned||G.stars>=3||isFemalePersona())return;
     G.raidWait=(G.raidWait??68)-dt;
     if(G.raidWait<=0){
       G.raidWait=(mem.choices?.street_code==='code501'?150:90)+Math.random()*40;
@@ -2232,7 +2410,7 @@ function stepCops(dt){
 
   // Check direct line-of-sight from any unit (stealth headlights shrink detection radius)
   let saw=false;
-  const seeCar=smoked?14:(G.los?115:78)*(stealth?.62:1);
+  const seeCar=smoked?14:(G.los?115:78)*(stealth?.62:1)*(G.coverPrep&&S.mode==='heist'?.8:1);
   if(!incognito){
     for(const c of G.cops){
       const d=hyp(c.x-pl.x,c.y-pl.y);
@@ -2426,7 +2604,7 @@ function stepCops(dt){
 
 // ---------- Vigilante mode (patched into Oslo Dispatch in stolen police / undercover / Delta vehicles)
 function isPoliceRide(c){return!!(c&&!light(c)&&(c.police||c.q===DELTA_Q||c.label==='Delta SUV'))}
-const canVigilante=()=>st.playing&&!st.hold&&(S.mode==='free'||S.mode==='vig')&&isPoliceRide(pl.car);
+const canVigilante=()=>!isFemalePersona()&&st.playing&&!st.hold&&(S.mode==='free'||S.mode==='vig')&&isPoliceRide(pl.car);
 
 function spawnAIStreetCar(minD,maxD,ty,c,hp,topV){
   ensurePlaces();
@@ -2499,8 +2677,8 @@ function toggleVigilante(){
   nextVigWave();
   return true;
 }
-const hasPersonaPower=()=>mem.persona==='omar'||mem.persona==='yousef'||mem.persona==='sturla'||mem.persona==='vibeke'||mem.persona==='drevdal'||mem.persona==='baby'||(mem.persona==='ronja'&&(mem.pActs?.gullCareer==='morgenbladet'||mem.pActs?.gullCareer==='book'||mem.pActs?.ronjaDj==='sex'||mem.pActs?.hannahFame));
-const personaPowerLabel=()=>mem.persona==='omar'?'501 Whistle':mem.persona==='yousef'?'Hidden Mic':mem.persona==='sturla'?'Gold Tip':mem.persona==='drevdal'?'VIP Door':mem.persona==='baby'?'Frogner Alibi':'Press Pass';
+const hasPersonaPower=()=>isFemalePersona()||mem.persona==='omar'||mem.persona==='yousef'||mem.persona==='sturla'||mem.persona==='drevdal';
+const personaPowerLabel=()=>mem.persona==='omar'?'501 Whistle':mem.persona==='yousef'?'Hidden Mic':mem.persona==='sturla'?'Gold Tip':mem.persona==='drevdal'?'VIP Door':mem.persona==='baby'?'Frogner Alibi':mem.persona==='kari'?'Wiretap':mem.persona==='monica'?'Jurist Pass':mem.persona==='astrid'?'Shipowner Pass':'Press Pass';
 if($('bVig'))$('bVig').onclick=e=>{e.currentTarget.blur();toggleVigilante()||triggerPersonaAction()};
 
 function stepVigilante(dt){
@@ -2543,9 +2721,35 @@ function stepVigilante(dt){
   }
 }
 
-// ---------- Random Night Events in Free Night (Armoured Cash Transport & Syndicate Courier)
+// ---------- Random Night Events in Free Night (Armoured Cash Transport & Syndicate Courier — or tailored female Free Night missions)
+const FEMALE_FREE_EVENTS={
+  ronja:[
+    {pick:[-642,333,'Løvebakken Back Gate'],drop:[-245,485,'Akersgata 55'],pay:92000,lbl:'Night Leak: Løvebakken Whistleblower',pickMsg:'Unlogged committee memo handed off',doneMsg:'Løvebakken scoop filed at Akersgata 55!',stars:1,heatMsg:'Parliament security spotted the handoff near Stortinget!',skill:'signal',radio:'Burner tip for Hannah: a committee advisor is waiting by Løvebakken with unlogged harbour memos — rush them to Akersgata 55!'},
+    {pick:[-926,476,'Theatercaféen Side Door'],drop:[-1152,1215,'Litteraturhuset'],pay:88000,lbl:'Night Leak: Theatercaféen Off-Record Tape',pickMsg:'Off-record cassette slipped across the curb',doneMsg:'Off-record tape archived at Litteraturhuset!',stars:1,heatMsg:'Party-whip spotters noticed the handoff outside Theatercaféen!',skill:'stealth',radio:'Late tip from Theatercaféen: pick up an off-record cassette at the side entrance and archive it at Litteraturhuset!'}],
+  baby:[
+    {pick:[185,1230,'Blå · Brenneriveien'],drop:[518,1522,'Parkteatret · Løkka'],pay:90000,lbl:'Night Run: Løkka Rehearsal Vinyl',pickMsg:'Master vinyl & stage cue sheet loaded',doneMsg:'Soundtrack delivered in time for The Lift!',stars:1,heatMsg:'Noise patrol flagged the midnight coupé in Brenneriveien!',skill:'drive',radio:'Midnight call from Løkka: pick up the dance crew’s vinyl crate outside Blå and get it up to Parkteatret before rehearsal starts!'},
+    {pick:[-1486,878,'Solli plass'],drop:[-1218,105,'Aker Brygge Pier'],pay:94000,lbl:'Night Run: Frogner Stage Pass',pickMsg:'Signed stage permit & rehearsal keys aboard',doneMsg:'Pier rehearsal cleared for the troupe!',stars:1,heatMsg:'Harbour security noticed your Pastel Coupé racing toward Aker Brygge!',skill:'drive',radio:'Frogner dispatch: grab the signed stage pass at Solli plass and run it down to the dancers waiting at Aker Brygge Pier!'}],
+  kari:[
+    {wiretap:true,pick:[561,354,'Grønland Signal Zone'],drop:[904,156,'Grønland Basement'],pay:92000,lbl:'Project Cross: Burner Triangulation',pickMsg:'100% burner IMSI captured cleanly',doneMsg:'Wiretap log locked in Project Cross archive!',stars:0,skill:'signal',honor:2,radio:'Project Cross alert: Fjordvask burner active on Grønland — hold within 95 m in Spaner Unmarked to lock the IMSI, then file it in the basement!'},
+    {pick:[-1752,98,'Filipstad Pier'],drop:[-230,510,'Oslo Courthouse'],pay:96000,lbl:'Project Cross: Docklands Witness Drop',pickMsg:'Harbour clerk safely aboard unmarked car',doneMsg:'Sworn statement filed with the duty judge!',stars:0,skill:'stealth',honor:2,radio:'Project Cross witness call: a shipping clerk is waiting in the dark at Filipstad Pier — escort him unseen to Oslo Courthouse!'}],
+  monica:[
+    {pick:[-705,646,'Sehesteds plass'],drop:[-1152,1215,'Litteraturhuset'],pay:92000,lbl:'Literary Run: Chapter 4 Galley Proof',pickMsg:'Stamped Chapter 4 proof sheets secured',doneMsg:'Injunction-proof galleys safe at Litteraturhuset!',stars:1,heatMsg:'Tjuvholmen process servers spotted your coupé at Sehesteds plass!',skill:'stealth',radio:'Publisher’s call at Sehesteds plass: pick up the stamped Chapter 4 galley proofs before the injunction clerk arrives and bring them to Litteraturhuset!'},
+    {pick:[-1152,1215,'Litteraturhuset'],drop:[-230,510,'Oslo Courthouse'],pay:95000,lbl:'Jurist Run: Counter-Injunction Brief',pickMsg:'Statutory counter-brief signed and sealed',doneMsg:'Counter-brief lodged at Oslo Courthouse!',stars:1,heatMsg:'Tabloid photographers tailed you out of Wergelandsveien!',skill:'street',radio:'Night filing for Monica Goksøyr: carry your signed statutory counter-brief from Litteraturhuset to the night clerk at Oslo Courthouse!'}],
+  vibeke:[
+    {pick:[-295,-95,'Bankplassen'],drop:[-420,290,'Akersgata 55'],pay:96000,lbl:'Front-Page Tip: Kvadraturen Source Envelope',pickMsg:'Sealed ministry ledger envelope secured',doneMsg:'Page-one lead locked in Akersgata 55!',stars:1,heatMsg:'Police Command patrol spotted the press car in Kvadraturen!',skill:'stealth',radio:'Akersgata night desk: a whistleblower is waiting at Bankplassen with sealed harbour invoices — bring them straight to Akersgata 55!'},
+    {pick:[-1590,-345,'Tjuvholmen Quay'],drop:[-420,290,'Akersgata 55'],pay:98000,lbl:'Front-Page Tip: Tjuvholmen Audit Leak',pickMsg:'Offshore audit printout handed off',doneMsg:'Morning headline cleared for the rotary press!',stars:2,heatMsg:'Private security at Tjuvholmen reported your press coupé!',skill:'signal',radio:'04:30 scoop alert: pick up the leaked Fjordvask audit sheets at Tjuvholmen Quay and race back to Akersgata 55 before press lock!'}],
+  astrid:[
+    {pick:[-1590,-345,'Tjuvholmen Boardroom'],drop:[-2742,-682,'Bygdøynes'],pay:98000,lbl:'Rederhaugen: Signed Charter Proxy',pickMsg:'Original voting proxy sealed in leather case',doneMsg:'Family-trust voting block secured on Bygdøy!',stars:1,heatMsg:'Hostile-takeover spotters flagged the Rederhaugen GT at Tjuvholmen!',skill:'drive',radio:'Bygdøy urgent wire: pick up the signed family-trust proxy at Tjuvholmen and lock it in the maritime vault out at Bygdøynes!'},
+    {pick:[298,-432,'MUNCH · Bjørvika'],drop:[-1218,105,'Aker Brygge Marina'],pay:95000,lbl:'Art Foundation: Provenance Folder',pickMsg:'Curator’s provenance deed signed & sealed',doneMsg:'Foundation deed delivered to Aker Brygge!',stars:1,heatMsg:'Creditor’s spotters noticed the foundation coupé outside MUNCH!',skill:'stealth',radio:'Rederhaugen Art Foundation: collect the signed provenance folder outside MUNCH in Bjørvika and bring it to the trustee at Aker Brygge Marina!'}]};
+
 function spawnNightEvent(forceKind){
   if(S.mode!=='free')return null;
+  if(isFemalePersona()){
+    const list=FEMALE_FREE_EVENTS[mem.persona]||FEMALE_FREE_EVENTS.ronja;
+    const far=list.filter(e=>hyp(e.pick[0]-pl.x,e.pick[1]-pl.y)>=180),pool=far.length?far:list;
+    const spec=pool[Math.random()*pool.length|0];
+    return launchFemaleEvent({persona:mem.persona,...spec});
+  }
   const kind=forceKind||(Math.random()<.5?'van':'courier'),isVan=kind==='van';
   const foe=spawnAIStreetCar(150,320,isVan?2:0,isVan?[.09,.20,.38]:[.92,.62,.10],isVan?95:65,isVan?14.5:21);
   const pay=Math.round((isVan?85000:65000)*(mem.persona==='omar'?1.2:1)),lbl=isVan?'Night Event: Cash Transport':'Night Event: Syndicate Courier';
@@ -2562,8 +2766,50 @@ function stepNightEvents(dt){
     if(G.evWait<=0){G.evWait=52+Math.random()*28;if(G.stars<4&&!G.omar?.foe&&!G.raid&&!G.gull)spawnNightEvent()}
     return;
   }
-  const ev=G.event,F=ev.foe;ev.t-=dt;
-  if(ev.t<=0||hyp(F.x-pl.x,F.y-pl.y)>680){G.event=null;return}
+  const ev=G.event;
+  if(ev.kind==='fmission'){
+    ev.t-=dt;
+    if(ev.t<=0){say(tr('Night contact slipped away before handoff'),2200);G.event=null;return}
+    if((ev.stage||0)===0){
+      const p0=ev.pts[0],d=hyp(p0.x-pl.x,p0.y-pl.y);
+      let hit=false;
+      if(ev.wiretap){
+        if(d<95){
+          if(!pl.tun&&!pl.ride&&pl.car&&!light(pl.car)){
+            ev.peil=Math.min(100,(ev.peil||0)+dt*(d<45?52:36)*(pl.car.dark?1.25:1));
+            ev.stepLbl=`Wiretap Ping: ${tr(p0.n)} (${Math.round(ev.peil)}%)`;
+            if(ev.peil>=100)hit=true;
+          }else if((ev.warnT=(ev.warnT||0)-dt)<=0){
+            ev.warnT=2.4;say(tr('Stay in your car to run the wiretap scanner!'),2200);
+          }
+        }
+      }else if(!pl.tun&&!pl.ride&&d<22&&hyp(pl.vx,pl.vy)<11){
+        hit=true;
+      }
+      if(hit){
+        ev.stage=1;ev.t=Math.max(ev.t,105);ev.stepLbl=ev.dropLbl;
+        if(typeof Sound!=='undefined')Sound.safe?.();
+        if((ev.stars||0)>0&&G.stars<ev.stars)addHeat(ev.stars,ev.heatMsg||(ev.lbl+' spotted'),ev.stars);
+        if(S.gps)plotGpsTo(ev.pts[1].x,ev.pts[1].y,tr(ev.pts[1].n),true);
+        say(tr(ev.pickMsg)+' — '+tr('Deliver to')+' '+tr(ev.pts[1].n),3000);
+      }
+    }else{
+      const p1=ev.pts[1],d=hyp(p1.x-pl.x,p1.y-pl.y);
+      if(!pl.tun&&!pl.ride&&d<24&&hyp(pl.vx,pl.vy)<9){
+        mem.cash=(mem.cash||0)+ev.pay;
+        if(ev.skill)gainSkill(ev.skill,3);
+        if(ev.honor)addHonor(ev.honor);
+        keep();
+        if(S.gps&&hyp(S.gps.x-p1.x,S.gps.y-p1.y)<35){S.gps=gpsRt=null;gpsK=''}
+        if(typeof Sound!=='undefined')Sound.noirWin?.();
+        say(tr(ev.doneMsg)+' +'+kr(ev.pay),3200);
+        G.event=null;G.evWait=58;
+      }
+    }
+    return;
+  }
+  const F=ev.foe;ev.t-=dt;
+  if(!F||ev.t<=0||hyp(F.x-pl.x,F.y-pl.y)>680){G.event=null;return}
   stepAICar(F,dt);
   if(pl.car&&!light(pl.car)&&!!pl.tun===!!F.tun&&hyp(pl.x-F.x,pl.y-F.y)<9.5){
     const me={x:pl.x,y:pl.y,a:pl.a,vx:pl.vx,vy:pl.vy,om:pl.om,ty:pl.car.ty};
@@ -2612,7 +2858,7 @@ function triggerOmarWhistle(){
 
 function triggerPersonaAction(){
   if(mem.persona==='omar')return triggerOmarWhistle();
-  if(!st.playing||st.hold||S.mode!=='free'||isPoliceRide(pl.car))return false;
+  if(!st.playing||st.hold||S.mode!=='free'||(!isFemalePersona()&&isPoliceRide(pl.car)))return false;
   if(mem.persona==='yousef'){
     if(G.stars>0&&G.stars<=2&&(G.stuntCd||0)<=0){
       G.stuntCd=45;
@@ -2651,13 +2897,18 @@ function triggerPersonaAction(){
       say(tr('Akersgata Extra Edition threatened — Police Command backed off (−1★)!'),2800);
       return true;
     }
-    if(G.stars===0&&!G.event&&!G.gull&&mem.pActs?.vibekeAffair){
-      const isConf=mem.pActs.vibekeAffair==='confess',pay=isConf?138000:142000;
-      const foe=spawnAIStreetCar(120,235,0,isConf?[.14,.20,.28]:[.32,.10,.14],78,18.1);
-      const lbl=isConf?'PST Leak Audit: Henlegg’s Fixer':'Akersgata Hush Run: Rival Tabloid Courier';
-      G.event={kind:'courier',foe,pay,lbl,t:95};
-      setRadio(isConf?'Chief Editor’s PST audit: Aslak Henlegg’s fixer is fleeing Police Command with illegal wiretap logs — ram his car!':'A rival tabloid courier bolted from Sentrum with a leaked copy of the Bhatti PST transcript — ram his sedan before dawn!',true);
-      say(tr(lbl)+' · '+kr(pay),3200);
+    if(G.stars===0&&!G.event&&!G.gull){
+      const aff=mem.pActs?.vibekeAffair||'',isConf=aff==='confess',isShred=aff==='shred',pay=isConf?138000:isShred?142000:136000;
+      launchFemaleEvent({
+        persona:'vibeke',
+        pick:isConf?[-230,510,'Oslo Courthouse Steps']:isShred?[-295,-95,'Bankplassen Dead-Drop']:[-1590,-345,'Tjuvholmen Quay'],
+        drop:[-420,290,'Akersgata 55'],
+        pay,
+        lbl:isConf?'PST Leak Audit: Unredacted Warrant Logs':isShred?'Akersgata Hush Run: Sealed PST Transcript':'Front-Page Scoop: Fjordvask Audit Envelope',
+        pickMsg:isConf?'Signed PST warrant logs handed off':isShred?'Leaked PST transcript secured before rival desk':'Sworn Fjordvask audit envelope secured',
+        doneMsg:isConf?'PST warrant audit locked on page one!':isShred?'PST transcript locked in Chief Editor’s safe!':'Front-page scoop cleared for rotary press!',
+        stars:2,heatMsg:'Police Command flagged the Chief Editor’s press car!',skill:'stealth',plot:true,
+        radio:isConf?'Chief Editor’s PST audit: pick up the unredacted warrant logs outside Oslo Courthouse and lock them on page one at Akersgata 55!':isShred?'Urgent tip in Kvadraturen: reach the Bankplassen dead-drop before rival reporters and bring the sealed Bhatti PST transcript to Akersgata 55!':'Night desk alert: meet our Tjuvholmen source at the quay and rush the Fjordvask audit envelope to Akersgata 55!'});
       return true;
     }
     say(tr(G.stars>3?'4–5★ Code Red — even Chief Editor Vibeke Vika cannot call off Delta!':'Press pass ready — press G at 1–3★ to force Police Command back (−1★)'),2400);
@@ -2683,22 +2934,28 @@ function triggerPersonaAction(){
     say(tr('VIP backdoor bouncer on alert — hold steady!'),2000);
     return true;
   }
-  if(mem.persona==='ronja'&&(mem.pActs?.gullCareer==='morgenbladet'||mem.pActs?.gullCareer==='book'||mem.pActs?.ronjaDj==='sex'||mem.pActs?.hannahFame)){
-    const isMb=mem.pActs.gullCareer==='morgenbladet',isBk=mem.pActs.gullCareer==='book',isDj=mem.pActs.ronjaDj==='sex';
+  if(mem.persona==='ronja'){
+    const isMb=mem.pActs?.gullCareer==='morgenbladet',isBk=mem.pActs?.gullCareer==='book',isDj=mem.pActs?.ronjaDj==='sex',isFm=!!mem.pActs?.hannahFame;
     if(G.stars>0&&G.stars<=2&&(G.stuntCd||0)<=0){
       G.stuntCd=isMb?50:isBk?55:isDj?48:45;
       if(G.stars<=1)dropHeat();else{G.stars--;G.los=false}
       if(typeof Sound!=='undefined')Sound.radio?.();
-      setRadio(isMb?'Morgenbladet commentator press card — Deputy Chief Henlegg backed off a Friday column!':isBk?'Sehesteds plass publisher counsel threatened an anti-censorship storm — patrol stood down!':isDj?'Torggata VIP resident DJ pass — bouncer slipped Hannah behind Gaute’s soundbooth and bolted the alley door!':'Viral Anne Holt revolver-interview fame — patrol officer recognized Hannah Bull Thorvik from dawn’s front page and waved her past!',true);
-      say(tr(isMb?'Morgenbladet press card flashed — patrol backed off (−1★)!':isBk?'Publisher counsel blocked seizure warrant (−1★)!':isDj?'Torggata VIP DJ booth cover — patrol lost you (−1★)!':'Viral Anne Holt fame — patrol waved you past (−1★)!'),2800);
+      setRadio(isMb?'Morgenbladet commentator press card — Deputy Chief Henlegg backed off a Friday column!':isBk?'Sehesteds plass publisher counsel threatened an anti-censorship storm — patrol stood down!':isDj?'Torggata VIP resident DJ pass — bouncer slipped Hannah behind Gaute’s soundbooth and bolted the alley door!':isFm?'Viral Anne Holt revolver-interview fame — patrol officer recognized Hannah Bull Thorvik from dawn’s front page and waved her past!':'Stortinget press accreditation flashed — patrol waved Hannah Bull Thorvik through!',true);
+      say(tr(isMb?'Morgenbladet press card flashed — patrol backed off (−1★)!':isBk?'Publisher counsel blocked seizure warrant (−1★)!':isDj?'Torggata VIP DJ booth cover — patrol lost you (−1★)!':isFm?'Viral Anne Holt fame — patrol waved you past (−1★)!':'Stortinget press pass flashed — patrol backed off (−1★)!'),2800);
       return true;
     }
     if(!G.event&&!G.gull){
-      const pay=isMb?135000:isBk?140000:isDj?132000:136000,foe=spawnAIStreetCar(120,235,0,isMb?[.16,.24,.20]:isBk?[.24,.14,.18]:isDj?[.20,.08,.26]:[.28,.10,.16],78,18.1);
-      const lbl=isMb?'Morgenbladet Leak: Ministry Courier':isBk?'Sehesteds plass Proof Run: Paragraf Courier':isDj?'Youngstorget DJ Booth: VIP USB Courier':'Bygdøy Literary Leak: Anne Holt Rebuttal Courier';
-      G.event={kind:'courier',foe,pay,lbl,t:95};
-      setRadio(isMb?'Tip to Morgenbladet’s desk: a ministry courier bolted with harbour rider memos — ram his car!':isBk?'Peder Paragraf’s courier seized unredacted galley proofs outside Sehesteds plass — ram his coupé!':isDj?'Sniffed off Gaute’s VIP DJ mixer Wi-Fi: a panicked Tjuvholmen fixer bolted from Torggata with an encrypted guestlist USB — ram his coupé!':'Furious after Hannah’s viral revolver interview, a Bygdøy PR courier bolted toward Akersgata with a legal rebuttal dossier — ram his sedan!',true);
-      say(tr(lbl)+' · '+kr(pay),3200);
+      const pay=isMb?135000:isBk?140000:isDj?132000:isFm?136000:128000;
+      launchFemaleEvent({
+        persona:'ronja',
+        pick:isMb?[-472,196,'Stortinget Side Gate']:isBk?[-705,646,'Sehesteds plass']:isDj?[220,818,'Torggata VIP Alley']:isFm?[-2742,-682,'Bygdøynes Pier']:[-642,333,'Løvebakken Back Gate'],
+        drop:isBk?[-1152,1215,'Litteraturhuset']:[-245,485,'Akersgata 55'],
+        pay,
+        lbl:isMb?'Morgenbladet Leak: Harbour Rider Memo':isBk?'Sehesteds plass Proof Run: Unredacted Galleys':isDj?'Youngstorget DJ Booth: VIP Guestlist USB':isFm?'Bygdøy Literary Leak: Rebuttal Dossier':'Løvebakken Tip: Unlogged Committee Folder',
+        pickMsg:isBk?'Unredacted galley proofs secured':isDj?'Encrypted VIP guestlist USB retrieved':'Leaked dossier envelope handed off',
+        doneMsg:isBk?'Manuscript proofs safe at Litteraturhuset!':'Scoop archive locked at Akersgata 55!',
+        stars:isBk||isDj?2:1,heatMsg:'Security spotters noticed the press handoff!',skill:'signal',plot:true,
+        radio:isMb?'Tip to Morgenbladet’s desk: pick up the leaked harbour rider memos at Stortinget and file them at Akersgata 55!':isBk?'Sehesteds plass alert: rescue the unredacted galley proofs before injunction clerks arrive and deliver them to Litteraturhuset!':isDj?'Sniffed off Gaute’s VIP DJ mixer Wi-Fi: pick up the mirrored guestlist USB in Torggata Alley and rush it to Akersgata 55!':isFm?'Bygdøy leak after your viral Anne Holt interview: pick up the leaked legal rebuttal folder at Bygdøynes and rush it to Akersgata 55!':'Løvebakken burner ping: pick up an unlogged committee folder outside Stortinget and bring it to Akersgata 55!'});
       return true;
     }
     say(tr(isMb?'Morgenbladet culture desk resetting — hold steady!':isBk?'Sehesteds plass typesetters resetting — hold steady!':isDj?'Torggata VIP DJ mixer packet-sniffer scanning — hold steady!':'Akersgata viral press feed resetting — hold steady!'),2000);
@@ -2714,13 +2971,94 @@ function triggerPersonaAction(){
       return true;
     }
     if(!G.event&&!G.gull){
-      const pay=134000,foe=spawnAIStreetCar(120,235,0,[.92,.58,.68],76,18.0);
-      G.event={kind:'courier',foe,pay,lbl:'Dirty Dancing Alibi: Country-Club Frame-Up',t:95};
-      setRadio('A Tjuvholmen yacht-club snob framed an East-Side dancer for stolen wallets at Aker Brygge — ram his coupé to clear Johnny’s name!',true);
-      say(tr('Dirty Dancing Alibi: Country-Club Frame-Up')+' · '+kr(pay),3200);
+      launchFemaleEvent({
+        persona:'baby',
+        pick:[-1590,-345,'Tjuvholmen Marina'],
+        drop:[518,1522,'Parkteatret · Løkka'],
+        pay:134000,
+        lbl:'Dirty Dancing Alibi: Marina Coat-Check Log',
+        pickMsg:'Signed coat-check log & alibi Polaroid secured',
+        doneMsg:'Johnny’s name cleared before curtain call on Løkka!',
+        stars:1,heatMsg:'Yacht-club security noticed Baby’s Pastel Coupé at Tjuvholmen!',skill:'drive',plot:true,
+        radio:'A Tjuvholmen yacht-club heir framed an East-Side dancer at Aker Brygge — pick up the night attendant’s coat-check log at Tjuvholmen and rush it to Parkteatret on Løkka!'});
       return true;
     }
     say(tr('Løkka & Frogner dance-floor crew resetting — hold steady!'),2000);
+    return true;
+  }
+  if(mem.persona==='kari'){
+    if(G.stars>0&&G.stars<=2&&(G.stuntCd||0)<=0){
+      G.stuntCd=45;
+      if(G.stars<=1)dropHeat();else{G.stars--;G.los=false}
+      if(typeof Sound!=='undefined')Sound.radio?.();
+      setRadio('Project Cross undercover badge flashed on encrypted channel — patrol unit stood down!',true);
+      say(tr('Project Cross badge flashed — patrol stood down (−1★)!'),2800);
+      return true;
+    }
+    if(!G.event&&!G.gull){
+      launchFemaleEvent({
+        persona:'kari',wiretap:true,
+        pick:[-1590,-345,'Tjuvholmen Signal Zone'],
+        drop:[904,156,'Grønland Basement'],
+        pay:130000,
+        lbl:'Project Cross: Tjuvholmen Burner Sweep',
+        pickMsg:'100% court-grade IMSI log captured',
+        doneMsg:'Encrypted burner log filed in Grønland Basement!',
+        stars:0,skill:'signal',honor:3,plot:true,
+        radio:'Project Cross burner sweep: hold within 95 m of Tjuvholmen Quay in Spaner Unmarked to capture 100% IMSI audio, then lock the drive in Grønland Basement!'});
+      return true;
+    }
+    say(tr('Project Cross IMSI receiver cycling — hold steady!'),2000);
+    return true;
+  }
+  if(mem.persona==='monica'){
+    if(G.stars>0&&G.stars<=2&&(G.stuntCd||0)<=0){
+      G.stuntCd=50;
+      if(G.stars<=1)dropHeat();else{G.stars--;G.los=false}
+      if(typeof Sound!=='undefined')Sound.radio?.();
+      setRadio('Jurist Monica Goksøyr cited statutory editorial privilege — patrol unit withdrew!',true);
+      say(tr('Statutory editorial privilege cited — patrol withdrew (−1★)!'),2800);
+      return true;
+    }
+    if(!G.event&&!G.gull){
+      launchFemaleEvent({
+        persona:'monica',
+        pick:[-705,646,'Sehesteds plass'],
+        drop:[-1152,1215,'Litteraturhuset'],
+        pay:136000,
+        lbl:'Brage Salon: Chapter 4 Proof Rescue',
+        pickMsg:'Uncorrected Chapter 4 proofs & statutory brief secured',
+        doneMsg:'Brage manuscript proofs locked at Litteraturhuset!',
+        stars:1,heatMsg:'Tjuvholmen injunction clerks spotted the Brage Noir Coupé!',skill:'stealth',plot:true,
+        radio:'Publisher alert at Sehesteds plass: pick up the uncorrected Chapter 4 proofs before Tjuvholmen’s lawyers serve an injunction and bring them to Litteraturhuset!'});
+      return true;
+    }
+    say(tr('Litteraturhuset salon desk resetting — hold steady!'),2000);
+    return true;
+  }
+  if(mem.persona==='astrid'){
+    if(G.stars>0&&G.stars<=2&&(G.stuntCd||0)<=0){
+      G.stuntCd=50;
+      if(G.stars<=1)dropHeat();else{G.stars--;G.los=false}
+      if(typeof Sound!=='undefined')Sound.radio?.();
+      setRadio('Rederhaugen maritime counsel called Harbour Command — patrol car waved Astrid Reder past!',true);
+      say(tr('Rederhaugen counsel intervened — patrol waved you past (−1★)!'),2800);
+      return true;
+    }
+    if(!G.event&&!G.gull){
+      launchFemaleEvent({
+        persona:'astrid',
+        pick:[-1590,-345,'Tjuvholmen Boardroom'],
+        drop:[-2742,-682,'Bygdøynes'],
+        pay:140000,
+        lbl:'Rederhaugen: Midnight Charter Proxy',
+        pickMsg:'Signed Bygdøy family-trust proxy secured',
+        doneMsg:'Rederhaugen control locked in the Bygdøy vault!',
+        stars:1,heatMsg:'Raider spotters flagged the Rederhaugen ’86 GT leaving Tjuvholmen!',skill:'drive',plot:true,
+        radio:'Rederhaugen boardroom alert: pick up the signed family-trust charter proxy at Tjuvholmen before Kjell T. Ring’s raiders file at dawn and lock it out at Bygdøynes!'});
+      return true;
+    }
+    say(tr('Rederhaugen maritime office resetting — hold steady!'),2000);
     return true;
   }
   return false;
@@ -2746,7 +3084,7 @@ function stepOmar(dt){
   if(S.mode!=='free'){G.omar=null;return}
   if(!G.omar){
     G.omarWait=(G.omarWait??38)-dt;
-    if(G.omarWait<=0){G.omarWait=68+Math.random()*30;if(G.stars<4&&!G.event&&!G.raid&&!G.gull&&mem.persona!=='omar')spawnOmar()}
+    if(G.omarWait<=0){G.omarWait=68+Math.random()*30;if(!isFemalePersona()&&G.stars<4&&!G.event&&!G.raid&&!G.gull&&mem.persona!=='omar')spawnOmar()}
     return;
   }
   const om=G.omar;om.t-=dt;
@@ -2848,7 +3186,7 @@ function stepSturla(dt){
   if(S.mode!=='free'){G.sturla=null;return}
   if(!G.sturla){
     G.sturlaWait=(G.sturlaWait??44)-dt;
-    if(G.sturlaWait<=0){G.sturlaWait=74+Math.random()*32;if(G.stars<4&&!G.event&&!G.omar?.foe&&!G.raid&&!G.gull&&mem.persona!=='sturla')spawnSturla()}
+    if(G.sturlaWait<=0){G.sturlaWait=74+Math.random()*32;if(!isFemalePersona()&&G.stars<4&&!G.event&&!G.omar?.foe&&!G.raid&&!G.gull&&mem.persona!=='sturla')spawnSturla()}
     return;
   }
   const st0=G.sturla;st0.t-=dt;
@@ -2973,7 +3311,7 @@ function stepAri(dt){
   if(S.mode!=='free'){G.ari=null;return}
   if(!G.ari){
     G.ariWait=(G.ariWait??34)-dt;
-    if(G.ariWait<=0){G.ariWait=70+Math.random()*30;if(G.stars<4&&!G.event&&!G.omar?.foe&&!G.sturla?.foe&&!G.raid&&!G.gull&&mem.persona!=='ari')spawnAri()}
+    if(G.ariWait<=0){G.ariWait=70+Math.random()*30;if(!isFemalePersona()&&G.stars<4&&!G.event&&!G.omar?.foe&&!G.sturla?.foe&&!G.raid&&!G.gull&&mem.persona!=='ari')spawnAri()}
     return;
   }
   const ar=G.ari;ar.t-=dt;
@@ -3318,7 +3656,7 @@ function onBusted(){
     if(wch){
       const r=el('button','pri','Retry chapter');r.onclick=()=>Wire.startChapter(wch);B.append(r);
     }else if(h){
-      const r=el('button','pri','Retry heist');r.onclick=()=>startHeist(h);B.append(r);
+      const r=el('button','pri',h.female?'Retry mission':'Retry heist');r.onclick=()=>startHeist(h);B.append(r);
     }else if(sh){
       const r=el('button','pri','Another Night Shift');r.onclick=startNightShift;B.append(r);
     }else if(spn){
@@ -3351,12 +3689,12 @@ function onWrecked(why){
       el('p','over','Oslo Legevakt · Storgata'),
       el('h2','','Knocked out'),
       el('p','',why+'.'),
-      el('p','dim',h||wch?'The heist fell apart in the wreck.':'Patched up at Oslo Emergency Ward in Storgata.'));
+      el('p','dim',h?.female?'The mission fell apart in the wreck.':h||wch?'The heist fell apart in the wreck.':'Patched up at Oslo Emergency Ward in Storgata.'));
     const B=el('div','btns');
     if(wch){
       const r=el('button','pri','Retry chapter');r.onclick=()=>Wire.startChapter(wch);B.append(r);
     }else if(h){
-      const r=el('button','pri','Retry heist');r.onclick=()=>startHeist(h);B.append(r);
+      const r=el('button','pri',h.female?'Retry mission':'Retry heist');r.onclick=()=>startHeist(h);B.append(r);
     }else if(sh){
       const r=el('button','pri','Another Night Shift');r.onclick=startNightShift;B.append(r);
     }else if(spn){
@@ -3371,9 +3709,10 @@ function onWrecked(why){
   });
 }
 
-// ---------- The 10 Oslo Heists
+// ---------- The 10 Oslo Heists (+ 18 tailored female character missions)
 function briefHeist(h){
   if(!st.ready)return;
+  if(isFemalePersona()&&h&&!h.female)h=femaleHeistsFor()[0]||h;
   if(Hubs)return Hubs.briefHeist(h);
   if(!st.playing)G.unplaced=true;
   S.mode='hbrief';G.heist=h;
@@ -3382,21 +3721,62 @@ function briefHeist(h){
 
 function startHeist(h){
   ensurePlaces();
+  if(isFemalePersona()&&h&&!h.female)h=femaleHeistsFor()[0]||h;
   G.launchTok=(G.launchTok||0)+1;G.unplaced=false;stopGpsFollow(true);
   if(He.on)He.stop();if(Fn.on())Fn.stop();
   pl.wait=pl.ride=null;pl.busy=0;document.body.classList.remove('ride','ptp');
   clearPursuit();Wire?.reset();card(null);panel(null);
-  G.heist=h;G.shift=null;G.spaner=null;G.vig=null;G.event=null;G.raid=null;G.omar=null;G.gull=null;G.jump=null;G.hStep=0;G.hT=0;G.hLim=0;G.hPay=heistPayOf(h);G.body=100;G.sayCd=0;G.wasAirOrWater=false;
+  G.heist=h;G.shift=null;G.spaner=null;G.vig=null;G.event=null;G.raid=null;G.omar=null;G.sturla=null;G.ari=null;G.ostli=null;G.gull=null;G.jump=null;G.hStep=0;G.hT=0;G.hLim=0;G.hPay=heistPayOf(h);G.body=100;G.sayCd=0;G.wasAirOrWater=false;
   S.mode='heist';st.hold=false;st.free=null;st.zoom=1;
   enter();
   pl.reset();city.siren=false;city.clear();O.restock();O.noirTeleport=true;
-  // Ensure moody night rain (or fog for Fjord Smuggler)
-  st.light=2;st.wx=h.id==='fjord'?2:1;st.snow=false;O.showLayer?.();
+  // Ensure moody night rain (or fog for Fjord Smuggler / fjord island missions)
+  st.light=2;st.wx=(h.id==='fjord'||h.fkind==='boat')?2:1;st.snow=false;O.showLayer?.();
   armPlayerHooks();
   const prep=mem.talk?.prep||'';
-  if(prep==='muscle'){G.muscleArmor=true;mem.spikes=Math.min(9,(mem.spikes||0)+1);keep()}
-  if(prep==='spoof'&&(mem.persona==='ronja'||mem.talk?.tools?.includes('dazzler')||mem.talk?.topics?.includes('frekvens49')||(mem.rpg?.arch==='hacker'&&(mem.rpg?.signal||0)>=30))){
+  if(prep==='muscle'&&!h.female){G.muscleArmor=true;mem.spikes=Math.min(9,(mem.spikes||0)+1);keep()}
+  if(prep==='cover'&&h.female){G.coverPrep=true;mem.smoke=Math.min(9,(mem.smoke||0)+1);keep()}
+  if(prep==='spoof'&&(h.female||mem.persona==='ronja'||mem.talk?.tools?.includes('dazzler')||mem.talk?.topics?.includes('frekvens49')||(mem.rpg?.arch==='hacker'&&(mem.rpg?.signal||0)>=30))){
     G.spoofPending=true;G.smokeT=14;gainSkill('signal',2);
+  }
+
+  if(h.female){
+    G.hLim=h.lim||240;
+    const gc=pickedGarageCar()||PERSONAS.find(p=>p.id===h.persona)?.car||mem.garage?.[0]||STARTER_CAR;
+    if(h.fkind==='stops'){
+      const s=snapRoad(h.start[0],h.start[1],150),car=spawnFromSpec(gc);
+      if(h.noHeat)car.dark=true;
+      Object.assign(pl,{x:s.x,y:s.y,z:0,a:s.a,vx:0,vy:0,om:0,jump:true,puff:1,car});
+      city.siren=false;
+      G.targets=h.pts.map(pt=>{const q=pt.needTun?{x:pt.x,y:pt.y}:snapRoad(pt.x,pt.y,150);return{...pt,x:q.x,y:q.y}});
+      G.fPeil=0;G.fWarnT=0;
+      setRadio(h.sub,true);
+    }else if(h.fkind==='tail'){
+      const s=snapRoad(h.start[0],h.start[1],150),fq=snapRoad(h.foeStart[0],h.foeStart[1],150),dq=snapRoad(h.drop[0],h.drop[1],150);
+      const car=spawnFromSpec(gc);car.dark=true;
+      Object.assign(pl,{x:s.x,y:s.y,z:0,a:Math.atan2(fq.y-s.y,fq.x-s.x),vx:0,vy:0,om:0,jump:true,puff:1,car});
+      city.siren=false;
+      const wps=h.wps.map(p=>snapRoad(p[0],p[1],180));
+      G.fFoe={x:fq.x,y:fq.y,z:0,a:fq.a,vx:Math.cos(fq.a)*10,vy:Math.sin(fq.a)*10,v:10,om:0,br:0,roll:0,pitch:0,tun:false,ty:0,c:(h.foeCol||[.10,.12,.18]).slice(),hp:100,maxHp:100,topV:h.foeV||13.5,wps,wi:0,rt:null,ri:0,rtT:.05};
+      G.fIntel=0;G.fSpook=0;G.fWarnT=0;
+      G.targets=[{x:dq.x,y:dq.y,n:h.drop[2],r:22}];
+      setRadio(h.sub,true);
+    }else if(h.fkind==='transit'){
+      const s=snapRoad(h.start[0],h.start[1],120),dq=snapRoad(h.drop[0],h.drop[1],150);
+      pl.place(s.x,s.y);pl.jump=true;
+      G.metroOrigin={x:s.x,y:s.y};G.rodeTransit=false;
+      G.targets=[{x:h.station[0],y:h.station[1],n:h.station[2],r:26},{x:dq.x,y:dq.y,n:h.drop[2],r:22}];
+      if(!h.noHeat)addHeat(h.stars||2,h.n+' — spotters alerted!',h.stars||2);
+      else setRadio(h.sub,true);
+    }else if(h.fkind==='boat'){
+      Fn.resetBoats?.();
+      if(!Fn.boardBoat?.(h.boatId||'ab1')){pl.place(h.start[0],h.start[1]);pl.jump=true;G.autoBoat=true}else{pl.jump=true;G.autoBoat=false}
+      G.targets=h.crates.map(c=>({...c,done:false}));
+      G.fjordDrop={...h.fjordDrop};
+      if(!h.noHeat)addHeat(Math.max(2,(h.stars||3)-1),h.n+' — Harbour Police patrol active!',Math.max(2,(h.stars||3)-1));
+      else setRadio(h.sub,true);
+    }
+    return;
   }
 
   if(h.id==='munch'){
@@ -3530,7 +3910,114 @@ function stepHeist(dt){
   const h=G.heist;if(!h)return;
   if(G.sayCd>0)G.sayCd-=dt;
   G.hT+=dt;
-  if(G.hLim>0&&G.hT>=G.hLim){onWrecked('The crew ran out of time before extraction');return}
+  if(G.hLim>0&&G.hT>=G.hLim){onWrecked(h.female?'Time ran out before the mission was completed':'The crew ran out of time before extraction');return}
+
+  if(h.female){
+    if(h.noHeat&&G.stars>0)dropHeat();
+    if(G.fWarnT>0)G.fWarnT-=dt;
+    if(h.fkind==='stops'){
+      if(h.peil){
+        const sp=hyp(pl.vx,pl.vy);
+        if(sp<7&&!pl.tun)G.fPeil=Math.min(100,(G.fPeil||0)+dt*(sp<2?17:10)*(pl.car?.dark?.8:1));
+        else G.fPeil=Math.max(0,(G.fPeil||0)-dt*(pl.tun?28:18));
+        if(G.fPeil>=72&&G.fWarnT<=0){G.fWarnT=2.5;say(tr('IMSI scanner locking onto your signal — keep moving!'),2200)}
+        if(G.fPeil>=100){onWrecked('Signal triangulated — source cover blown');return}
+      }
+      const g=G.targets[G.hStep];if(!g)return;
+      const d=hyp(g.x-pl.x,g.y-pl.y),isLast=G.hStep===G.targets.length-1;
+      if(g.needTun){
+        if(pl.tun&&(d<(g.r||42)||(G.hT>4&&d<180))){
+          G.hStep++;G.fPeil=0;
+          if(typeof Sound!=='undefined')Sound.safe?.();
+          if(!h.noHeat&&(g.stars||0)>0)addHeat(1,g.msg||g.n,g.stars);
+          say(tr(g.msg||(g.n+' ✓')),2800);
+        }
+      }else if(!pl.tun&&!pl.ride&&d<(g.r||24)&&hyp(pl.vx,pl.vy)<(isLast?6.5:10)){
+        if(!pl.car||light(pl.car)){sayOnce(tr('Stay in a car for this run!'));return}
+        if(isLast){
+          if(g.needClearLos&&!h.noHeat&&G.los&&G.cops.some(c=>hyp(c.x-pl.x,c.y-pl.y)<60)){
+            sayOnce(tr('Too hot! Shake the patrol car right behind you first'),2400);return;
+          }
+          finishHeist();return;
+        }
+        G.hStep++;G.fPeil=Math.max(0,(G.fPeil||0)-45);
+        if(typeof Sound!=='undefined')Sound.safe?.();
+        if(!h.noHeat&&(g.stars||0)>0)addHeat(1,g.msg||g.n,g.stars);
+        say(tr(g.msg||(g.n+' ✓')),2800);
+      }
+    }else if(h.fkind==='tail'){
+      if(G.hStep===0&&G.fFoe){
+        const F=G.fFoe,intelBoost=(mem.choices?.brage_psy==='eriksen'?1.25:1)*(mem.persona==='kari'||mem.persona==='ronja'||mem.persona==='vibeke'?1.15:1);
+        stepAICar(F,dt);
+        const d=hyp(F.x-pl.x,F.y-pl.y),lit=!!(pl.car&&!light(pl.car)&&!pl.car.dark);
+        if(pl.car&&!light(pl.car)&&!!pl.tun===!!F.tun&&d<9.2){
+          const me={x:pl.x,y:pl.y,a:pl.a,vx:pl.vx,vy:pl.vy,om:pl.om,ty:pl.car.ty};
+          if(touch2(me,F)){onWrecked('You struck the target car and blew your discreet cover');return}
+        }
+        if(d>560){onWrecked('The target car vanished in Oslo traffic');return}
+        if(pl.ride||!!pl.tun!==!!F.tun||!pl.car||light(pl.car)){
+          if(d<=240&&G.fWarnT<=0){G.fWarnT=2.4;say(tr('Get back in a car with headlights OFF (L) to shadow the target!'),2400)}
+        }else if(d>=20&&d<=240&&!lit){
+          G.fIntel=Math.min(100,(G.fIntel||0)+dt*21*intelBoost);
+          G.fSpook=Math.max(0,(G.fSpook||0)-dt*14);
+        }else if(d<20||d<85&&lit){
+          G.fSpook=Math.min(100,(G.fSpook||0)+dt*(lit?26:17)*(isMetacog()?.75:1));
+          if(G.fWarnT<=0){G.fWarnT=2.2;say(tr(lit?'Kill headlights (L) — the driver sees your beams!':'Too close — hold back so you do not spook the driver!'),2000)}
+          if(G.fSpook>=100){onWrecked('Cover blown — the target spotted your tail');return}
+        }else if(d<=240){
+          G.fIntel=Math.min(100,(G.fIntel||0)+dt*8*intelBoost);
+        }
+        if(G.fIntel>=100){
+          G.hStep=1;G.fFoe=null;
+          if(typeof Sound!=='undefined')Sound.safe?.();
+          if(!h.noHeat&&(h.dropStars||0)>0)addHeat(h.dropStars,h.n+' — security detail alerted!',h.dropStars);
+          say(tr('100% documented! Deliver straight to')+' '+tr(G.targets[0].n)+'!',3200);
+        }
+      }else{
+        const g=G.targets[0];
+        if(g&&!pl.tun&&!pl.ride&&hyp(g.x-pl.x,g.y-pl.y)<(g.r||22)&&hyp(pl.vx,pl.vy)<6.5){
+          if(!h.noHeat&&G.los&&G.cops.some(c=>hyp(c.x-pl.x,c.y-pl.y)<55)){
+            sayOnce(tr('Too hot! Shake the patrol car right behind you first'));
+          }else finishHeist();
+        }
+      }
+    }else if(h.fkind==='transit'){
+      if(G.hStep===0){
+        if(pl.ride)G.rodeTransit=true;else if(pl.car)G.rodeTransit=false;
+        if(G.rodeTransit&&G.metroOrigin&&hyp(pl.x-G.metroOrigin.x,pl.y-G.metroOrigin.y)>=750){
+          G.hStep=1;
+          if(typeof Sound!=='undefined')Sound.safe?.();
+          setRadio('Clear of the station spotters — deliver the package clean!',true);
+          say(tr('Clear of Sentrum spotters! Step off at the next stop and deliver to')+' '+tr(G.targets[1].n)+'!',3400);
+        }
+      }else{
+        const g=G.targets[1];
+        if(g&&!pl.ride&&!pl.tun&&hyp(g.x-pl.x,g.y-pl.y)<(g.r||22)&&hyp(pl.vx,pl.vy)<6.5){
+          if(!h.noHeat&&G.los&&G.cops.some(c=>hyp(c.x-pl.x,c.y-pl.y)<55)){
+            sayOnce(tr('Too hot! Shake the patrol car right behind you first'));
+          }else finishHeist();
+        }
+      }
+    }else if(h.fkind==='boat'){
+      if(G.autoBoat){G.autoBoat=false;Fn.use()}
+      const rem=G.targets.filter(t=>!t.done);
+      if(rem.length){
+        for(const t of rem){
+          if(hyp(t.x-pl.x,t.y-pl.y)<t.r){
+            t.done=true;if(typeof Sound!=='undefined')Sound.plop?.();
+            const left=G.targets.filter(x=>!x.done).length;
+            if(!left){
+              if(!h.noHeat)addHeat(1,h.n+' — heading back toward Aker Brygge!',h.stars||3);
+              say(tr('All three secured! Glide back into')+' '+tr(G.fjordDrop.n)+'!',3200);
+            }else say(tr(t.n)+' ✓ ('+(3-left)+'/3)',2400);
+          }
+        }
+      }else if(G.fjordDrop&&hyp(G.fjordDrop.x-pl.x,G.fjordDrop.y-pl.y)<G.fjordDrop.r){
+        finishHeist();
+      }
+    }
+    return;
+  }
 
   if(h.id==='munch'){
     const g=G.targets[0],d=hyp(g.x-pl.x,g.y-pl.y);
@@ -3737,18 +4224,19 @@ function finishHeist(){
   const h=G.heist;if(!h)return;
   if(typeof Sound!=='undefined')Sound.noirWin?.();
   const endCar=He.on?'Getaway Helicopter':Fn.on()?'Speedboat':pl.car?.gName||(pl.car?.label?pl.car.label[0].toUpperCase()+pl.car.label.slice(1):'')||(pickedGarageCar()?.n)||'Night Coupé';
-  G.wasAirOrWater=!!(He.on||Fn.on()||h.id==='airlift'||h.id==='fjord');
+  G.wasAirOrWater=!!(He.on||Fn.on()||h.id==='airlift'||h.id==='fjord'||h.fkind==='boat');
   if(He.on)He.stop();if(Fn.on())Fn.stop();
   const t=Math.round(G.hT),pay=G.hPay,prev=mem.heists[h.id];
   const best=!prev||t<prev.t;
   mem.cash=(mem.cash||0)+pay;
   mem.heists[h.id]={t:best?t:prev.t,pay:Math.max(pay,prev?.pay||0)};
   gainSkill('drive',2.5);if(mem.talk?.prep==='silent')gainSkill('stealth',2.5);
+  if(h.female){gainSkill(h.fkind==='tail'?'stealth':h.fkind==='stops'&&h.peil?'signal':'street',3);if(h.noHeat)addHonor(4)}
   let unlocked='';
   if(TROPHY_CARS[h.id]&&!(mem.garage||[]).some(x=>x.kind===TROPHY_CARS[h.id].kind)){
     stashSpec(TROPHY_CARS[h.id]);unlocked=TROPHY_CARS[h.id].n;
   }
-  const story={paper:h.stars>=5?'vg':'aften',head:tr(h.n).toUpperCase(),sub:tr(h.sub),headKey:h.n,subKey:h.sub,pay,stars:h.stars,time:fmt(t),area:streetNear(pl.x,pl.y),car:endCar,mode:'Oslo Heist'};
+  const story={paper:h.stars>=5?'vg':'aften',head:tr(h.n).toUpperCase(),sub:tr(h.sub),headKey:h.n,subKey:h.sub,pay,stars:h.stars,time:fmt(t),area:streetNear(pl.x,pl.y),car:endCar,mode:h.female?'Oslo Mission':'Oslo Heist'};
   mem.lastStory=story;
   keep();
   clearPursuit();S.mode='hdone';st.hold=true;
@@ -3758,7 +4246,7 @@ function finishHeist(){
     const t0=performance.now();
     card(c=>{
       c.append(
-        el('p','over','Heist Cleared · Oslo Noir'),
+        el('p','over',h.female?'Mission Cleared · Oslo Noir':'Heist Cleared · Oslo Noir'),
         el('h2','',kr(pay)),
         el('p','',h.n+' completed in '+fmt(t)+(best&&prev?' — new personal best!':'.')),
         ...(unlocked?[el('p','ask','Unlocked in Safehouse Garage: '+unlocked)]:[]),
@@ -3780,6 +4268,13 @@ const CONTACTS=[
   ['Watchmaker after a late vault job',32000,3],
   ['Lookout stranded near patrol route',18000,2],
   ['Diamond cutter needing clean transit',36000,4]];
+const FEMALE_CONTACTS=[
+  ['Ministry whistleblower with sealed memos',24000,2],
+  ['Grünerløkka dancer late for final rehearsal',18000,1],
+  ['Art curator with signed provenance folder',28000,2],
+  ['Protected docklands witness needing clean ride',32000,2],
+  ['Debut novelist dodging tabloid photographers',20000,1],
+  ['Maritime auditor carrying offshore ledgers',34000,3]];
 
 function startNightShift(){
   if(!st.ready)return;ensurePlaces();
@@ -3809,7 +4304,7 @@ function startNightShift(){
 if($('bShift'))$('bShift').onclick=startNightShift;
 
 function nextShiftJob(A,x,y){
-  const item=CONTACTS[Math.random()*CONTACTS.length|0];
+  const pool=isFemalePersona()?FEMALE_CONTACTS:CONTACTS,item=pool[Math.random()*pool.length|0];
   let pick=null,drop=null;
   if(A&&A.length){
     for(let i=0;i<35;i++){const p=A[Math.random()*A.length|0],d=hyp(p.x-x,p.y-y);if(d>380&&d<1900){const qp=snapRoad(p.x,p.y,140);if(qp.e){pick={x:qp.x,y:qp.y,n:p.st+' '+p.nr};break}}}
@@ -4063,7 +4558,7 @@ const canTransit=()=>{
   if(yousefLocked())return false;
   if(He.on||Fn.on()||G.jump||pl.down||pl.wet)return false;
   if(S.mode==='vig'||S.mode==='spaner'||S.mode==='shift')return false;
-  if(S.mode==='heist')return G.heist?.id==='metro';
+  if(S.mode==='heist')return G.heist?.id==='metro'||G.heist?.fkind==='transit';
   if(S.mode==='wire')return Wire?.activeChapter()?.kind==='transit';
   return true;
 };
@@ -4129,7 +4624,26 @@ function activeGoals(){
   const L=[];
   if(S.mode==='heist'&&G.heist){
     const h=G.heist;
-    if(h.id==='munch'&&G.targets[0])L.push({...G.targets[0],col:'#f5b82e',lbl:G.targets[0].n});
+    if(h.female){
+      if(h.fkind==='stops'&&G.targets[G.hStep]){
+        const g=G.targets[G.hStep],isLast=G.hStep===G.targets.length-1,sfx=h.peil?` · IMSI ${Math.round(G.fPeil||0)}%`:'';
+        L.push({x:g.x,y:g.y,col:isLast?'#f5b82e':'#38b6ff',lbl:tr(g.n)+sfx});
+      }else if(h.fkind==='tail'){
+        if(G.hStep===0&&G.fFoe)L.push({x:G.fFoe.x,y:G.fFoe.y,col:'#38b6ff',lbl:`${tr('Discreet Tail · Lights OFF')} (${Math.round(G.fIntel||0)}%)`});
+        else if(G.targets[0])L.push({x:G.targets[0].x,y:G.targets[0].y,col:'#f5b82e',lbl:G.targets[0].n});
+      }else if(h.fkind==='transit'){
+        if(G.hStep===0){
+          const left=G.metroOrigin?Math.max(0,750-hyp(pl.x-G.metroOrigin.x,pl.y-G.metroOrigin.y)):750;
+          if(pl.ride&&G.targets[1])L.push({x:G.targets[1].x,y:G.targets[1].y,col:'#38b6ff',lbl:`Ride transit (${km(left)})`});
+          else if(G.targets[0])L.push({x:G.targets[0].x,y:G.targets[0].y,col:'#38b6ff',lbl:G.targets[0].n});
+        }else if(G.targets[1])L.push({x:G.targets[1].x,y:G.targets[1].y,col:'#f5b82e',lbl:G.targets[1].n});
+      }else if(h.fkind==='boat'){
+        const rem=G.targets.filter(t=>!t.done);
+        if(rem.length)for(const t of rem)L.push({x:t.x,y:t.y,col:'#38b6ff',lbl:t.n});
+        else if(G.fjordDrop)L.push({...G.fjordDrop,col:'#f5b82e',lbl:G.fjordDrop.n});
+      }
+    }
+    else if(h.id==='munch'&&G.targets[0])L.push({...G.targets[0],col:'#f5b82e',lbl:G.targets[0].n});
     else if(h.id==='repo'){
       const cur=G.targets.find(t=>!t.done&&pl.car?.noirId===t.id);
       if(cur)L.push({x:cur.drop.x,y:cur.drop.y,col:'#f5b82e',lbl:'Sørenga Dock'});
@@ -4206,6 +4720,9 @@ function activeGoals(){
     const g=G.ostli.goal,R=G.ostli.rival;
     L.push({x:g.x,y:g.y,col:'#fde047',lbl:`Scoop Duel: Beat Aslak Nore (${km(hyp(R.x-g.x,R.y-g.y))})`});
     L.push({x:R.x,y:R.y,col:'#a3e635',lbl:'Aslak Nore · Rederhaugen 4x4'});
+  }else if(S.mode==='free'&&G.event?.kind==='fmission'){
+    const p=G.event.pts?.[G.event.stage||0];
+    if(p)L.push({x:p.x,y:p.y,col:G.event.stage?'#f5b82e':'#38b6ff',lbl:G.event.stepLbl||G.event.lbl});
   }else if(S.mode==='free'&&G.event?.foe){
     const F=G.event.foe;
     L.push({x:F.x,y:F.y,col:'#f5b82e',lbl:G.event.lbl});
@@ -4418,8 +4935,8 @@ hooks.frame=({add,who,beams,li,see,cx,cy,dt})=>{
     if(hyp(os.x-pl.x,os.y-pl.y)<180)tag('ostli_fn','Kjetil Østli · '+kr(os.pay),os.x,os.y,2.6,'fin','#fde047');
   }
 
-  // Vigilante / Project Cross suspect vehicle, Free Night dynamic event / extortion raid vehicle, KingSkurkOne, Sturla, Ari & Aslak Nore rival vehicles
-  for(const[on,F,cr,cg,cb]of[[S.mode==='vig',G.vig?.foe,1.25,.18,.14],[S.mode==='spaner',G.spaner?.foe,G.spaner?.phase==='bust'?1.28:.24,G.spaner?.phase==='bust'?.20:.76,G.spaner?.phase==='bust'?.14:1.30],[S.mode==='free',G.raid?.foe,1.32,.16,.14],[S.mode==='free',G.event?.foe,1.15,.78,.14],[S.mode==='free',G.omar?.foe,G.omar?.state==='vendetta'?1.35:.22,G.omar?.state==='vendetta'?.14:1.15,.14],[S.mode==='free',G.sturla?.foe,1.18,.62,.14],[S.mode==='free',G.ari?.foe,1.08,.36,1.18],[S.mode==='free',G.ostli?.rival,.72,1.15,.26]]){
+  // Vigilante / Project Cross / female tail vehicle, Free Night dynamic event / extortion raid vehicle, KingSkurkOne, Sturla, Ari & Aslak Nore rival vehicles
+  for(const[on,F,cr,cg,cb]of[[S.mode==='vig',G.vig?.foe,1.25,.18,.14],[S.mode==='spaner',G.spaner?.foe,G.spaner?.phase==='bust'?1.28:.24,G.spaner?.phase==='bust'?.20:.76,G.spaner?.phase==='bust'?.14:1.30],[S.mode==='heist',G.fFoe,.24,.76,1.25],[S.mode==='free',G.raid?.foe,1.32,.16,.14],[S.mode==='free',G.event?.foe,1.15,.78,.14],[S.mode==='free',G.omar?.foe,G.omar?.state==='vendetta'?1.35:.22,G.omar?.state==='vendetta'?.14:1.15,.14],[S.mode==='free',G.sturla?.foe,1.18,.62,.14],[S.mode==='free',G.ari?.foe,1.08,.36,1.18],[S.mode==='free',G.ostli?.rival,.72,1.15,.26]]){
     if(on&&F&&!!F.tun===!!pl.tun&&see(F.x,F.y)){
       add(F.ty,F.x,F.y,F.z,F.a,F.c,F.br,F.roll,F.pitch);
       beams(F.x,F.y,F.a,F.ty,F.br);
@@ -4453,8 +4970,8 @@ hooks.frame=({add,who,beams,li,see,cx,cy,dt})=>{
     li.push(G.yacht.x-cx,G.yacht.y-cy,22,0,1.4,.95,.28,0);
   }
 
-  // Fjord Smuggler floating flare crates
-  if(S.mode==='heist'&&G.heist?.id==='fjord'&&!pl.tun){
+  // Fjord Smuggler & female fjord mission floating crates / cylinders
+  if(S.mode==='heist'&&(G.heist?.id==='fjord'||G.heist?.fkind==='boat')&&!pl.tun){
     for(const t of G.targets)if(!t.done&&see(t.x,t.y)){
       add(12,t.x,t.y,.75+Math.sin(S.t*3)*.14,S.t,[.98,.25,.12],0,0,0,0,0);
       li.push(t.x-cx,t.y-cy,18,0,1.6,.35,.12,0);
@@ -4680,7 +5197,7 @@ hooks.hud=()=>{
     if(G.bust>.02)ab.firstChild.style.width=Math.min(100,Math.round(G.bust*100))+'%';
   }
   if(gear){
-    const inPol=isPoliceRide(pl.car),pPow=S.mode==='free'&&!inPol&&hasPersonaPower(),showL=(mem.lawyer||0)>0&&G.stars>0;
+    const inPol=!isFemalePersona()&&isPoliceRide(pl.car),pPow=S.mode==='free'&&!inPol&&hasPersonaPower(),showL=(mem.lawyer||0)>0&&G.stars>0;
     const showG=st.playing&&!st.hold&&!He.on&&!pl.ride&&!pl.down&&!pl.wet&&(hasCar||onBoat||pPow||showL);
     gear.classList.toggle('on',showG);
     if(showG){
@@ -4787,7 +5304,7 @@ hooks.hud=()=>{
 // ---------- minimap & full city map overlays (Oslo locations, workshops, fronts, cops, helicopter cone, briefcases, ramps & goals)
 function pin(c,x,y,txt,bg){
   c.save();c.fillStyle=bg;c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.arc(x,y,10,0,7);c.fill();c.stroke();
-  c.fillStyle=bg==='#f5b82e'||bg==='#e8b23a'||bg==='#fde047'||bg==='#a3e635'||bg==='#cbd5e1'||bg==='#e2e8f0'||bg==='#4ade80'||bg==='#38bdf8'||bg==='#00f0ff'?'#0b0f17':'#fff';
+  c.fillStyle=bg==='#f5b82e'||bg==='#e8b23a'||bg==='#fde047'||bg==='#fbbf24'||bg==='#f9a8d4'||bg==='#34d399'||bg==='#2dd4bf'||bg==='#a3e635'||bg==='#cbd5e1'||bg==='#e2e8f0'||bg==='#4ade80'||bg==='#38bdf8'||bg==='#00f0ff'?'#0b0f17':'#fff';
   c.font='900 12px Overpass,sans-serif';c.textAlign='center';c.textBaseline='middle';
   c.translate(x,y);c.rotate(-(c._rot||0));c.fillText(txt,0,1);c.restore();
 }
@@ -4905,7 +5422,7 @@ hooks.map=(c,X,Y,s,used)=>{
   // Legend in bottom-left above #credit
   const K=[
     ['#e8b23a',tr('Line 0, Wire Board & Press (0/T/P)')],
-    ['#cbd5e1',tr('Oslo Heists & Night Shift (B/N)')],
+    [isFemalePersona()?'#f9a8d4':'#cbd5e1',tr(isFemalePersona()?'Character Missions & Night Shift (!/N)':'Oslo Heists & Night Shift (B/N)')],
     ['#22c55e',tr('Oslo Fronts & Briefcases ($)')],
     ['#1b6ec2',tr('Workshop, Gear & Garage (W)')]];
   const sm=innerWidth<420||innerHeight<460,lh=sm?17:22,bh=K.length*lh+(sm?10:14);
@@ -4924,5 +5441,5 @@ if(!own&&!self.OSLO_APP&&isSecureContext&&'serviceWorker'in navigator){const arm
 r.active?.postMessage({ver,keep:[location.href,wu,tu,hu,...performance.getEntriesByType('resource').map(e=>e.name)]})}).catch(()=>{})};setTimeout(arm,800)}}
 renderDossier();
 self.OSLO_RACE={Fn,He,S,G,mem,keep,toMenu};
-self.OSLO_NOIR_API={G,S,mem,corner:id=>CORNERS[PERSONAS.find(p=>p.id===id).corner],PERSONAS,OSLO_ZONES,HEISTS,PAINTS,SLIPS,FRONTS_RAW,FRONTS:()=>FRONTS,DISTRICTS,NOIR_CHOICES,HUBS:getWorldHubs,CASES:()=>CASES,RAMPS:()=>RAMPS,SKR,KS1,ARI,wire:Wire,ensureWire,talk:Talk,ensureTalk,hubs:Hubs,ensureHubs,selectPersona,resolveOsloZone,matchPersona,openPersonaMatcher,triggerPersonaAction,triggerOmarWhistle,hasVisitedSturla,noteSturlaVisit,claimSturlaDoorDeal,buildSturlaDoorStory,startSturlaDoorRun,openSturlaDoorCard,spawnSturlaDoor,nearSturlaDoor,openGullkronikkCard,startGullkronikkRun,openRonjaDjCard,startRonjaDjRun,openVibekeTapeCard,startVibekeTapeRun,chooseRonjaCareer,buildRonjaCareerBox,ronjaColumnYield,ronjaDjYield,hannahFameYield,babyDanceYield,triggerHannahMdmaRush,vibekePressYield,EUP_Q,isEupCar,chargeYousefEup,chooseYousefGig,buildYousefGigBox,yousefNffYield,openTalkWith,openNightGuildHub,openLitteraturhusetHub,openPlazaHub,openKulturprofilHub,isMetacog,gainSkill,addHonor,isPaladin,checkPaladin,quashHalfHeat,viceOn,toggleViceMode,setTempVice,makeNoirChoice,districtAt,distHeatOf,isHotDistrict,addDistrictHeat,quashDistrictHeat,frontPrice,lawyerPrice,heistPayOf,spawnFrontRaid,gpsToMetres,insideOsloGrid,toggleGpsFollow,stopGpsFollow,setGpsFollowCoords,shareNoirHash,applyNoirHash,renderNoirSceneCanvas,startFreeNight,startAtCoords,startAtGps,backToStreet,nightTaxiTo,openGronlandHub,openDossierCard,openAkersgataHub,openTinghusetHub,openNightShiftHub,openFrontCard,openMapPinCard,startHeist,briefHeist,startNightShift,startSpanerShift,buyFront,callLawyer,openFrontPage,renderFrontPageCanvas,addHeat,spawnCop,deploySpike,deploySmoke,setRadio,syncSkravle,toggleFm,nextSkravle,openSkravleList,tuneSkravleMatch,nextKs1,openKs1List,nextAri,openAriList,tuneAri,toggleLights,triggerTurbo,toggleVigilante,spawnNightEvent,spawnOmar,spawnSturla,spawnAri,spawnOstli,openWorkshop,stashCar,stashSpec,canTransit,openStops,toMenu};
+self.OSLO_NOIR_API={G,S,mem,corner:id=>CORNERS[PERSONAS.find(p=>p.id===id).corner],PERSONAS,OSLO_ZONES,HEISTS,FEMALE_HEISTS,isFemalePersona,femaleHeistsFor,activeHeists,PAINTS,SLIPS,FRONTS_RAW,FRONTS:()=>FRONTS,DISTRICTS,NOIR_CHOICES,HUBS:getWorldHubs,CASES:()=>CASES,RAMPS:()=>RAMPS,SKR,KS1,ARI,wire:Wire,ensureWire,talk:Talk,ensureTalk,hubs:Hubs,ensureHubs,selectPersona,resolveOsloZone,matchPersona,openPersonaMatcher,triggerPersonaAction,triggerOmarWhistle,hasVisitedSturla,noteSturlaVisit,claimSturlaDoorDeal,buildSturlaDoorStory,startSturlaDoorRun,openSturlaDoorCard,spawnSturlaDoor,nearSturlaDoor,openGullkronikkCard,startGullkronikkRun,openRonjaDjCard,startRonjaDjRun,openVibekeTapeCard,startVibekeTapeRun,chooseRonjaCareer,buildRonjaCareerBox,ronjaColumnYield,ronjaDjYield,hannahFameYield,babyDanceYield,triggerHannahMdmaRush,vibekePressYield,EUP_Q,isEupCar,chargeYousefEup,chooseYousefGig,buildYousefGigBox,yousefNffYield,openTalkWith,openNightGuildHub,openLitteraturhusetHub,openPlazaHub,openKulturprofilHub,isMetacog,gainSkill,addHonor,isPaladin,checkPaladin,quashHalfHeat,viceOn,toggleViceMode,setTempVice,makeNoirChoice,districtAt,distHeatOf,isHotDistrict,addDistrictHeat,quashDistrictHeat,frontPrice,lawyerPrice,heistPayOf,spawnFrontRaid,gpsToMetres,insideOsloGrid,toggleGpsFollow,stopGpsFollow,setGpsFollowCoords,shareNoirHash,applyNoirHash,renderNoirSceneCanvas,startFreeNight,startAtCoords,startAtGps,backToStreet,nightTaxiTo,openGronlandHub,openDossierCard,openAkersgataHub,openTinghusetHub,openNightShiftHub,openFrontCard,openMapPinCard,startHeist,briefHeist,startNightShift,startSpanerShift,buyFront,callLawyer,openFrontPage,renderFrontPageCanvas,addHeat,spawnCop,deploySpike,deploySmoke,setRadio,syncSkravle,toggleFm,nextSkravle,openSkravleList,tuneSkravleMatch,nextKs1,openKs1List,nextAri,openAriList,tuneAri,toggleLights,triggerTurbo,toggleVigilante,spawnNightEvent,spawnOmar,spawnSturla,spawnAri,spawnOstli,openWorkshop,stashCar,stashSpec,canTransit,openStops,toMenu};
 }

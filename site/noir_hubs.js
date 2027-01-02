@@ -3,7 +3,7 @@
 // Loaded on demand so initial Oslo Noir startup parses ~100 KB less JavaScript on mobile.
 
 function NoirHubs(C){
-const{O,st,city,pl,world,say,He,Fn,S,G,mem,PERSONAS,OSLO_ZONES,DISTRICTS,HEISTS,PAINTS,SKR,SPAWN_RAW,STARTER_CAR,CASES_RAW,RAMPS_RAW,keep,el,$,tr,fmt,km,kr,card,panel,enter,btnFocus,isObj,numOr,resolveOsloZone,matchPersona,selectPersona,curPersona,gpsToMetres,insideOsloGrid,streetNear,snapRoad,startFreeNight,backToStreet,plotGpsTo,nightTaxiTo,shareNoirHash,stopGpsFollow,clearPursuit,dropHeat,setRadio,openTalkWith,ensurePlaces,ensureTalk,ensureWire,hasVisitedSturla,ensureSturlaDoorState,noteSturlaVisit,claimSturlaDoorDeal,buildSturlaDoorStory,startSturlaDoorRun,spawnSturlaDoor,startGullkronikkRun,startRonjaDjRun,startVibekeTapeRun,startNightShift,startSpanerShift,startHeist,ronjaOpEdPrinted,ronjaColumnYield,ronjaDjYield,hannahFameYield,babyDanceYield,vibekePressYield,yousefNffYield,chargeYousefEup,isEupCar,spawnYousefEup,buildYousefGigBox,buildRonjaCareerBox,buildChoiceBox,buildDistrictGrid,isMetacog,viceOn,toggleViceMode,distHeatOf,isHotDistrict,quashDistrictHeat,hasFront,frontPrice,frontIncOf,frontYield,buyFront,shopFreeByFront,lawyerPrice,heistPayOf,isPoliceRide,carSpec,pickedGarageCar,stashCar,syncGarageCar,spawnFromSpec,syncSkravle,updateFmUi,loadSkravle,loadKs1,loadAri,ensureSkrAudio,ensureKs1Audio,ensureAriAudio,playSkravle,playKs1,playAri}=C;
+const{O,st,city,pl,world,say,He,Fn,S,G,mem,PERSONAS,OSLO_ZONES,DISTRICTS,HEISTS,FEMALE_HEISTS,isFemalePersona,femaleHeistsFor,activeHeists,PAINTS,SKR,SPAWN_RAW,STARTER_CAR,CASES_RAW,RAMPS_RAW,keep,el,$,tr,fmt,km,kr,card,panel,enter,btnFocus,isObj,numOr,resolveOsloZone,matchPersona,selectPersona,curPersona,gpsToMetres,insideOsloGrid,streetNear,snapRoad,startFreeNight,backToStreet,plotGpsTo,nightTaxiTo,shareNoirHash,stopGpsFollow,clearPursuit,dropHeat,setRadio,openTalkWith,ensurePlaces,ensureTalk,ensureWire,hasVisitedSturla,ensureSturlaDoorState,noteSturlaVisit,claimSturlaDoorDeal,buildSturlaDoorStory,startSturlaDoorRun,spawnSturlaDoor,startGullkronikkRun,startRonjaDjRun,startVibekeTapeRun,startNightShift,startSpanerShift,startHeist,ronjaOpEdPrinted,ronjaColumnYield,ronjaDjYield,hannahFameYield,babyDanceYield,vibekePressYield,yousefNffYield,chargeYousefEup,isEupCar,spawnYousefEup,buildYousefGigBox,buildRonjaCareerBox,buildChoiceBox,buildDistrictGrid,isMetacog,viceOn,toggleViceMode,distHeatOf,isHotDistrict,quashDistrictHeat,hasFront,frontPrice,frontIncOf,frontYield,buyFront,shopFreeByFront,lawyerPrice,heistPayOf,isPoliceRide,carSpec,pickedGarageCar,stashCar,syncGarageCar,spawnFromSpec,syncSkravle,updateFmUi,loadSkravle,loadKs1,loadAri,ensureSkrAudio,ensureKs1Audio,ensureAriAudio,playSkravle,playKs1,playAri}=C;
 const hyp=Math.hypot,clamp=(v,a,b)=>v<a?a:v>b?b:v,light=c=>c.ty>=8;
 
 function openPersonaMatcher(fromStart=false,onBack=null){
@@ -415,7 +415,7 @@ function openRonjaDjCard(){
     const B=el('div','btns'),
       go=el('button','pri'),
       cl=el('button','sec','Back to the street');
-    go.append(el('kbd','','Enter'),el('span','','Spin 02:30 VIP Set (Intercept Guestlist Courier)'));
+    go.append(el('kbd','','Enter'),el('span','','Spin 02:30 VIP Set (Retrieve Guestlist USB)'));
     go.onclick=()=>startRonjaDjRun();
     cl.onclick=closeIt;
     B.append(go,cl);c.append(B);
@@ -437,12 +437,12 @@ function openVibekeTapeCard(){
       renderNoirSceneCanvas('akersgata'),
       el('p','over','Akersgata 55 · 5th Floor Chief Editor’s Office · 04:32 AM'),
       el('h2','','The Sealed Bhatti PST Wiretap · Cover-Up'),
-      el('p','ask','−12 Honor · +6 Streetwise · +4 Stealth · −25% All-Oslo District Heat & +148 000 kr Tape Intercept'),
-      el('p','rules','Years before you took the Chief Editor’s chair in Akersgata 55, a PST wiretap on Arfan Bhatti recorded your voice after midnight. You told the board it was deep-cover source work — and tonight Deputy Chief Aslak Henlegg pulled the unredacted cassette to blackmail Akersgata off Fjordvask. Take the Akersgata Press GT and ram Henlegg’s courier before that tape reaches a rival desk!'));
+      el('p','ask','−12 Honor · +6 Streetwise · +4 Stealth · −25% All-Oslo District Heat & +148 000 kr Cassette Drop'),
+      el('p','rules','Years before you took the Chief Editor’s chair in Akersgata 55, a PST wiretap on Arfan Bhatti recorded your voice after midnight. You told the board it was deep-cover source work — and tonight Deputy Chief Aslak Henlegg pulled the unredacted cassette to blackmail Akersgata off Fjordvask. Take the Akersgata Press GT to the Bankplassen dead-drop before rival reporters reach the tape and lock it in your safe!'));
     const B=el('div','btns'),
       go=el('button','pri'),
       cl=el('button','sec','Back to the street');
-    go.append(el('kbd','','Enter'),el('span','','Hunt Down the Bhatti PST Tape Courier'));
+    go.append(el('kbd','','Enter'),el('span','','Secure the Bhatti PST Cassette Drop'));
     go.onclick=()=>startVibekeTapeRun();
     cl.onclick=closeIt;
     B.append(go,cl);c.append(B);
@@ -458,8 +458,9 @@ function openVibekeTapeCard(){
 function openDossierCard(onBack){
   if(st.playing)st.hold=true;
   const closeIt=()=>{if(onBack){onBack();return}card(null);st.hold=false;G.hubCd=4};
-  let clearedH=0;for(const h of HEISTS)if(mem.heists[h.id])clearedH++;
-  const clearedW=C.Wire?C.Wire.clearedCount():Object.keys(mem.wire?.done||{}).length,totW=C.Wire?C.Wire.CHAPTERS.length:39;
+  const hList=isFemalePersona?.()?femaleHeistsFor():HEISTS;
+  let clearedH=0;for(const h of hList)if(mem.heists[h.id])clearedH++;
+  const clearedW=C.Wire?C.Wire.clearedCount():Object.keys(mem.wire?.done||{}).length,totW=C.Wire?C.Wire.boardChapters?.().length||C.Wire.CHAPTERS.length:39;
   const pCur=curPersona();
   const t0=performance.now();
   card(c=>{
@@ -497,7 +498,7 @@ function openDossierCard(onBack){
     const sg=el('div','statGrid');
     for(const[v,l]of[
       [clearedW+' / '+totW,'Line 0 chapters'],
-      [clearedH+' / '+HEISTS.length,'Heists cleared'],
+      [clearedH+' / '+hList.length,isFemalePersona?.()?'Character missions':'Heists cleared'],
       [kr(Math.max(mem.shiftBest||0,mem.spanerBest||0)),'Best shift'],
       [fmt(mem.survBest||0),'Longest 5★ chase'],
       [(mem.cases?.length||0)+' / '+CASES_RAW.length,'Noir briefcases'],
@@ -605,7 +606,7 @@ function openWireArcHub(actId,title,nodeId){
   const sceneKey=nodeId==='preben'?'vice':nodeId==='ronja'?'lovebakken':nodeId==='jorgen'?'jordal':nodeId==='ari'?'lokka':nodeId==='sturla'?'blindern':'vaterland';
   const playMap={ronja:'Play as Hannah Bull Thorvik',omar:'Play as KingSkurkOne',ari:'Play as Ari Bajgora',sturla:'Play as Sturla Haugsgjerd',preben:'Play as Preben «Pastell»'};
   const draw=()=>{
-    const chs=C.Wire.CHAPTERS.filter(x=>x.act===actId);
+    const chs=C.Wire.CHAPTERS.filter(x=>x.act===actId&&(!C.Wire.visibleForPersona||C.Wire.visibleForPersona(x)));
     const nxt=chs.find(x=>!mem.wire?.done?.[x.id])||chs[0];
     const isMe=!!playMap[nodeId]&&mem.persona===nodeId;
     const t0=performance.now();
@@ -1381,6 +1382,7 @@ function openWorkshop(s){
 
 function briefHeist(h){
   if(!st.ready)return;ensurePlaces();
+  if(isFemalePersona?.()&&h&&!h.female)h=femaleHeistsFor()[0]||h;
   if(!st.playing)G.unplaced=true;
   G.launchTok=(G.launchTok||0)+1;stopGpsFollow(true);
   if(He.on)He.stop();if(Fn.on())Fn.stop();
@@ -1393,14 +1395,14 @@ function briefHeist(h){
     const rec=mem.heists[h.id],t0=performance.now();
     card(c=>{
       c.append(
-        renderNoirSceneCanvas('heist'),
-        el('p','over','Oslo Heist · '+tr(h.loc[2])+' · '+'★'.repeat(h.stars)),
+        renderNoirSceneCanvas(h.female?h.scene||'lovebakken':'heist'),
+        el('p','over',`${tr(h.female?h.over||'Oslo Mission':'Oslo Heist')} · ${tr(h.loc[2])} · `+'★'.repeat(h.stars)),
         el('h2','',h.n),
         el('p','ask',tr('Payout')+': '+kr(heistPayOf(h))+(rec?' · '+tr('Best time')+': '+fmt(rec.t):'')),
         el('p','rules',h.brief));
       if(C.Talk)c.append(C.Talk.buildHeistPrepBox(h,draw));
       const B=el('div','btns'),go=el('button','pri'),sh=el('button','sec','Share corner'),bk=el('button','sec','Back to the street');
-      go.append(el('kbd','','Enter'),el('span','','Start heist'));
+      go.append(el('kbd','','Enter'),el('span','',h.female?'Start mission':'Start heist'));
       go.onclick=()=>startHeist(h);sh.onclick=()=>shareNoirHash('heist='+h.id);bk.onclick=backToStreet;
       B.append(go,sh,bk);c.append(B);
       return k=>{
