@@ -21,11 +21,12 @@ const JORGEN_TROPHY={id:'jordalgt_14_36_22',n:'Jordal Cutty Classic',ty:0,c:[.14
 const RONJA_TROPHY={id:'ronjagt_6_7_10',n:'Salander Night Coupé',ty:0,c:[.06,.07,.10],police:false,dark:true,grip:1.25,turbo:true,kind:'ronjagt'};
 const VICE_TROPHY={id:'vicegt_96_97_99',n:'’86 Blanco GT',ty:0,c:[.96,.97,.99],police:false,grip:1.25,turbo:true,kind:'vicegt'};
 const DEHLI_TROPHY={id:'dehligt_14_11_18',n:'Zugly Uncut Wagon',ty:1,c:[.14,.11,.18],police:false,dark:true,grip:1.25,turbo:true,kind:'dehligt'};
+const OLLI_TROPHY={id:'olligt_14_20_28',n:'Brugata Fragment Coupé',ty:0,c:[.14,.20,.28],police:false,dark:true,grip:1.25,turbo:true,kind:'olligt'};
 
 const ACTS=[
   {id:-7,n:'Oslo Vice 1986 · Summer on the Fjord',place:'Aker Brygge ’86 · Hovedøya · Lindøya · Gressholmen · Bygdøynes'},
   {id:0,n:'The Street Code · KingSkurkOne',place:'Grønland 10 · Oslo Courthouse · Bjerkebanen · St. Hanshaugen'},
-  {id:-6,n:'House of Cards on Løvebakken · Hannah Bull Thorvik',place:'Stortinget T · Theatercaféen · Regjeringskvartalet · Akersgata'},
+  {id:-6,n:'House of Cards on Løvebakken · Hedda Bjerke Tangen',place:'Stortinget T · Theatercaféen · Regjeringskvartalet · Akersgata'},
   {id:-1,n:'The Gold Informant · Sturla Haugsgjerd',place:'Blindern · Ullevål · Tøyen · Ring 2'},
   {id:-2,n:'The Choice to Walk Away · Ari Bajgora',place:'Grünerløkka · Oslo City · Torggata · Sentrum Scene'},
   {id:-3,n:'Politi og røver vs. Oslo Noir · Østli & Nore',place:'Akersgata · Tveita · Old Munch · Bygdøy'},
@@ -52,17 +53,17 @@ const NODES=[
   {id:'svein',n:'Svein Smuge',org:'Filipstad Crane & Pier Union',role:'Dock Foreman',x:14,y:38,col:'#2dd4bf',at:3,
     bio:'Veteran crane foreman squeezed by waterfront gentrification. Waves one unregistered container too many through the night fog to keep the dockworkers paid.'},
   {id:'sturla',n:'Sturla Haugsgjerd',org:'Blindern Café & Skravleklassen · St. Hanshaugen',role:'The Gold Informant',x:38,y:38,col:'#fb923c',at:0,
-    bio:'Velvet-voiced nocturnal raconteur and sociology’s legendary "gold informant" at Blindern. Discovered hungry young reporter Hannah Bull Thorvik out in a small town and brought her into Oslo’s salons — while decoding how a forgotten toilet brush triggers moral war in lawless rooms.'},
+    bio:'Velvet-voiced nocturnal raconteur and sociology’s legendary "gold informant" at Blindern. Discovered hungry young reporter Hedda Bjerke Tangen out in a small town and brought her into Oslo’s salons — while decoding how a forgotten toilet brush triggers moral war in lawless rooms.'},
   {id:'aslak',n:'Aslak Henlegg',org:'Oslo Police Command',role:'Deputy Chief of Statistics',x:62,y:38,col:'#94a3b8',at:2,
     bio:'Loves tidy clearance charts and quiet donors. Wants Project Cross dismissed for lack of evidence before Thursday’s City Hall budget vote.'},
   {id:'nore',n:'Aslak Nore',org:'VG & Rederhaugen · Oslo Noir & Falck',role:'Oslo Noir · Rival Author',x:86,y:38,col:'#a3e635',at:0,
     bio:'Former Telemark Battalion soldier, VG commentator and Riverton Prize novelist behind "Oslo Noir", "Ulvefellen" and the Falck dynasty saga. Reads Oslo from the top down — old West-End shipping money on Bygdøy and intelligence whispers at Akershus Fortress — racing Kjetil Østli for tonight’s scoop.'},
   {id:'preben',n:'Preben «Pastell»',org:'Aker Brygge Marina ’86 · Offshore Yacht Credit',role:'1986 Yacht Broker',x:14,y:63,col:'#00f0ff',at:0,
     bio:'Pastel-pink linen blazer with rolled sleeves, white espadrilles without socks and a four-kilo Simonsen NMT-450 mobile phone on the quay. Turned the summer 1986 opening of Aker Brygge and Norway’s credit boom into a midnight offshore runway of Eurodollar briefcases and 70 km/h Scarab speedboats for a young Kjell T. Ring.'},
-  {id:'ronja',n:'Hannah Bull Thorvik',org:'Bygda → Stortinget T & Akersgata · Zoe Barnes',role:'Bygda Prodigy · OSINT',x:50,y:63,col:'#f43f5e',at:0,
+  {id:'ronja',n:'Hedda Bjerke Tangen',org:'Bygda → Stortinget T & Akersgata · Zoe Barnes',role:'Bygda Prodigy · OSINT',x:50,y:63,col:'#f43f5e',at:0,
     bio:'Ambitious young reporter from bygda discovered in a small town by Sturla Haugsgjerd and unleashed on Oslo like Zoe Barnes. Trades midnight favours on St. Hanshaugen and Torggata, navigates MDMA afterparties, ambushes Anne Holt in a viral revolver interview, and cracks encrypted Løvebakken drafts under Stortinget T.'},
   {id:'frank',n:'Frank Løvebakken',org:'Stortinget · Standing Finance & Harbour Caucus',role:'Parliamentary Whip',x:86,y:63,col:'#a78bfa',at:0,
-    bio:'Soft-spoken Stortinget party whip with a gold signet ring he taps twice on mahogany tables before burying a minister. Feeds bygda newcomer Hannah Bull Thorvik calculated leaks at Theatercaféen thinking she’s an easy pawn — until Oslo’s Zoe Barnes turns his own signal against him.'},
+    bio:'Soft-spoken Stortinget party whip with a gold signet ring he taps twice on mahogany tables before burying a minister. Feeds bygda newcomer Hedda Bjerke Tangen calculated leaks at Theatercaféen thinking she’s an easy pawn — until Oslo’s Zoe Barnes turns his own signal against him.'},
   {id:'sindre',n:'Sindre Snusk',org:'Ring 2 Scooter & Coupe Crew',role:'Ruthless Challenger',x:11,y:87,col:'#fb7185',at:8,
     bio:'Ice-cold upstart who scorns Børre’s suit meetings at Tjuvholmen, recruits sixteen-year-old scooter runners around Tøyen, and moves to seize Ring 2 by force.'},
   {id:'jorgen',n:'Jørgen «Jordal»',org:'Jordal & Tøyen Night Boxing',role:'Boxing Coach · Cutty',x:30,y:87,col:'#4ade80',at:0,
@@ -306,33 +307,33 @@ const CHAPTERS=[
     foe:{ty:2,col:[.18,.08,.10],hp:98,v:15.6,spawn:[920,240],wps:[[1854,-92],[1980,620],[2780,-1420]]},
     dropShop:'ensjo'},
 
-  // HOUSE OF CARDS ON LØVEBAKKEN: HANNAH BULL THORVIK & FRANK LØVEBAKKEN (act -6 — playable immediately!)
+  // HOUSE OF CARDS ON LØVEBAKKEN: HEDDA BJERKE TANGEN & FRANK LØVEBAKKEN (act -6 — playable immediately!)
   {id:'h1',num:'H1',seq:-1,act:-6,n:'Two Taps on Løvebakken',pay:125000,stars:2,kind:'tail',lim:215,start:[-455,325],car:'ronja',
-    npc:{x:-459,y:313,n:'Hannah Bull Thorvik'},
-    node:'ronja',tap:'[WHIP #01] Frank Løvebakken: Democracy is so overrated when a leaked committee draft at 01:40 can topple a minister before breakfast. Keep your headlights dark, Hannah.',
+    npc:{x:-459,y:313,n:'Hedda Bjerke Tangen'},
+    node:'ronja',tap:'[WHIP #01] Frank Løvebakken: Democracy is so overrated when a leaked committee draft at 01:40 can topple a minister before breakfast. Keep your headlights dark, Hedda.',
     sub:'After a midnight dead-drop at Stortinget T, shadow parliamentary whip Frank Løvebakken’s black limousine past Theatercaféen to his secret meeting with Kjell T. Ring',
-    brief:'01:40 AM behind the stone lions on Løvebakken. Parliamentary whip Frank Løvebakken taps his gold signet ring twice on the railing at Stortinget T and slips hungry bygda-born reporter Hannah Bull Thorvik — Sturla Haugsgjerd’s small-town protégée — a burner SD card meant to destroy a rival minister. Like Zoe Barnes, Hannah refuses to stay anyone’s provincial pawn: she plants a micro-beacon under his fender instead. With headlights OFF (L), tail Frank’s black ministerial limousine discretely past Eidsvolls plass and Theatercaféen all the way to his secret waterfront handoff at Tjuvholmen!',
+    brief:'01:40 AM behind the stone lions on Løvebakken. Parliamentary whip Frank Løvebakken taps his gold signet ring twice on the railing at Stortinget T and slips hungry bygda-born reporter Hedda Bjerke Tangen — Sturla Haugsgjerd’s small-town protégée — a burner SD card meant to destroy a rival minister. Like Zoe Barnes, Hedda refuses to stay anyone’s provincial pawn: she plants a micro-beacon under his fender instead. With headlights OFF (L), tail Frank’s black ministerial limousine discretely past Eidsvolls plass and Theatercaféen all the way to his secret waterfront handoff at Tjuvholmen!',
     foeStart:[-642,333],foeCol:[.06,.07,.11],foeV:13.6,
     wps:[[-926,476],[-1218,105],[-1590,-345]]},
   {id:'h2',num:'H2',prev:'h1',seq:-1,act:-6,n:'Root Access in Grubbegata',pay:155000,stars:4,kind:'stops',peil:true,lim:235,start:[-459,313],car:'ronja',
-    npc:{x:-455,y:318,n:'Hannah Bull Thorvik',pickStep:0},
+    npc:{x:-455,y:318,n:'Hedda Bjerke Tangen',pickStep:0},
     node:'frank',tap:'[WHIP #02] Frank Løvebakken: That bygda reporter cloned my caucus tablet! Sweep Grubbegata and triangulate her laptop before she reaches City Hall!',
-    sub:'Keep moving to beat the IMSI-catcher while Hannah Bull Thorvik pulls encrypted Harbour Bill metadata across Stortinget, Grubbegata, Theatercaféen and City Hall',
-    brief:'Hannah’s micro-beacon paid off: Frank Løvebakken didn’t leak the draft for reform — he’s blackmailing the Finance Committee into slipping Kjell T. Ring’s Fjordvask harbour clause into tomorrow’s vote. Now Frank’s security detail is sweeping downtown with an IMSI-catcher! Pick Hannah Bull Thorvik up outside Stortinget T with her black laptop open on her knees, keep your speed up or dive through tunnels so the IMSI lock never hits 100%, relay-clone the servers in Grubbegata, Theatercaféen and City Hall, and vanish into Sagene Garage!',
+    sub:'Keep moving to beat the IMSI-catcher while Hedda Bjerke Tangen pulls encrypted Harbour Bill metadata across Stortinget, Grubbegata, Theatercaféen and City Hall',
+    brief:'Hedda’s micro-beacon paid off: Frank Løvebakken didn’t leak the draft for reform — he’s blackmailing the Finance Committee into slipping Kjell T. Ring’s Fjordvask harbour clause into tomorrow’s vote. Now Frank’s security detail is sweeping downtown with an IMSI-catcher! Pick Hedda Bjerke Tangen up outside Stortinget T with her black laptop open on her knees, keep your speed up or dive through tunnels so the IMSI lock never hits 100%, relay-clone the servers in Grubbegata, Theatercaféen and City Hall, and vanish into Sagene Garage!',
     pts:[
-      {x:-459,y:313,n:'Hannah Bull Thorvik · Stortinget T-bane',r:22,stars:2,msg:'Hannah aboard with open terminal! Hit Grubbegata and keep moving so the IMSI scanner loses lock!'},
+      {x:-459,y:313,n:'Hedda Bjerke Tangen · Stortinget T-bane',r:22,stars:2,msg:'Hedda aboard with open terminal! Hit Grubbegata and keep moving so the IMSI scanner loses lock!'},
       {x:-289,y:427,n:'Committee Relay · Grubbegata 1',r:22,stars:3,msg:'Draft metadata cloned (1/3)! Sweep west to Frank’s corner booth at Theatercaféen!'},
       {x:-926,y:476,n:'Whip’s Corner Booth · Theatercaféen',r:24,stars:4,msg:'Signet-ring audio backed up (2/3)! Pull the zoning rider at City Hall Square!'},
       {x:-675,y:-95,n:'Harbour Clause Server · City Hall Square',r:24,stars:4,msg:'Full Løvebakken archive encrypted! Escape into Sagene Garage!'},
       {x:-180,y:2860,n:'Sagene Garage',r:16,shopId:'sagene'}]},
   {id:'h3',num:'H3',prev:'h2',seq:-1,act:-6,n:'Platform Edge at Stortinget T',pay:210000,stars:5,kind:'stops',omarCode:true,trophy:'ronja',lim:255,start:[-642,333],car:'ronja',
-    npc:{x:-459,y:313,n:'Hannah Bull Thorvik',pickStep:0},
+    npc:{x:-459,y:313,n:'Hedda Bjerke Tangen',pickStep:0},
     npc2:{x:-646,y:336,n:'Frank Løvebakken'},
-    node:'ronja',tap:'[WHIP #03] Hannah Bull Thorvik: You thought a girl from bygda was going under the eastbound train at Stortinget T, Frank? Smile — your own microphone just streamed every word to Akersgata 55.',
-    sub:'Pull Hannah Bull Thorvik out of Frank Løvebakken’s midnight subway trap at Stortinget T without harming civilians, upload the audio at Akershus and hit Akersgata 55',
-    brief:'Classic House of Cards endgame — except Oslo’s Zoe Barnes read the script two moves ahead. Frank Løvebakken lured Hannah Bull Thorvik onto the late-night platform at Stortinget T hoping an "accident" by the yellow line would silence the Fjordvask rider forever. Instead, Hannah recorded Frank’s confession onto a dead-man server and bolted up the stairs! Rescue Hannah at Stortinget T under a 5-star lockdown without hitting a single civilian, bounce the dead-man key off Akershus Fortress, break police line-of-sight and deliver the Løvebakken tapes to Akersgata 55 to unlock the Salander Night Coupé!',
+    node:'ronja',tap:'[WHIP #03] Hedda Bjerke Tangen: You thought a girl from bygda was going under the eastbound train at Stortinget T, Frank? Smile — your own microphone just streamed every word to Akersgata 55.',
+    sub:'Pull Hedda Bjerke Tangen out of Frank Løvebakken’s midnight subway trap at Stortinget T without harming civilians, upload the audio at Akershus and hit Akersgata 55',
+    brief:'Classic House of Cards endgame — except Oslo’s Zoe Barnes read the script two moves ahead. Frank Løvebakken lured Hedda Bjerke Tangen onto the late-night platform at Stortinget T hoping an "accident" by the yellow line would silence the Fjordvask rider forever. Instead, Hedda recorded Frank’s confession onto a dead-man server and bolted up the stairs! Rescue Hedda at Stortinget T under a 5-star lockdown without hitting a single civilian, bounce the dead-man key off Akershus Fortress, break police line-of-sight and deliver the Løvebakken tapes to Akersgata 55 to unlock the Salander Night Coupé!',
     pts:[
-      {x:-459,y:313,n:'Hannah Bull Thorvik · Stortinget T Exit',r:22,stars:4,msg:'Hannah escaped the platform trap with Frank’s confession! Bounce the key at Akershus Fortress!'},
+      {x:-459,y:313,n:'Hedda Bjerke Tangen · Stortinget T Exit',r:22,stars:4,msg:'Hedda escaped the platform trap with Frank’s confession! Bounce the key at Akershus Fortress!'},
       {x:-656,y:-124,n:'Dead-Man Uplink · Akershus Fortress',r:24,stars:5,msg:'Mirror servers armed! Break 5-star line-of-sight and hit Akersgata 55!'},
       {x:-245,y:485,n:'Night Desk · Akersgata 55',r:24,needClearLos:true}]},
 
@@ -451,21 +452,21 @@ const CHAPTERS=[
       {x:-245,y:485,n:'Kjetil Østli & Aslak Nore · Akersgata 55',r:24,stars:5,msg:'Dossier delivered to Akersgata 55! Presses rolling — escape to Bygdøynes Pier!'},
       {x:-2745,y:-685,n:'Dawn Boat · Bygdøynes Pier',r:24}]},
 
-  // OFF-BOARD LOCATION MYSTERY: MONICA GOKSØYR (LITTERATURHUSET) & LARS DEHLI / RICHARD ERIKSEN (OSLO PLAZA) (act -8, offBoard:true — never shown on Tavla!)
+  // OFF-BOARD LOCATION MYSTERY: MAJA GRANLUND (LITTERATURHUSET) & LARS DEHLI / RICHARD ERIKSEN (OSLO PLAZA) (act -8, offBoard:true — never shown on Tavla!)
   {id:'d1',num:'D1',seq:-1,act:-8,offBoard:true,locOver:'Wergelandsveien 29 · Litteraturhuset',n:'The Key-Novel at Litteraturhuset',pay:165000,stars:3,kind:'stops',lim:215,start:[-1152,1215],car:'stealth',
-    npc:{x:-1152,y:1215,n:'Monica Goksøyr',pickStep:0},
-    tap:'[LIT #01] Monica Goksøyr: Let Oslo argue whether the psychologist is Lars Dehli from Wolfgang Wee or ex-Dagbladet photographer Richard Eriksen — Peder Paragraf only panics over Chapter 4!',
-    sub:'Pick up author & jurist Monica Goksøyr at Litteraturhuset, secure the audiobook master at Sehesteds plass before Paragraf’s couriers, and reach Akersgata 55',
-    brief:'After the Brage Prize gala at Litteraturhuset, half of Oslo swears Monica Goksøyr’s celebrity psychologist is Lars Dehli from Wolfgang Wee Uncut, while old press hands swear it’s former Dagbladet photographer turned psychologist Richard Eriksen. Tjuvholmen is panicking over Chapter 4’s elevator-phobic VIP patient, and since Goksøyr is a trained jurist whose text is injunction-proof, Peder Paragraf sent couriers to snatch the uncorrected audiobook master instead! Pick Monica up outside Litteraturhuset, grab the master at Sehesteds plass, lose police line-of-sight and deliver it to Akersgata 55.',
+    npc:{x:-1152,y:1215,n:'Maja Granlund',pickStep:0},
+    tap:'[LIT #01] Maja Granlund: Let Oslo argue whether the psychologist is Lars Dehli from Wolfgang Wee or ex-Dagbladet photographer Richard Eriksen — Peder Paragraf only panics over Chapter 4!',
+    sub:'Pick up author & jurist Maja Granlund at Litteraturhuset, secure the audiobook master at Sehesteds plass before Paragraf’s couriers, and reach Akersgata 55',
+    brief:'After the Brage Prize gala at Litteraturhuset, half of Oslo swears Maja Granlund’s celebrity psychologist is Lars Dehli from Wolfgang Wee Uncut, while old press hands swear it’s former Dagbladet photographer turned psychologist Richard Eriksen. Tjuvholmen is panicking over Chapter 4’s elevator-phobic VIP patient, and since Granlund is a trained jurist whose text is injunction-proof, Peder Paragraf sent couriers to snatch the uncorrected audiobook master instead! Pick Maja up outside Litteraturhuset, grab the master at Sehesteds plass, lose police line-of-sight and deliver it to Akersgata 55.',
     pts:[
-      {x:-1152,y:1215,n:'Monica Goksøyr · Litteraturhuset',r:22,stars:1,msg:'Monica aboard with the sealed proof! Hit Sehesteds plass before Paragraf’s couriers seize the audiobook master!'},
+      {x:-1152,y:1215,n:'Maja Granlund · Litteraturhuset',r:22,stars:1,msg:'Maja aboard with the sealed proof! Hit Sehesteds plass before Paragraf’s couriers seize the audiobook master!'},
       {x:-705,y:646,n:'Publisher Vault · Sehesteds plass',r:22,stars:3,msg:'Audiobook master secured! Lose police line-of-sight and deliver to Akersgata 55!'},
       {x:-245,y:485,n:'Culture & Crime Desk · Akersgata 55',r:24,needClearLos:true}]},
   {id:'d2',num:'D2',prev:'d1',seq:-1,act:-8,offBoard:true,locOver:'Sonja Henies plass · Oslo Plaza',n:'Wolfgang Uncut · The Three-Hour Cut',pay:210000,stars:3,kind:'intercept',lim:225,start:[274,290],car:'dehli',
     npc:{x:274,y:290,n:'Lars Dehli'},
     tap:'[UNCUT #02] Lars Dehli: Charisma beats competence every single time, as I told Wolfgang — and Ring’s courier took both our three-hour SD card and old 35mm Dagbladet negatives!',
     sub:'With psychologist Lars Dehli riding shotgun from Oslo Plaza, ram the courier who stole the raw 3-hour Wolfgang Wee Uncut SD card and 35mm press negatives in Kvadraturen and reach St. Hanshaugen',
-    brief:'Lars Dehli just stepped out of Høyskolen Kristiania after recording a three-hour marathon episode on Wolfgang Wee Uncut covering boardroom psychopaths, sigma brokers and whether Monica Goksøyr modelled her psychologist on him or ex-Dagbladet photographer Richard Eriksen. Convinced the unedited SD card and an envelope of 1990s Dagbladet 35mm negatives expose Chapter 4’s patient, Kjell T. Ring’s bagman stole both in Kvadraturen! With Dehli riding shotgun in his lowered Zugly Uncut Wagon outside Oslo Plaza, ram the fleeing courier coupé to a standstill and deliver the evidence to St. Hanshaugen!',
+    brief:'Lars Dehli just stepped out of Høyskolen Kristiania after recording a three-hour marathon episode on Wolfgang Wee Uncut covering boardroom psychopaths, sigma brokers and whether Maja Granlund modelled her psychologist on him or ex-Dagbladet photographer Richard Eriksen. Convinced the unedited SD card and an envelope of 1990s Dagbladet 35mm negatives expose Chapter 4’s patient, Kjell T. Ring’s bagman stole both in Kvadraturen! With Dehli riding shotgun in his lowered Zugly Uncut Wagon outside Oslo Plaza, ram the fleeing courier coupé to a standstill and deliver the evidence to St. Hanshaugen!',
     foe:{ty:0,col:[.14,.16,.22],hp:90,v:16.2,spawn:[-319,134],wps:[[-880,488],[-1486,878],[-1938,2228]]},
     dropPt:{x:-548,y:1872,n:'Uncut Podcast Studio · St. Hanshaugen',r:24}},
   {id:'d3',num:'D3',prev:'d2',seq:-1,act:-8,offBoard:true,locOver:'Sonja Henies plass · Oslo Plaza',n:'34 Floors in the Glass Lift',pay:275000,stars:4,kind:'stops',trophy:'dehli',lim:250,start:[274,290],car:'dehli',
@@ -476,7 +477,35 @@ const CHAPTERS=[
     pts:[
       {x:274,y:290,n:'Lars Dehli · Oslo Plaza Glass Lift',r:22,stars:3,msg:'Dehli aboard at Oslo Plaza! Dive into Operatunnelen and keep your pulse steady!'},
       {x:210,y:-265,n:'Operatunnelen Portal',r:42,needTun:true,stars:4,msg:'Inside Operatunnelen — thought-train passing! Break line-of-sight and hit Akersgata 55!'},
-      {x:-245,y:485,n:'Morning Press · Akersgata 55',r:24,needClearLos:true}]}];
+      {x:-245,y:485,n:'Morning Press · Akersgata 55',r:24,needClearLos:true}]},
+
+  // OFF-BOARD LITERARY STREET STORYLINE: OLLI LØVSTAD · DA VI VAR UNGE (act -9, offBoard:true — Tøyen Torg, Brugata, Jordal & Nationaltheatret)
+  {id:'y1',num:'Y1',seq:-1,act:-9,offBoard:true,locOver:'Tøyen Torg & Brugata · Da vi var unge',n:'Lowercase Nights on Brugata',pay:160000,stars:2,kind:'stops',lim:215,start:[1325,920],car:'olli',
+    npc:{x:1325,y:920,n:'Olli Løvstad',pickStep:0},
+    tap:'[UNGE #01] Olli Løvstad: no periods bro only wet tram tracks in brugata and three spiral notebooks marco hid behind the kebab freezer before henlegg swept the block',
+    sub:'Pick up 19-year-old author Olli Løvstad at Tøyen Torg, rescue Marco’s spiral notebooks in Brugata, cut through Operatunnelen and deliver the pages to Sehesteds plass',
+    brief:'Nineteen-year-old Olli Løvstad wrote "Da vi var unge" in short, lowercase bursts without periods on night buses between Tøyen, Grønland and Brugata — capturing brotherhood, kebab-kiosk warmth and friends lost before twenty. Tonight Deputy Chief Henlegg’s gang unit is raiding Vaterland hoping to use Olli’s raw notebooks as a street informant map against his childhood brother Marco. Pick Olli up at Tøyen Torg, grab the three spiral notebooks in Brugata, dive through Operatunnelen to shake the patrol, and deliver the manuscript clean to Sehesteds plass.',
+    pts:[
+      {x:1325,y:920,n:'Olli Løvstad · Tøyen Torg',r:22,stars:1,msg:'Olli aboard at Tøyen Torg! Hit Brugata for Marco’s spiral notebooks!'},
+      {x:355,y:465,n:'Kebab-Shop Locker · Brugata',r:22,stars:2,msg:'Lowercase notebooks secured! Cut through Operatunnelen to lose Henlegg’s patrol!'},
+      {x:210,y:-265,n:'Operatunnelen Portal',r:42,needTun:true,stars:2,msg:'Patrol lost in Operatunnelen — deliver the pages to Sehesteds plass!'},
+      {x:-705,y:646,n:'Typesetter Desk · Sehesteds plass',r:24,needClearLos:true}]},
+  {id:'y2',num:'Y2',prev:'y1',seq:-1,act:-9,offBoard:true,locOver:'Tøyen Torg & Jordal · Da vi var unge',n:'Before Sixteen · Tøyen to Jordal',pay:205000,stars:3,kind:'tail',lim:225,start:[1325,920],car:'olli',
+    npc:{x:1325,y:920,n:'Olli Løvstad'},
+    tap:'[UNGE #02] Olli Løvstad: sindre snusk puts burners in sixteen-year-old hands outside tøyen t-bane — keep lights off and get ivor inside jørgen’s boxing gym',
+    sub:'With headlights OFF (L) at Tøyen Torg, shadow Sindre Snusk’s night recruiter across Grønland toward Jordal so sixteen-year-old Ivor makes it safely inside the boxing gym',
+    brief:'After "Da vi var unge" won the Booksellers’ Prize, every kid at Tøyen T-bane quotes Olli’s pages — and Sindre Snusk hates losing sixteen-year-old runners to books and boxing gloves. Tonight Snusk’s recruiter coupe is circling Tøyen and Grønland trying to pull young Ivor back onto a scooter shift. Switch headlights OFF (L) in the Brugata Fragment Coupé, shadow the recruiter discreetly from Tøyen Torg across Grønland to Jordal without spooking him, and hand the proof to Jørgen «Jordal» so Ivor walks free.',
+    foeStart:[1235,845],foeCol:[.10,.11,.15],foeV:13.4,
+    wps:[[842,194],[1410,740],[1854,-92]]},
+  {id:'y3',num:'Y3',prev:'y2',seq:-1,act:-9,offBoard:true,locOver:'Sehesteds plass & Nationaltheatret · Da vi var unge',n:'Opening Night at Nationaltheatret',pay:270000,stars:4,kind:'stops',trophy:'olli',lim:250,start:[-705,646],car:'olli',
+    npc:{x:-705,y:646,n:'Olli Løvstad',pickStep:0},
+    tap:'[UNGE #03] Olli Løvstad: full house at nationaltheatret while marco slips out past bygdøynes — we wrote our own ending in oslo tonight. keep the brugata coupé',
+    sub:'Pick up Olli Løvstad at Sehesteds plass on premiere night, drop the final script at Nationaltheatret under a 4-star pursuit and get Marco safely to Bygdøynes Pier',
+    brief:'Premiere night for the stage adaptation of "Da vi var unge" at Nationaltheatret — every critic, minister and Grønland kid in the same velvet hall. Outside Sehesteds plass, Aslak Henlegg’s squad is waiting with a subpoena to detain Marco before curtain call. Pick Olli Løvstad up at the publisher’s gate, drop the uncut premiere script at Nationaltheatret’s stage door as a 4-star pursuit erupts, break police line-of-sight across the west side, and get Marco safely onto the dawn boat at Bygdøynes Pier to unlock the Brugata Fragment Coupé!',
+    pts:[
+      {x:-705,y:646,n:'Olli Løvstad · Sehesteds plass',r:22,stars:3,msg:'Olli & Marco aboard! Drop the premiere script at Nationaltheatret!'},
+      {x:-880,y:488,n:'Stage Door · Nationaltheatret',r:24,stars:4,msg:'Curtain going up at Nationaltheatret! Shake the 4-star pursuit and get Marco to Bygdøynes Pier!'},
+      {x:-2745,y:-685,n:'Marco’s Dawn Boat · Bygdøynes Pier',r:24,needClearLos:true}]}];
 
 CHAPTERS.forEach((c,i)=>c.order=i);
 
@@ -528,7 +557,8 @@ function nextJorgenChapter(){return CHAPTERS.find(c=>c.act===-5&&!mem.wire.done[
 function nextRonjaChapter(){return CHAPTERS.find(c=>c.act===-6&&!mem.wire.done[c.id])||CHAPTERS.find(c=>c.act===-6)||CHAPTERS[0]}
 function nextViceChapter(){return CHAPTERS.find(c=>c.act===-7&&!mem.wire.done[c.id])||CHAPTERS.find(c=>c.act===-7)||CHAPTERS[0]}
 function nextDehliChapter(){return CHAPTERS.find(c=>c.act===-8&&!mem.wire.done[c.id])||CHAPTERS.find(c=>c.act===-8)||CHAPTERS[0]}
-const payOf=ch=>Math.round(ch.pay*(mem.choices?.whip_leak==='frank'?1.15:1)*((mem.choices?.vice_1986==='pastell86'||mem.persona==='preben'||mem.persona==='astrid')&&(ch.act===-7||ch.kind==='fjord'||ch.kind==='fjord_vice'||ch.kind==='vice_cross')?1.2:1)*((mem.choices?.brage_psy==='eriksen'||mem.persona==='monica'||mem.persona==='vibeke'||mem.persona==='ostli')&&(ch.act===-3||ch.act===-6||ch.act===-8)?1.15:1)*(mem.persona==='ronja'&&mem.pActs?.gullCareer==='book'&&(ch.act===-3||ch.act===-6||ch.act===-8)?1.2:1)*(mem.persona==='ronja'&&mem.pActs?.hannahFame&&(ch.act===-3||ch.act===-6||ch.act===-8)?1.2:1));
+function nextOlliChapter(){return CHAPTERS.find(c=>c.act===-9&&!mem.wire.done[c.id])||CHAPTERS.find(c=>c.act===-9)||CHAPTERS[0]}
+const payOf=ch=>Math.round(ch.pay*(mem.choices?.whip_leak==='frank'?1.15:1)*((mem.choices?.vice_1986==='pastell86'||mem.persona==='preben'||mem.persona==='astrid')&&(ch.act===-7||ch.kind==='fjord'||ch.kind==='fjord_vice'||ch.kind==='vice_cross')?1.2:1)*((mem.choices?.brage_psy==='eriksen'||mem.persona==='monica'||mem.persona==='vibeke'||mem.persona==='ostli')&&(ch.act===-3||ch.act===-6||ch.act===-8)?1.15:1)*(mem.persona==='ronja'&&mem.pActs?.gullCareer==='book'&&(ch.act===-3||ch.act===-6||ch.act===-8)?1.2:1)*(mem.persona==='ronja'&&mem.pActs?.hannahFame&&(ch.act===-3||ch.act===-6||ch.act===-8)?1.2:1)*(mem.persona==='olli'&&(ch.act===-9||ch.act===-5||ch.act===-2)?1.2:1)*(mem.persona==='olli'&&mem.pActs?.olliArc==='stage'&&(ch.act===-9||ch.act===-8||ch.act===-3)?1.2:1));
 function reset(){const had=!!W?.ch?.vice86;W=null;if(had)C.setTempVice?.(false)}
 const findWireCar=id=>city.idle.find(c=>c.wireId===id);
 const isWireCarSunk=id=>!!city.sunk?.some(c=>c.wireId===id);
@@ -538,6 +568,7 @@ function makeChapterCar(kind){
   if(kind==='omar')return{ty:0,c:[.06,.16,.12],br:0,dark:true,grip:1.25,turbo:true,q:C.PROTO_Q,label:'prototype GT',noirBody:100,gName:'501 G Wolf Coupé'};
   if(kind==='vice')return{ty:0,c:[.96,.97,.99],br:0,grip:1.25,turbo:true,q:C.PROTO_Q,label:'prototype GT',noirBody:100,gName:'’86 Blanco GT',wireId:'vicecar'};
   if(kind==='ronja')return{ty:0,c:[.06,.07,.10],br:0,dark:true,grip:1.25,turbo:true,q:C.PROTO_Q,label:'prototype GT',noirBody:100,gName:'Salander Night Coupé'};
+  if(kind==='olli')return{ty:0,c:[.14,.20,.28],br:0,dark:true,grip:1.25,turbo:true,q:C.PROTO_Q,label:'prototype GT',noirBody:100,gName:'Brugata Fragment Coupé'};
   if(kind==='dehli')return{ty:1,c:[.14,.11,.18],br:0,dark:true,grip:1.25,turbo:true,q:C.PROTO_Q,label:'prototype GT',noirBody:100,gName:'Zugly Uncut Wagon'};
   if(kind==='ari')return{ty:0,c:[.34,.12,.48],br:0,dark:true,grip:1.25,turbo:true,q:C.PROTO_Q,label:'prototype GT',noirBody:100,gName:'Løkka 30. Aug Coupé'};
   if(kind==='aritaxi')return{ty:3,c:[.10,.11,.14],br:0,grip:1.25,turbo:true,q:C.SPORTS_Q,label:'tuned getaway car',noirBody:100};
@@ -760,8 +791,8 @@ function briefChapter(ch){
     go.append(el('kbd','','Enter'),el('span','','Start chapter'));
     go.onclick=()=>startChapter(ch);bk.onclick=()=>C.backToStreet?C.backToStreet():toMenu();
     if(ch.offBoard){
-      const lb=el('button','sec',ch.id==='d1'?'Litteraturhuset':'Oslo Plaza');
-      lb.onclick=()=>ch.id==='d1'?C.openLitteraturhusetHub?.():C.openPlazaHub?.();
+      const lb=el('button','sec',ch.act===-9?'Tøyen Torg':ch.id==='d1'?'Litteraturhuset':'Oslo Plaza');
+      lb.onclick=()=>ch.act===-9?C.openOlliHub?.():ch.id==='d1'?C.openLitteraturhusetHub?.():C.openPlazaHub?.();
       B.append(go,lb,bk);
     }else{
       const bd=el('button','sec','The Wire Board');
@@ -974,17 +1005,19 @@ function finishChapter(){
   if(ch.trophy==='ronja'&&!(mem.garage||[]).some(x=>x.id===RONJA_TROPHY.id)){stashSpec(RONJA_TROPHY);unlocked=RONJA_TROPHY.n}
   if(ch.trophy==='vice'&&!(mem.garage||[]).some(x=>x.id===VICE_TROPHY.id)){stashSpec(VICE_TROPHY);unlocked=VICE_TROPHY.n}
   if(ch.trophy==='dehli'&&!(mem.garage||[]).some(x=>x.id===DEHLI_TROPHY.id)){stashSpec(DEHLI_TROPHY);unlocked=DEHLI_TROPHY.n}
+  if(ch.trophy==='olli'&&!(mem.garage||[]).some(x=>x.id===OLLI_TROPHY.id)){stashSpec(OLLI_TROPHY);unlocked=OLLI_TROPHY.n}
   if(ch.act===-8&&mem.talk){
     if(!mem.talk.topics.includes('kapittel4'))mem.talk.topics.push('kapittel4');
     if(ch.id==='d3'){mem.talk.metacog=true;mem.talk.calm=true}
   }
-  const brageHead=ch.id==='d3'?'BRAGE MYSTERY ROCKS OSLO: LARS DEHLI OR EX-PHOTOGRAPHER RICHARD ERIKSEN?':null;
-  const brageSub=ch.id==='d3'?'Monica Goksøyr stays silent while Tjuvholmen panics over Chapter 4 at Oslo Plaza':null;
-  const story={paper:ch.id==='d3'||ch.node==='nore'||ch.node==='peder'||ch.node==='ring'||ch.node==='frank'||ch.node==='preben'?'vg':'aften',head:(brageHead?tr(brageHead):`${ch.num}: ${tr(ch.n)}`).toUpperCase(),sub:tr(brageSub||ch.sub),headPre:brageHead?'':ch.num+': ',headKey:brageHead||ch.n,subKey:brageSub||ch.sub,pay,stars:ch.stars,time:fmt(t),area:streetNear(pl.x,pl.y),car:endCar||unlocked||'Night Coupé',mode:ch.offBoard?'Brage Mystery':'Line 0'};
+  if(ch.act===-9&&mem.talk&&!mem.talk.topics.includes('daviunge'))mem.talk.topics.push('daviunge');
+  const brageHead=ch.id==='d3'?'BRAGE MYSTERY ROCKS OSLO: LARS DEHLI OR EX-PHOTOGRAPHER RICHARD ERIKSEN?':ch.id==='y3'?'19-YEAR-OLD OLLI LØVSTAD SHAKES NATIONALTHEATRET WITH DA VI VAR UNGE':null;
+  const brageSub=ch.id==='d3'?'Maja Granlund stays silent while Tjuvholmen panics over Chapter 4 at Oslo Plaza':ch.id==='y3'?'Lowercase fragments from Tøyen and Brugata conquer Nationaltheatret while childhood brother Marco slips safely out Oslofjorden':null;
+  const story={paper:ch.id==='d3'||ch.node==='nore'||ch.node==='peder'||ch.node==='ring'||ch.node==='frank'||ch.node==='preben'?'vg':'aften',head:(brageHead?tr(brageHead):`${ch.num}: ${tr(ch.n)}`).toUpperCase(),sub:tr(brageSub||ch.sub),headPre:brageHead?'':ch.num+': ',headKey:brageHead||ch.n,subKey:brageSub||ch.sub,pay,stars:ch.stars,time:fmt(t),area:streetNear(pl.x,pl.y),car:endCar||unlocked||'Night Coupé',mode:ch.act===-9?'Da vi var unge':ch.offBoard?'Brage Mystery':'Line 0'};
   mem.lastStory=story;
-  C.gainSkill?.('drive',2.5);C.gainSkill?.('street',2);
+  C.gainSkill?.('drive',2.5);C.gainSkill?.('street',ch.act===-9?3.5:2);
   if(ch.act===-8)C.gainSkill?.('stealth',3);
-  if(ch.omarCode||ch.jordalMode||ch.ariMode||ch.id==='d3')C.addHonor?.(6);
+  if(ch.omarCode||ch.jordalMode||ch.ariMode||ch.id==='d3'||ch.id==='y3')C.addHonor?.(6);
   keep();
   clearPursuit();S.mode='wdone';st.hold=true;
   document.body.classList.remove('hotchase');
@@ -995,7 +1028,7 @@ function finishChapter(){
     card(c=>{
       c.classList.remove('boardCard');
       c.append(
-        el('p','over',ch.epilogue?'Dawn Over Oslo · Case Closed & Reopened':ch.offBoard?tr(ch.locOver||'Litteraturhuset & Oslo Plaza'):ch.act===-7?'Oslo Vice 1986 · Summer on the Fjord':ch.act===0?'The Street Code · KingSkurkOne':ch.act===-6?'House of Cards on Løvebakken · Hannah Bull Thorvik':ch.act===-1?'The Gold Informant · Sturla Haugsgjerd':ch.act===-2?'The Choice to Walk Away · Ari Bajgora':ch.act===-3?'Politi og røver vs. Oslo Noir · Østli & Nore':ch.act===-4?'The Briefcase & The Bar · Peder Paragraf':ch.act===-5?'The Corner & The Gym · Jordal & Tøyen':'Line 0 · Chapter Cleared'),
+        el('p','over',ch.epilogue?'Dawn Over Oslo · Case Closed & Reopened':ch.offBoard?tr(ch.locOver||'Litteraturhuset & Oslo Plaza'):ch.act===-7?'Oslo Vice 1986 · Summer on the Fjord':ch.act===0?'The Street Code · KingSkurkOne':ch.act===-6?'House of Cards on Løvebakken · Hedda Bjerke Tangen':ch.act===-1?'The Gold Informant · Sturla Haugsgjerd':ch.act===-2?'The Choice to Walk Away · Ari Bajgora':ch.act===-3?'Politi og røver vs. Oslo Noir · Østli & Nore':ch.act===-4?'The Briefcase & The Bar · Peder Paragraf':ch.act===-5?'The Corner & The Gym · Jordal & Tøyen':'Line 0 · Chapter Cleared'),
         el('h2','',ch.epilogue?'The Game Is The Game':kr(pay)),
         el('p','',`${tr(ch.n)} — ${fmt(t)}${best&&prev?' ('+tr('new best')+')':''} · +${kr(pay)}`),
         el('div','tapLine',ch.tap));
@@ -1014,8 +1047,8 @@ function finishChapter(){
       const bk=el('button',nxt?'sec':'pri','Back to the street'),fp=el('button','sec','Print Akersgata Front Page');
       bk.onclick=()=>C.backToStreet?C.backToStreet():toMenu();fp.onclick=()=>C.openFrontPage?.(story,showWin);
       if(ch.offBoard){
-        const lb=el('button','sec',ch.id==='d1'&&!nxt?'Litteraturhuset':'Oslo Plaza');
-        lb.onclick=()=>ch.id==='d1'&&!nxt?C.openLitteraturhusetHub?.():C.openPlazaHub?.();
+        const lb=el('button','sec',ch.act===-9?'Tøyen Torg':ch.id==='d1'&&!nxt?'Litteraturhuset':'Oslo Plaza');
+        lb.onclick=()=>ch.act===-9?C.openOlliHub?.():ch.id==='d1'&&!nxt?C.openLitteraturhusetHub?.():C.openPlazaHub?.();
         B.append(bk,lb,fp);
       }else{
         const bd=el('button','sec','The Wire Board');
@@ -1025,7 +1058,7 @@ function finishChapter(){
       c.append(B);
       return k=>{
         if((k==='Enter'||k==='Space')&&document.activeElement?.tagName==='BUTTON'&&!document.activeElement.classList.contains('pri'))return false;
-        if((k==='Enter'||k==='Space')&&performance.now()-t0>550){if(nxt)briefChapter(nxt);else if(C.backToStreet)C.backToStreet();else if(ch.offBoard)C.openPlazaHub?.();else openBoard(ch.node);return true}
+        if((k==='Enter'||k==='Space')&&performance.now()-t0>550){if(nxt)briefChapter(nxt);else if(C.backToStreet)C.backToStreet();else if(ch.offBoard)(ch.act===-9?C.openOlliHub:C.openPlazaHub)?.();else openBoard(ch.node);return true}
       };
     });
   };
@@ -1446,16 +1479,16 @@ function goals(){
 
 function frame({add,who,beams,li,see,cx,cy,nt,tag}){
   if(!W||S.mode!=='wire')return;
-  // Render 3D story characters (Preben Pastell, KingSkurkOne, Hannah Bull Thorvik, Frank Løvebakken, Sturla Haugsgjerd, Ari Bajgora, Kjetil Østli, Aslak Nore, Peder Paragraf, Jørgen Jordal, Svein Smuge, Jonas, Lille-Leo)
+  // Render 3D story characters (Preben Pastell, KingSkurkOne, Hedda Bjerke Tangen, Frank Løvebakken, Sturla Haugsgjerd, Ari Bajgora, Kjetil Østli, Aslak Nore, Peder Paragraf, Jørgen Jordal, Svein Smuge, Jonas, Lille-Leo)
   for(const[idx,N]of[[0,W.npc],[1,W.npc2]])if(N&&!N.aboard&&!pl.tun){
-    const isOmar=/KingSkurkOne|Omar/.test(N.n),isPreben=/Preben/.test(N.n),isRonja=/Hannah Bull Thorvik|Ronja Ravn/.test(N.n),isFrank=/Frank Løvebakken/.test(N.n),isSturla=/Sturla/.test(N.n),isAri=/Ari Bajgora/.test(N.n),isOstli=/Kjetil Østli/.test(N.n),isNore=/Aslak Nore/.test(N.n),isPeder=/Peder Paragraf/.test(N.n),isJorgen=/Jørgen/.test(N.n),isMonica=/Monica Goksøyr/.test(N.n),isDehli=/Lars Dehli/.test(N.n);
-    const special=isOmar||isPreben||isRonja||isFrank||isSturla||isAri||isOstli||isNore||isPeder||isJorgen||isMonica||isDehli;
+    const isOmar=/KingSkurkOne|Omar/.test(N.n),isPreben=/Preben/.test(N.n),isRonja=/Hedda Bjerke Tangen|Ronja Ravn/.test(N.n),isFrank=/Frank Løvebakken/.test(N.n),isSturla=/Sturla/.test(N.n),isAri=/Ari Bajgora/.test(N.n),isOstli=/Kjetil Østli/.test(N.n),isNore=/Aslak Nore/.test(N.n),isPeder=/Peder Paragraf/.test(N.n),isJorgen=/Jørgen/.test(N.n),isMonica=/Maja Granlund/.test(N.n),isDehli=/Lars Dehli/.test(N.n),isOlli=/Olli Løvstad/.test(N.n);
+    const special=isOmar||isPreben||isRonja||isFrank||isSturla||isAri||isOstli||isNore||isPeder||isJorgen||isMonica||isDehli||isOlli;
     if(see(N.x,N.y)&&who){
-      const coat=isOmar?[.07,.14,.11]:isPreben?[.96,.34,.66]:isRonja?[.07,.07,.10]:isFrank?[.16,.13,.24]:isSturla?[.52,.30,.12]:isAri?[.34,.12,.48]:isOstli?[.20,.24,.30]:isNore?[.14,.26,.16]:isPeder?[.12,.22,.38]:isJorgen?[.14,.36,.22]:isMonica?[.18,.14,.20]:isDehli?[.09,.11,.15]:[.24,.28,.36];
+      const coat=isOmar?[.07,.14,.11]:isPreben?[.96,.34,.66]:isRonja?[.07,.07,.10]:isFrank?[.16,.13,.24]:isSturla?[.52,.30,.12]:isAri?[.34,.12,.48]:isOstli?[.20,.24,.30]:isNore?[.14,.26,.16]:isPeder?[.12,.22,.38]:isJorgen?[.14,.36,.22]:isMonica?[.18,.14,.20]:isDehli?[.09,.11,.15]:isOlli?[.14,.20,.26]:[.24,.28,.36];
       who(0,N.x,N.y,0,Math.atan2(pl.y-N.y,pl.x-N.x),coat,isOmar?Math.sin(S.t*1.8)*.25:special?Math.sin(S.t*2.1+idx)*.18:0,null,0,0);
-      li.push(N.x-cx,N.y-cy,12,0,(isOmar?.20:isPreben?.14:isRonja?1.22:isFrank?.78:isSturla?1.15:isAri?1.05:isOstli?1.18:isNore?.68:isPeder?.24:isJorgen?.26:isMonica?1.18:isDehli?.22:.85)*nt,(isOmar?1.15:isPreben?1.45:isRonja?.26:isFrank?.54:isSturla?.62:isAri?.36:isOstli?1.02:isNore?1.15:isPeder?.76:isJorgen?1.12:isMonica?.86:isDehli?.88:.75)*nt,(isOmar?.62:isPreben?1.72:isRonja?.46:isFrank?1.20:isSturla?.18:isAri?1.18:isOstli?.24:isNore?.26:isPeder?1.26:isJorgen?.52:isMonica?.22:isDehli?1.32:.35)*nt,0);
+      li.push(N.x-cx,N.y-cy,12,0,(isOmar?.20:isPreben?.14:isRonja?1.22:isFrank?.78:isSturla?1.15:isAri?1.05:isOstli?1.18:isNore?.68:isPeder?.24:isJorgen?.26:isMonica?1.18:isDehli?.22:isOlli?.38:.85)*nt,(isOmar?1.15:isPreben?1.45:isRonja?.26:isFrank?.54:isSturla?.62:isAri?.36:isOstli?1.02:isNore?1.15:isPeder?.76:isJorgen?1.12:isMonica?.86:isDehli?.88:isOlli?.68:.75)*nt,(isOmar?.62:isPreben?1.72:isRonja?.46:isFrank?1.20:isSturla?.18:isAri?1.18:isOstli?.24:isNore?.26:isPeder?1.26:isJorgen?.52:isMonica?.22:isDehli?1.32:isOlli?1.22:.35)*nt,0);
     }
-    if(tag&&hyp(N.x-pl.x,N.y-pl.y)<140)tag('wnpc'+idx,N.n,N.x,N.y,2.5,special?'fin':'shop',isOmar?'#37d67a':isPreben?'#00f0ff':isRonja?'#f43f5e':isFrank?'#a78bfa':isSturla?'#fb923c':isAri?'#e879f9':isOstli?'#fde047':isNore?'#a3e635':isPeder?'#38bdf8':isJorgen?'#4ade80':isMonica?'#f59e0b':isDehli?'#38bdf8':'');
+    if(tag&&hyp(N.x-pl.x,N.y-pl.y)<140)tag('wnpc'+idx,N.n,N.x,N.y,2.5,special?'fin':'shop',isOmar?'#37d67a':isPreben?'#00f0ff':isRonja?'#f43f5e':isFrank?'#a78bfa':isSturla?'#fb923c':isAri?'#e879f9':isOstli?'#fde047':isNore?'#a3e635':isPeder?'#38bdf8':isJorgen?'#4ade80':isMonica?'#f59e0b':isDehli?'#38bdf8':isOlli?'#60a5fa':'');
   }
   if(W.rival&&!W.rival.done&&!!W.rival.tun===!!pl.tun){
     const R=W.rival;
@@ -1504,7 +1537,7 @@ function frame({add,who,beams,li,see,cx,cy,nt,tag}){
 function hud(){
   if(!W||S.mode!=='wire')return;
   const ch=W.ch;
-  $('rhLeg').textContent=ch.act===-8?(ch.id==='d1'?'Litteratur · D1':`Plaza · ${ch.num}`):ch.act===-7?`Vice ’86 · ${ch.num}`:ch.act===-6?`Løvebakken · ${ch.num}`:ch.act===-5?`Jordal · ${ch.num}`:ch.act===-4?`Law · ${ch.num}`:ch.act===-3?`Press · ${ch.num}`:ch.act===-2?`Løkka · ${ch.num}`:ch.act===-1?`Sturla · ${ch.num}`:ch.act===0?`501 G · ${ch.num}`:`${tr('Line 0')} · ${ch.num}/15`;
+  $('rhLeg').textContent=ch.act===-9?`Tøyen · ${ch.num}`:ch.act===-8?(ch.id==='d1'?'Litteratur · D1':`Plaza · ${ch.num}`):ch.act===-7?`Vice ’86 · ${ch.num}`:ch.act===-6?`Løvebakken · ${ch.num}`:ch.act===-5?`Jordal · ${ch.num}`:ch.act===-4?`Law · ${ch.num}`:ch.act===-3?`Press · ${ch.num}`:ch.act===-2?`Løkka · ${ch.num}`:ch.act===-1?`Sturla · ${ch.num}`:ch.act===0?`501 G · ${ch.num}`:`${tr('Line 0')} · ${ch.num}/15`;
   $('rhT').textContent=fmt(W.lim>0?Math.max(0,W.lim-W.t):W.t);
   if(ch.kind==='tail'){
     const stealth=!!(pl.car&&pl.car.dark);
@@ -1527,5 +1560,5 @@ return{
   activeChapter:()=>W?.ch||null,
   state:()=>W,
   retry:()=>{if(W?.ch)startChapter(W.ch)},
-  visibleForPersona,boardChapters,isUnlocked,nodeCoords,clearedCount,boardClearedCount,nextChapter,nextOmarChapter,nextSturlaChapter,nextAriChapter,nextOstliChapter,nextPederChapter,nextJorgenChapter,nextRonjaChapter,nextViceChapter,nextDehliChapter,renderList,openBoard,briefChapter,startChapter,onVehicleEntered,onHitPed,atWorkshop,atBoatSlip,step,goals,frame,hud,reset};
+  visibleForPersona,boardChapters,isUnlocked,nodeCoords,clearedCount,boardClearedCount,nextChapter,nextOmarChapter,nextSturlaChapter,nextAriChapter,nextOstliChapter,nextPederChapter,nextJorgenChapter,nextRonjaChapter,nextViceChapter,nextDehliChapter,nextOlliChapter,renderList,openBoard,briefChapter,startChapter,onVehicleEntered,onHitPed,atWorkshop,atBoatSlip,step,goals,frame,hud,reset};
 }

@@ -3,7 +3,7 @@
 // Loaded on demand so initial Oslo Noir startup parses ~100 KB less JavaScript on mobile.
 
 function NoirHubs(C){
-const{O,st,city,pl,world,say,He,Fn,S,G,mem,PERSONAS,OSLO_ZONES,DISTRICTS,HEISTS,FEMALE_HEISTS,isFemalePersona,femaleHeistsFor,activeHeists,PAINTS,SKR,SPAWN_RAW,STARTER_CAR,CASES_RAW,RAMPS_RAW,keep,el,$,tr,fmt,km,kr,card,panel,enter,btnFocus,isObj,numOr,resolveOsloZone,matchPersona,selectPersona,curPersona,gpsToMetres,insideOsloGrid,streetNear,snapRoad,startFreeNight,backToStreet,plotGpsTo,nightTaxiTo,shareNoirHash,stopGpsFollow,clearPursuit,dropHeat,setRadio,openTalkWith,ensurePlaces,ensureTalk,ensureWire,hasVisitedSturla,ensureSturlaDoorState,noteSturlaVisit,claimSturlaDoorDeal,buildSturlaDoorStory,startSturlaDoorRun,spawnSturlaDoor,startGullkronikkRun,startRonjaDjRun,startVibekeTapeRun,startNightShift,startSpanerShift,startHeist,ronjaOpEdPrinted,ronjaColumnYield,ronjaDjYield,hannahFameYield,babyDanceYield,vibekePressYield,yousefNffYield,chargeYousefEup,isEupCar,spawnYousefEup,buildYousefGigBox,buildRonjaCareerBox,buildChoiceBox,buildDistrictGrid,isMetacog,viceOn,toggleViceMode,distHeatOf,isHotDistrict,quashDistrictHeat,hasFront,frontPrice,frontIncOf,frontYield,buyFront,shopFreeByFront,lawyerPrice,heistPayOf,isPoliceRide,carSpec,pickedGarageCar,stashCar,syncGarageCar,spawnFromSpec,syncSkravle,updateFmUi,loadSkravle,loadKs1,loadAri,ensureSkrAudio,ensureKs1Audio,ensureAriAudio,playSkravle,playKs1,playAri}=C;
+const{O,st,city,pl,world,say,He,Fn,S,G,mem,PERSONAS,OSLO_ZONES,DISTRICTS,HEISTS,FEMALE_HEISTS,NOIR_MEETUPS,isFemalePersona,femaleHeistsFor,activeHeists,PAINTS,SKR,SPAWN_RAW,STARTER_CAR,CASES_RAW,RAMPS_RAW,keep,el,$,tr,fmt,km,kr,card,panel,enter,btnFocus,isObj,numOr,resolveOsloZone,matchPersona,selectPersona,curPersona,gpsToMetres,insideOsloGrid,streetNear,snapRoad,startFreeNight,backToStreet,plotGpsTo,nightTaxiTo,shareNoirHash,stopGpsFollow,clearPursuit,dropHeat,setRadio,openTalkWith,ensurePlaces,ensureTalk,ensureWire,hasVisitedSturla,ensureSturlaDoorState,noteSturlaVisit,claimSturlaDoorDeal,buildSturlaDoorStory,startSturlaDoorRun,spawnSturlaDoor,ensureMeetupState,claimMeetupChoice,buildMeetupStory,startMeetupRun,spawnMeetup,startGullkronikkRun,startRonjaDjRun,startVibekeTapeRun,startNightShift,startSpanerShift,startHeist,ronjaOpEdPrinted,ronjaColumnYield,ronjaDjYield,hannahFameYield,babyDanceYield,olliRoyaltyYield,vibekePressYield,yousefNffYield,chargeYousefEup,isEupCar,spawnYousefEup,buildYousefGigBox,buildRonjaCareerBox,buildChoiceBox,buildDistrictGrid,isMetacog,viceOn,toggleViceMode,distHeatOf,isHotDistrict,quashDistrictHeat,hasFront,frontPrice,frontIncOf,frontYield,buyFront,shopFreeByFront,lawyerPrice,heistPayOf,isPoliceRide,carSpec,pickedGarageCar,stashCar,syncGarageCar,spawnFromSpec,syncSkravle,updateFmUi,loadSkravle,loadKs1,loadAri,ensureSkrAudio,ensureKs1Audio,ensureAriAudio,playSkravle,playKs1,playAri}=C;
 const hyp=Math.hypot,clamp=(v,a,b)=>v<a?a:v>b?b:v,light=c=>c.ty>=8;
 
 function openPersonaMatcher(fromStart=false,onBack=null){
@@ -54,7 +54,7 @@ function openPersonaMatcher(fromStart=false,onBack=null){
     const t0=performance.now();
     const matchedId=matchPersona({gender,age,zone}),p=PERSONAS.find(x=>x.id===matchedId)||PERSONAS[0];
     const zObj=OSLO_ZONES.find(o=>o.id===zone)||OSLO_ZONES[0];
-    const scKey=p.id==='ronja'?'lovebakken':p.id==='ari'?'lokka':p.id==='kari'?'gronland_hq':p.id==='monica'?'litteraturhuset':p.id==='dehli'?'plaza':p.id==='drevdal'?'vip_club':p.id==='ostli'||p.id==='vibeke'?'akersgata':p.id==='sturla'?'blindern':p.id==='preben'||p.id==='astrid'||p.id==='baby'?'vice':'vaterland';
+    const scKey=p.id==='ronja'?'lovebakken':p.id==='ari'?'lokka':p.id==='kari'?'gronland_hq':p.id==='monica'?'litteraturhuset':p.id==='olli'?'olli_toyentorg':p.id==='dehli'?'plaza':p.id==='drevdal'?'vip_club':p.id==='ostli'||p.id==='vibeke'?'akersgata':p.id==='sturla'?'blindern':p.id==='preben'||p.id==='astrid'||p.id==='baby'?'vice':'vaterland';
     card(c=>{
       c.classList.remove('boardCard');
       c.append(
@@ -139,6 +139,12 @@ function renderNoirSceneCanvas(kind){
     litteraturhuset:['#0c0a12','#211920','#f59e0b','#fde68a'],
     plaza:['#060b16','#0f2238','#38bdf8','#e8b23a'],
     vip_club:['#0b0614','#240e2e','#c084fc','#f43f5e'],
+    olli_toyentorg:['#070d16','#132234','#60a5fa','#f59e0b'],
+    meet_eup86:['#0b0820','#1c1438','#00f0ff','#fb923c'],
+    meet_litfeud:['#0e0a12','#241920','#f59e0b','#60a5fa'],
+    meet_plazalift:['#050b16','#0e233a','#38bdf8','#f59e0b'],
+    meet_vipmelon:['#120718','#280f30','#f472b6','#4ade80'],
+    meet_svartpress:['#070e13','#11241d','#eab308','#37d67a'],
     shift:['#070b14','#131e32','#e8b23a','#3d9bff'],
     front:['#080f14','#14261e','#22c55e','#e8b23a'],
     guild:['#090712','#1c112c','#a855f7','#e8b23a'],
@@ -147,13 +153,13 @@ function renderNoirSceneCanvas(kind){
   bg.addColorStop(0,pal[0]);bg.addColorStop(.62,pal[1]);bg.addColorStop(1,'#05070c');
   g.fillStyle=bg;g.fillRect(0,0,W,H);
   // Volumetric lamp cone
-  const lx=kind==='akersgata'?185:kind==='jordal'?340:510,lg=g.createRadialGradient(lx,18,6,lx,62,230);
+  const lx=kind==='akersgata'||kind==='meet_svartpress'?185:kind==='jordal'?340:510,lg=g.createRadialGradient(lx,18,6,lx,62,230);
   lg.addColorStop(0,pal[2]+'55');lg.addColorStop(.55,pal[3]+'18');lg.addColorStop(1,'rgba(0,0,0,0)');
   g.fillStyle=lg;g.fillRect(0,0,W,H);
   // Oslo skyline / window frame & diagonal midnight rain streaks (clear summer night in 1986 Vice!)
   g.fillStyle='rgba(5,8,15,.72)';
   for(let i=0;i<11;i++){const bw=38+(i*19)%34,bh=34+(i*29)%62;g.fillRect(i*64-8,H-bh-22,bw,bh+22)}
-  if(kind!=='vice'){
+  if(kind!=='vice'&&kind!=='meet_eup86'){
     g.strokeStyle='rgba(186,214,242,.16)';g.lineWidth=1;g.beginPath();
     for(let i=0;i<44;i++){const rx=(i*37)%W,ry=(i*23)%H;g.moveTo(rx,ry);g.lineTo(rx-11,ry+26)}
     g.stroke();
@@ -296,6 +302,71 @@ function renderNoirSceneCanvas(kind){
     g.fillStyle='#f5d0fe';g.font='900 18px Overpass,sans-serif';g.fillText('VIP · BAKROM',228,57);
     g.fillStyle='#e8b23a';for(const sx of[394,484,574]){g.fillRect(sx-2,84,4,46);g.beginPath();g.arc(sx,82,4.5,0,7);g.fill()}
     g.strokeStyle='#e11d48';g.lineWidth=3.2;g.beginPath();g.moveTo(394,90);g.quadraticCurveTo(439,112,484,90);g.quadraticCurveTo(529,112,574,90);g.stroke();
+  }else if(kind==='olli_toyentorg'){
+    // Tøyen Torg & Brugata midnight: orange T-bane sign, wet plaza bench & open spiral notebook of lowercase fragments
+    g.fillStyle='#ec700c';g.beginPath();g.roundRect(216,28,44,44,8);g.fill();
+    g.fillStyle='#fff';g.font='900 26px Overpass,sans-serif';g.fillText('T',230,60);
+    g.fillStyle='#e2e8f0';g.font='800 14px Overpass,sans-serif';g.fillText('TØYEN · BRUGATA',270,55);
+    g.fillStyle='#f8fafc';g.beginPath();g.roundRect(418,44,170,84,5);g.fill();
+    g.strokeStyle='#60a5fa';g.lineWidth=1.8;g.strokeRect(418,44,170,84);
+    g.fillStyle='#334155';for(let k=0;k<6;k++)g.fillRect(414,52+k*12,8,3);
+    g.fillStyle='#0f172a';g.font='700 11px Overpass,sans-serif';
+    g.fillText('da vi var unge',434,66);
+    g.fillStyle='#475569';for(let k=0;k<4;k++)g.fillRect(434,76+k*11,132-(k%2)*28,2.5);
+  }else if(kind==='meet_eup86'){
+    // Aker Brygge marina: compact sky-blue VW e-Up! (2%) connected by glowing 30m orange extension cord to Preben's 1986 Scarab yacht
+    g.fillStyle='#38bdf8';g.beginPath();g.roundRect(148,74,108,42,10);g.fill();
+    g.fillStyle='#0f172a';g.fillRect(166,80,68,16);beginPathArc(g,172,118,10);beginPathArc(g,234,118,10);
+    g.fillStyle='#ef4444';g.font='900 12px Overpass,sans-serif';g.fillText('2% e-Up!',162,67);
+    g.fillStyle='#f8fafc';g.beginPath();g.moveTo(418,108);g.lineTo(626,86);g.lineTo(598,122);g.lineTo(436,122);g.closePath();g.fill();
+    g.strokeStyle='#ff2a85';g.lineWidth=3;g.beginPath();g.moveTo(432,108);g.lineTo(612,92);g.stroke();
+    g.fillStyle='#00f0ff';g.font='900 12px Overpass,sans-serif';g.fillText('SCARAB ’86',488,80);
+    g.strokeStyle='#fb923c';g.lineWidth=3.4;g.beginPath();g.moveTo(254,98);g.bezierCurveTo(318,136,368,62,434,104);g.stroke();
+    g.fillStyle='#fde047';beginPathArc(g,434,104,4.5);
+  }else if(kind==='meet_litfeud'){
+    // Litteraturhuset steps: lowercase spiral notebook vs. Brage hardcover, red-LED recorder & crossed-out gold semicolon
+    g.fillStyle='#f8fafc';g.beginPath();g.roundRect(164,52,134,74,4);g.fill();
+    g.fillStyle='#0f172a';g.font='700 11px Overpass,sans-serif';g.fillText('da vi var unge',178,74);
+    g.fillStyle='#64748b';for(let k=0;k<3;k++)g.fillRect(178,86+k*10,96-(k%2)*22,2.5);
+    g.fillStyle='#78350f';g.beginPath();g.roundRect(322,46,84,82,4);g.fill();
+    g.strokeStyle='#fbbf24';g.lineWidth=1.8;g.strokeRect(322,46,84,82);
+    g.fillStyle='#fde68a';g.font='900 11px Overpass,sans-serif';g.fillText('BRAGE',343,72);
+    g.fillStyle='#1e293b';g.beginPath();g.roundRect(428,74,46,52,5);g.fill();
+    g.fillStyle='#ef4444';beginPathArc(g,451,86,4);
+    g.strokeStyle='#f59e0b';g.lineWidth=4;g.beginPath();g.moveTo(504,116);g.lineTo(582,48);g.stroke();
+    g.fillStyle='#fde68a';g.font='900 28px Georgia,serif';g.fillText(';',596,94);
+    g.strokeStyle='#ef4444';g.lineWidth=2.6;g.beginPath();g.moveTo(588,70);g.lineTo(618,100);g.stroke();
+  }else if(kind==='meet_plazalift'){
+    // Oslo Plaza 34-floor glass tower, suspended exterior glass lift cab, Dehli's stopwatch & Paragraf's NDA
+    g.fillStyle='#0b192c';g.fillRect(452,10,108,122);g.strokeStyle='#38bdf8';g.lineWidth=1.6;g.strokeRect(452,10,108,122);
+    g.strokeStyle='rgba(56,189,248,.35)';for(let y=24;y<126;y+=14){g.beginPath();g.moveTo(454,y);g.lineTo(558,y);g.stroke()}
+    g.strokeStyle='#94a3b8';g.lineWidth=2;g.beginPath();g.moveTo(436,12);g.lineTo(436,130);g.stroke();
+    g.fillStyle='#fef08a';g.fillRect(422,28,24,30);g.strokeStyle='#38bdf8';g.strokeRect(422,28,24,30);
+    g.fillStyle='#0f172a';g.fillRect(426,38,5,16);g.fillRect(436,41,6,13);
+    g.strokeStyle='#f59e0b';g.lineWidth=2.5;g.beginPath();g.arc(218,78,26,0,7);g.stroke();
+    g.beginPath();g.moveTo(218,78);g.lineTo(218,60);g.moveTo(218,78);g.lineTo(232,84);g.stroke();
+    g.fillStyle='#f8fafc';g.fillRect(286,62,82,58);g.fillStyle='#0f172a';g.font='900 13px Overpass,sans-serif';g.fillText('NDA 34F',298,88);
+  }else if(kind==='meet_vipmelon'){
+    // Youngstorget velvet rope, sliced 12 kg watermelon & twin 15-inch Løkka subwoofer cones
+    g.fillStyle='#1e1b2e';g.beginPath();g.roundRect(164,38,136,88,8);g.fill();
+    g.strokeStyle='#c084fc';g.lineWidth=2;g.strokeRect(164,38,136,88);
+    for(const cx of[202,262]){g.strokeStyle='#e879f9';g.lineWidth=2.4;g.beginPath();g.arc(cx,82,22,0,7);g.stroke();g.fillStyle='#a855f7';beginPathArc(g,cx,82,8)}
+    g.fillStyle='#16a34a';g.beginPath();g.arc(386,88,36,0,Math.PI,false);g.closePath();g.fill();
+    g.fillStyle='#fb7185';g.beginPath();g.arc(386,88,29,0,Math.PI,false);g.closePath();g.fill();
+    g.fillStyle='#0f172a';for(const[sx,sy]of[[372,98],[386,104],[400,98],[379,110],[394,109]])beginPathArc(g,sx,sy,2);
+    g.fillStyle='#e8b23a';for(const sx of[456,536,616]){g.fillRect(sx-2,80,4,48);beginPathArc(g,sx,78,4.5)}
+    g.strokeStyle='#e11d48';g.lineWidth=3.2;g.beginPath();g.moveTo(456,86);g.quadraticCurveTo(496,110,536,86);g.quadraticCurveTo(576,110,616,86);g.stroke();
+  }else if(kind==='meet_svartpress'){
+    // Akersgata 55 press gate: yellow Svart Humor foam mic, green 501 whistle waves & flustered Deputy Chief cap
+    g.fillStyle='#14261f';g.fillRect(458,24,154,62);g.strokeStyle='#34d399';g.lineWidth=1.8;g.strokeRect(458,24,154,62);
+    g.fillStyle='#fde68a';g.font='800 11px Overpass,sans-serif';g.fillText('AKERSGATA 55 · 04:25',472,44);
+    g.fillStyle='#060a0e';beginPathArc(g,508,64,9);g.fillRect(498,73,20,13);beginPathArc(g,556,64,9);g.fillRect(546,73,20,13);
+    g.strokeStyle='#cbd5e1';g.lineWidth=4;g.beginPath();g.moveTo(188,124);g.lineTo(232,82);g.stroke();
+    g.fillStyle='#eab308';beginPathArc(g,244,70,18);
+    g.fillStyle='#0f172a';g.font='900 8px Overpass,sans-serif';g.fillText('SVART',230,73);
+    g.strokeStyle='#37d67a';g.lineWidth=2;for(let r=16;r<=36;r+=10){g.beginPath();g.arc(290,72,r,-.6,.6);g.stroke()}
+    g.fillStyle='#1e3a8a';g.beginPath();g.roundRect(352,62,64,22,5);g.fill();
+    g.fillStyle='#0f172a';g.fillRect(344,82,72,6);g.fillStyle='#fbbf24';beginPathArc(g,384,72,5);
   }else{
     // Headlights & blue/amber strobe reflection through rainy windshield
     g.fillStyle='rgba(56,189,248,.24)';g.beginPath();g.arc(465,78,34,0,7);g.fill();
@@ -326,7 +397,7 @@ function openSturlaDoorCard(forceWho,onBack){
         el('p','over',isLie?'In Sturla’s Doorway · Prescription Pad for Sturla’s Gold Pen':'In Sturla’s Doorway · Fresh Gold Screenplay («Gullmanus»)'),
         el('h2','',isLie?'Anders Danielsen Lie · In Sturla’s Doorway':'Kristoffer Borgli · In Sturla’s Doorway'),
         el('p','ask',isLie?'Paid Sturla in addictive prescription meds for a Gold Op-Ed · +38 000 kr Hush & Clinical Calm':'Walked out with a Gold Screenplay («Gullmanus») from Sturla’s pen · +40 000 kr Script Fee'),
-        el('p','rules',isLie?'Stepping out of Sturla Haugsgjerd’s flat, you nearly collide in the doorway with actor and medical doctor Anders Danielsen Lie. A folded, ink-wet Gold Op-Ed protrudes from his coat while blister packs of addictive prescription sedatives and a blue-stamped doctor’s pad sit on Sturla’s hallway table — Hannah paid in midnight romance and Yousef in unpaid hash, while Dr. Lie paid Sturla’s gold pen straight off his prescription pad.':'Right in Sturla Haugsgjerd’s doorway you bump shoulders with film director Kristoffer Borgli, tucking a thick brass-bradded Gold Screenplay («et gullmanus») under his arm. Fresh from Sturla’s gold fountain pen, it turns Oslo’s vainest midnight climbers, prescription-pad columnists and Tjuvholmen narcissists into three acts of lacerating festival satire.'));
+        el('p','rules',isLie?'Stepping out of Sturla Haugsgjerd’s flat, you nearly collide in the doorway with actor and medical doctor Anders Danielsen Lie. A folded, ink-wet Gold Op-Ed protrudes from his coat while blister packs of addictive prescription sedatives and a blue-stamped doctor’s pad sit on Sturla’s hallway table — Hedda paid in midnight romance and Yousef in unpaid hash, while Dr. Lie paid Sturla’s gold pen straight off his prescription pad.':'Right in Sturla Haugsgjerd’s doorway you bump shoulders with film director Kristoffer Borgli, tucking a thick brass-bradded Gold Screenplay («et gullmanus») under his arm. Fresh from Sturla’s gold fountain pen, it turns Oslo’s vainest midnight climbers, prescription-pad columnists and Tjuvholmen narcissists into three acts of lacerating festival satire.'));
       const box=el('div','choiceBox'),grid=el('div','choiceBtns'),db=el('button','cbtn'+(paid?' on':''));db.type='button';
       box.append(
         el('strong','',tr(isLie?'Doorway Understanding · Keep the Prescription-Pad Op-Ed Quiet':'Doorway Script Consultant · Feed Oslo Dirt into the Gold Screenplay')),
@@ -369,6 +440,81 @@ function openSturlaDoorCard(forceWho,onBack){
   return true;
 }
 
+const MEETUP_TALK_LBL={
+  yousef:'Ask Yousef Hadaoui …',preben:'Ask Preben «Pastell» …',olli:'Ask Olli Løvstad …',sturla:'Ask Sturla Haugsgjerd …',
+  monica:'Ask Maja Granlund …',ronja:'Ask Hedda Bjerke Tangen …',dehli:'Ask Lars Dehli …',ring:'Ask Kjell T. Ring …',
+  peder:'Ask Peder Paragraf …',ari:'Ask Ari Bajgora …',drevdal:'Ask Gaute Drevdal …',omar:'Ask KingSkurkOne …',
+  ostli:'Ask Kjetil Østli …',vibeke:'Ask Vibeke Vika …'};
+
+function openMeetupCard(id,onBack){
+  ensureMeetupState();
+  const m=NOIR_MEETUPS.find(x=>x.id===id)||NOIR_MEETUPS[0];
+  if(mem.persona==='yousef'&&!C.Talk){const tok=G.launchTok||0;ensureTalk().then(t=>{if(t&&(G.launchTok||0)===tok&&(!st.playing||S.mode==='free'))openMeetupCard(m.id,onBack)});return true}
+  if(mem.talk&&Array.isArray(mem.talk.topics)&&!mem.talk.topics.includes('kollisjon'))mem.talk.topics.push('kollisjon');
+  if(G.meetup?.id===m.id)G.meetup.talked=true;
+  keep();
+  if(st.playing){st.hold=true;if(pl.car){pl.vx=pl.vy=pl.om=0}}
+  const closeIt=()=>{if(onBack){onBack();return}card(null);if(st.playing){st.hold=false;G.hubCd=4.5}};
+  const draw=()=>{
+    const picked=mem.pActs.meetups?.[m.id]||'',paid=!!mem.pActs.meetupPaid?.[m.id],ran=!!mem.pActs.meetupRun?.[m.id],t0=performance.now();
+    const idx=Math.max(0,NOIR_MEETUPS.findIndex(x=>x.id===m.id)),nxt=NOIR_MEETUPS[(idx+1)%NOIR_MEETUPS.length];
+    card(c=>{
+      c.classList.remove('boardCard');
+      c.append(
+        renderNoirSceneCanvas('meet_'+m.id),
+        el('p','over',m.over),
+        el('h2','',m.title),
+        el('p','ask',m.ask),
+        el('p','rules',m.rules));
+      const box=el('div','choiceBox'),grid=el('div','choiceBtns');
+      box.append(el('strong','',tr(m.boxTitle)),el('p','',tr(m.boxSub)));
+      for(const opt of[m.optA,m.optB]){
+        const on=picked===opt.id,b=el('button','cbtn'+(on?' on':''));b.type='button';
+        b.append(el('b','',(on?'✓ ':'')+tr(opt.n)),el('small','',tr(on&&paid?opt.doneSub:opt.sub)));
+        b.onclick=()=>{claimMeetupChoice(m.id,opt.id);draw()};
+        grid.append(b);
+      }
+      box.append(grid);c.append(box);
+      if(mem.persona==='yousef'&&C.Talk){
+        const kTarget=m.talk1==='yousef'?m.talk2:m.talk1;
+        const kb=C.Talk.buildYousefKritaBox(kTarget,draw,closeIt);
+        if(kb)c.append(kb);
+      }
+      const B=el('div','btns'),
+        go=el('button','pri'),
+        sw=el('button','sec',`${tr('Next Oslo Collision')}: ${tr(nxt.tag)}`),
+        sh=el('button','sec','Share corner'),
+        cl=el('button','sec',onBack?'Back':'Back to the street');
+      go.append(el('kbd','','Enter'),el('span','',m.runBtn));
+      go.onclick=()=>startMeetupRun(m.id);
+      sw.onclick=()=>{if(st.playing&&S.mode==='free')spawnMeetup(nxt.id,true);openMeetupCard(nxt.id,onBack)};
+      sh.onclick=()=>shareNoirHash('hub=meet_'+m.id);
+      cl.onclick=closeIt;
+      B.append(go);
+      if(ran){
+        const fp=el('button','sec','Print Akersgata Front Page');
+        fp.onclick=()=>openFrontPage(buildMeetupStory(m.id),()=>openMeetupCard(m.id,onBack));
+        B.append(fp);
+      }
+      const seen=new Set();
+      for(const tid of[m.talk1,m.talk2,...(m.extraTalk||[])]){
+        if(!tid||seen.has(tid)||tid===mem.persona||!MEETUP_TALK_LBL[tid])continue;
+        seen.add(tid);
+        const tk=el('button','sec',MEETUP_TALK_LBL[tid]);
+        tk.onclick=()=>openTalkWith(tid,()=>openMeetupCard(m.id,onBack));
+        B.append(tk);
+      }
+      B.append(sw,sh,cl);c.append(B);
+      return k=>{
+        if(k==='Escape'&&performance.now()-t0>180){closeIt();return true}
+        if(!btnFocus()&&(k==='Enter'||k==='Space')&&performance.now()-t0>240){startMeetupRun(m.id);return true}
+      };
+    });
+  };
+  draw();
+  return true;
+}
+
 function openGullkronikkCard(mode='sex'){
   const m=mode==='nattings'?'nattings':mode==='meta'?'meta':'sex';
   if(st.playing)st.hold=true;
@@ -381,7 +527,7 @@ function openGullkronikkCard(mode='sex'){
     c.classList.remove('boardCard');
     c.append(
       renderNoirSceneCanvas('gullkronikk'),
-      el('p','over',m==='nattings'?'St. Hanshaugen · 03:42 AM · Yousef Hadaoui':m==='sex'?'St. Hanshaugen · 04:38 AM · Hannah Bull Thorvik':'Blindern Metadata · 04:38 AM · Hannah Bull Thorvik'),
+      el('p','over',m==='nattings'?'St. Hanshaugen · 03:42 AM · Yousef Hadaoui':m==='sex'?'St. Hanshaugen · 04:38 AM · Hedda Bjerke Tangen':'Blindern Metadata · 04:38 AM · Hedda Bjerke Tangen'),
       el('h2','',m==='nattings'?'The Nattings Op-Ed · Sturla’s Gold Pen':m==='sex'?'The Gold Op-Ed · Sturla’s Gold Pen':'Coerced Op-Ed · Cold Metadata'),
       el('p','ask',m==='nattings'?'0 kr paid (all on tab!) · −3 Honor · +8 Streetwise · 05:00 Rotary Press (+48 000 kr)':m==='sex'?'−12 Honor · +8 Streetwise · 05:00 Rotary Press (+45 000 kr)':'Honor intact · +5 Signal · 05:00 Rotary Press (+25 000 kr)'),
       el('p','rules',m==='nattings'?'Sweet Moroccan hash smoke curls over St. Hanshaugen’s kitchen table — every gram scored on credit from half of Oslo without paying a single krone. Sturla Haugsgjerd takes one deep puff of nattings, uncaps his gold fountain pen, and writes two thousand lethal sociological words tearing Tjuvholmen and Løvebakken apart. Race your short-range VW e-Up! down to Akersgata 55 before the 05:00 press deadline — and cash in on Kulturministeren, Fotballforbundet or Nammo!':m==='sex'?'Dawn light filters across St. Hanshaugen. Sturla Haugsgjerd — the man who first spotted you out in a small town — has uncapped his gold pen and drafted two thousand lethal sociological words armed with your leaked Løvebakken harbour figures. Race the Salander Night Coupé down to Akersgata 55 before the 05:00 rotary press deadline!':'Faced with his own Blindern server logs, Sturla drafted a reluctant morning column. It lacks the full venom of his gold pen, but it will still dent Løvebakken if you reach Akersgata 55 before 05:00!'));
@@ -408,7 +554,7 @@ function openRonjaDjCard(){
     c.classList.remove('boardCard');
     c.append(
       renderNoirSceneCanvas('vip_club'),
-      el('p','over','Torggata Loft & Youngstorget VIP Booth · 02:35 AM · Hannah Bull Thorvik'),
+      el('p','over','Torggata Loft & Youngstorget VIP Booth · 02:35 AM · Hedda Bjerke Tangen'),
       el('h2','','Resident VIP DJ · Gaute’s Velvet Booth'),
       el('p','ask','−10 Honor · +6 Streetwise · +4 Signal · +42 000 kr Cash + 10 000 kr/min DJ Fee'),
       el('p','rules','Crimson neon bleeds through the blinds of Gaute Drevdal’s Torggata loft before you step behind the Youngstorget VIP decks at 02:35 AM. Gaute thinks he just booked Oslo’s coolest dark-techno resident; he never notices the tiny packet-sniffer tucked under the Pioneer mixer scraping every Tjuvholmen financier and Løvebakken advisor behind his velvet rope.'));
@@ -468,15 +614,15 @@ function openDossierCard(onBack){
       renderNoirSceneCanvas('gronland_hq'),
       el('p','over','Grønland Basement · Case File'),
       el('h2','','Oslo Noir Dossier'),
-      el('p','ask',`${tr('Playing as')}: ${tr(pCur.short)} · ${tr('Total stash')}: ${kr(mem.cash||0)} · ${tr('Fronts')}: +${kr(frontYield()+ronjaColumnYield()+ronjaDjYield()+hannahFameYield()+babyDanceYield()+vibekePressYield()+yousefNffYield())}/min`));
+      el('p','ask',`${tr('Playing as')}: ${tr(pCur.short)} · ${tr('Total stash')}: ${kr(mem.cash||0)} · ${tr('Fronts')}: +${kr(frontYield()+ronjaColumnYield()+ronjaDjYield()+hannahFameYield()+babyDanceYield()+(olliRoyaltyYield?.()||0)+vibekePressYield()+yousefNffYield())}/min`));
     if(mem.persona==='yousef'){
       const yb=buildYousefGigBox(()=>openDossierCard(onBack),false,closeIt);
       if(yb)c.append(yb);
-    }else if(mem.persona==='vibeke'||mem.persona==='ronja'||mem.persona==='baby'){
+    }else if(mem.persona==='vibeke'||mem.persona==='ronja'||mem.persona==='baby'||mem.persona==='olli'){
       const pSlot=el('div','');
       const fillP=t=>{
         if(!t||!pSlot.isConnected||pSlot.childElementCount)return;
-        const b=mem.persona==='vibeke'?t.buildVibekeAffairBox(()=>openDossierCard(onBack)):mem.persona==='ronja'?t.buildAnneHoltBox?.(()=>openDossierCard(onBack)):t.buildBabyDanceBox?.(()=>openDossierCard(onBack));
+        const b=mem.persona==='vibeke'?t.buildVibekeAffairBox(()=>openDossierCard(onBack)):mem.persona==='ronja'?t.buildAnneHoltBox?.(()=>openDossierCard(onBack)):mem.persona==='olli'?t.buildOlliArcBox?.(()=>openDossierCard(onBack)):t.buildBabyDanceBox?.(()=>openDossierCard(onBack));
         if(b)pSlot.append(b);
       };
       if(C.Talk)fillP(C.Talk);
@@ -604,7 +750,7 @@ function openWireArcHub(actId,title,nodeId){
     card(null);st.hold=false;G.hubCd=4.5;
   };
   const sceneKey=nodeId==='preben'?'vice':nodeId==='ronja'?'lovebakken':nodeId==='jorgen'?'jordal':nodeId==='ari'?'lokka':nodeId==='sturla'?'blindern':'vaterland';
-  const playMap={ronja:'Play as Hannah Bull Thorvik',omar:'Play as KingSkurkOne',ari:'Play as Ari Bajgora',sturla:'Play as Sturla Haugsgjerd',preben:'Play as Preben «Pastell»'};
+  const playMap={ronja:'Play as Hedda Bjerke Tangen',omar:'Play as KingSkurkOne',ari:'Play as Ari Bajgora',sturla:'Play as Sturla Haugsgjerd',preben:'Play as Preben «Pastell»'};
   const draw=()=>{
     const chs=C.Wire.CHAPTERS.filter(x=>x.act===actId&&(!C.Wire.visibleForPersona||C.Wire.visibleForPersona(x)));
     const nxt=chs.find(x=>!mem.wire?.done?.[x.id])||chs[0];
@@ -613,7 +759,7 @@ function openWireArcHub(actId,title,nodeId){
     card(c=>{
       c.append(
         renderNoirSceneCanvas(sceneKey),
-        el('p','over',nodeId==='preben'?'Summer 1986 · Aker Brygge & Oslofjorden':isMe?(nodeId==='ronja'?'Bygda → Stortinget T · Playing as Hannah Bull Thorvik':nodeId==='omar'?'Vaterland · 501 Street Code · Playing as KingSkurkOne':`${tr('Playing as')}: ${tr(curPersona().short)}`):'Line 0 · Oslo Street Contact'),
+        el('p','over',nodeId==='preben'?'Summer 1986 · Aker Brygge & Oslofjorden':isMe?(nodeId==='ronja'?'Bygda → Stortinget T · Playing as Hedda Bjerke Tangen':nodeId==='omar'?'Vaterland · 501 Street Code · Playing as KingSkurkOne':`${tr('Playing as')}: ${tr(curPersona().short)}`):'Line 0 · Oslo Street Contact'),
         el('h2','',title),
         el('p','dim',nodeId==='preben'?'June 1986: pastel linen jackets, Simonsen NMT-450 phones and 70 km/h offshore speedboats across neon-lit Oslofjorden.':isMe&&nodeId==='ronja'?'Discovered in a small town by Sturla Haugsgjerd, your encrypted ThinkPad is live under Stortinget T. Run H1–H3 as Oslo’s Zoe Barnes, revolver-interview Anne Holt for instant fame, or visit Sturla & Gaute after midnight.':'Choose a chapter from this storyline, or inspect the wiretap thread on Kari Spaner’s board.'));
       if(nodeId==='omar'||nodeId==='jorgen')c.append(buildChoiceBox('street_code',draw));
@@ -684,6 +830,12 @@ function openWireArcHub(actId,title,nodeId){
         vb.onclick=()=>{toggleViceMode();draw()};
         B.append(vb);
       }
+      const arcMeet={preben:['eup86','Marina Clash: Yousef & Preben (e-Up! Cord) …'],sturla:['litfeud','Afterparty Feud: Olli, Maja, Hedda & Sturla …'],ronja:['litfeud','Afterparty Feud: Olli, Maja, Hedda & Sturla …'],ari:['vipmelon','VIP Queue: «Baby» & Ari’s Watermelon Crash …'],omar:['svartpress','Press Gate: Yousef & KingSkurkOne Ambush …']}[nodeId];
+      if(arcMeet){
+        const mb=el('button','sec',arcMeet[1]);
+        mb.onclick=()=>openMeetupCard(arcMeet[0],()=>openWireArcHub(actId,title,nodeId));
+        B.append(mb);
+      }
       B.append(bd,sh,cl);
       c.append(B);
       return k=>{
@@ -744,12 +896,14 @@ function openAkersgataHub(){
         vb=el('button','sec',isVibeke?'Switch to The Shadow':'Play as Vibeke Vika'),
         pb=el('button','sec',isOstli?'Switch to The Shadow':'Play as Kjetil Østli'),
         tk=el('button','sec','Ask Østli / Nore …'),
+        mb=el('button','sec','Press Gate: Yousef & KingSkurkOne Ambush …'),
         sh=el('button','sec','Share corner'),
         cl=el('button','sec','Back to the street');
       fp.onclick=()=>openFrontPage(null,openAkersgataHub);
       vb.onclick=()=>{selectPersona(isVibeke?'shadow':'vibeke',false);draw();if(mem.persona==='vibeke'&&!C.Talk)ensureTalk().then(t=>{if(t&&open&&(G.launchTok||0)===tok&&(S.mode==='free'||!st.playing)&&document.body.classList.contains('carded'))draw()})};
       pb.onclick=()=>{selectPersona(isOstli?'shadow':'ostli',false);draw()};
       tk.onclick=()=>openTalkWith(mem.choices?.press_leak==='nore'||isOstli?'nore':'ostli',openAkersgataHub);
+      mb.onclick=()=>openMeetupCard('svartpress',openAkersgataHub);
       sh.onclick=()=>shareNoirHash('hub=akersgata');
       B.append(fp);
       if(nxt){
@@ -763,7 +917,7 @@ function openAkersgataHub(){
         vt.onclick=()=>openTalkWith('vibeke',openAkersgataHub);
         B.append(vt);
       }
-      B.append(tk,sh,cl);
+      B.append(tk,mb,sh,cl);
       cl.onclick=closeIt;
       c.append(B);
       return k=>{if(k==='Escape'&&performance.now()-t0>180){closeIt();return true}};
@@ -906,9 +1060,9 @@ function openLitteraturhusetHub(){
     card(c=>{
       c.append(
         renderNoirSceneCanvas('litteraturhuset'),
-        el('p','over',isMonica?'Wergelandsveien 29 · Litteraturhuset · Playing as Monica Goksøyr':'Wergelandsveien 29 · Litteraturhuset'),
-        el('h2','','Monica Goksøyr · The Key-Novel'),
-        el('p','rules','Half of Litteraturhuset swears the celebrity psychologist in Monica Goksøyr’s Brage Prize novel is Lars Dehli from Wolfgang Wee Uncut, while old press hands swear it’s ex-Dagbladet photographer turned psychologist Richard Eriksen. Tjuvholmen is panicking over Chapter 4 — and since Goksøyr is a trained jurist, Peder Paragraf’s injunction failed cold.'),
+        el('p','over',isMonica?'Wergelandsveien 29 · Litteraturhuset · Playing as Maja Granlund':'Wergelandsveien 29 · Litteraturhuset'),
+        el('h2','','Maja Granlund · The Key-Novel'),
+        el('p','rules','Half of Litteraturhuset swears the celebrity psychologist in Maja Granlund’s Brage Prize novel is Lars Dehli from Wolfgang Wee Uncut, while old press hands swear it’s ex-Dagbladet photographer turned psychologist Richard Eriksen. Tjuvholmen is panicking over Chapter 4 — and since Granlund is a trained jurist, Peder Paragraf’s injunction failed cold.'),
         buildChoiceBox('brage_psy',draw));
       if(mem.persona==='ronja'&&C.Talk){
         const ah=C.Talk.buildAnneHoltBox?.(draw);
@@ -932,7 +1086,7 @@ function openLitteraturhusetHub(){
       c.append(list);
       const B=el('div','btns'),
         go=el('button','pri'),
-        pb=el('button','sec',isMonica?'Switch to The Shadow':'Play as Monica Goksøyr'),
+        pb=el('button','sec',isMonica?'Switch to The Shadow':'Play as Maja Granlund'),
         gp=el('button','sec','GPS: Lars Dehli · Oslo Plaza'),
         sh=el('button','sec','Share corner'),
         cl=el('button','sec','Back to the street');
@@ -945,7 +1099,7 @@ function openLitteraturhusetHub(){
       cl.onclick=closeIt;
       B.append(go,pb);
       if(!isMonica){
-        const tk=el('button','sec','Ask Monica Goksøyr …');
+        const tk=el('button','sec','Ask Maja Granlund …');
         tk.onclick=()=>openTalkWith('monica',openLitteraturhusetHub);
         B.append(tk);
       }
@@ -953,7 +1107,9 @@ function openLitteraturhusetHub(){
       ahBtn.onclick=()=>openTalkWith('holt',openLitteraturhusetHub);
       const ffBtn=el('button','sec','Ask St. Hanshaugen Novelist …');
       ffBtn.onclick=()=>openTalkWith('forfatter',openLitteraturhusetHub);
-      B.append(ahBtn,ffBtn,gp,sh,cl);c.append(B);
+      const mb=el('button','sec','Afterparty Feud: Olli, Maja, Hedda & Sturla …');
+      mb.onclick=()=>openMeetupCard('litfeud',openLitteraturhusetHub);
+      B.append(ahBtn,ffBtn,mb,gp,sh,cl);c.append(B);
       return k=>{
         if(k==='Escape'&&performance.now()-t0>180){closeIt();return true}
         if(!btnFocus()&&(k==='Enter'||k==='Space')&&performance.now()-t0>240){C.Wire.briefChapter(runCh);return true}
@@ -979,7 +1135,7 @@ function openPlazaHub(){
         el('p','over',isDehli?'Sonja Henies plass · Oslo Plaza · Playing as Lars Dehli':'Sonja Henies plass · Oslo Plaza Glass Lift'),
         el('h2','','Lars Dehli · Uncut & Metacognition'),
         el('p','ask',`${tr('Total stash')}: ${kr(mem.cash||0)} · ${tr('Metacognitive Calm')}: ${hasMeta?(calmOn?tr('ON'):tr('OFF')):tr('Locked')}`),
-        el('p','rules','Between Høyskolen Kristiania, three-hour Wolfgang Wee Uncut episodes, punk gigs and "Illegal praksis", psychologist Lars Dehli cures elevator phobia in Oslo Plaza’s 34-storey external glass lift — while Oslo debates whether Monica Goksøyr wrote about him or ex-Dagbladet photographer Richard Eriksen.'));
+        el('p','rules','Between Høyskolen Kristiania, three-hour Wolfgang Wee Uncut episodes, punk gigs and "Illegal praksis", psychologist Lars Dehli cures elevator phobia in Oslo Plaza’s 34-storey external glass lift — while Oslo debates whether Maja Granlund wrote about him or ex-Dagbladet photographer Richard Eriksen.'));
       const mb=el('button','gbtn'+(hasMeta&&calmOn?' own':''));mb.type='button';mb.style.width='100%';mb.style.margin='6px 0';
       mb.disabled=isDehli||(!hasMeta&&!freeMeta&&(mem.cash||0)<20000);
       const mInf=el('div','');
@@ -993,7 +1149,7 @@ function openPlazaHub(){
       for(const ch of chs){
         const rec=mem.wire?.done?.[ch.id],open=C.Wire.isUnlocked(ch),cPay=C.Wire.payOf?C.Wire.payOf(ch):ch.pay;
         const b=el('button','heist'+(ch.id===nxt?.id?' next':''));b.type='button';b.disabled=!open;
-        const info=el('div','');info.append(el('strong','',open?ch.n:'Classified Lead'),el('small','',open?ch.sub:'Clear D1 with Monica Goksøyr at Litteraturhuset first.'));
+        const info=el('div','');info.append(el('strong','',open?ch.n:'Classified Lead'),el('small','',open?ch.sub:'Clear D1 with Maja Granlund at Litteraturhuset first.'));
         const meta=el('div','meta');meta.append(el('span','pay',kr(cPay)),el('span','heat','★'.repeat(ch.stars)+'☆'.repeat(5-ch.stars)));
         if(rec)meta.append(el('span','done',tr('Cleared')+' · '+fmt(rec.t)));
         b.append(el('b','',ch.num),info,meta);
@@ -1004,13 +1160,15 @@ function openPlazaHub(){
       const B=el('div','btns'),
         go=el('button','pri'),
         pb=el('button','sec',isDehli?'Switch to The Shadow':'Play as Lars Dehli'),
-        gp=el('button','sec','GPS: Monica Goksøyr · Litteraturhuset'),
+        mt=el('button','sec','Glass Lift 03:15: Dehli & Kjell T. Ring …'),
+        gp=el('button','sec','GPS: Maja Granlund · Litteraturhuset'),
         sh=el('button','sec','Share corner'),
         cl=el('button','sec','Back to the street');
       go.append(el('kbd','','Enter'),el('span','',`${tr('Play')} ${nxt.num}: ${tr(nxt.n)}`));
       go.onclick=()=>C.Wire.briefChapter(nxt);
       pb.onclick=()=>{selectPersona(isDehli?'shadow':'dehli',false);draw()};
-      gp.onclick=()=>{closeIt();plotGpsTo(C.CORNERS.litteratur.x,C.CORNERS.litteratur.y,tr('Monica Goksøyr · Litteraturhuset'),true)};
+      mt.onclick=()=>openMeetupCard('plazalift',openPlazaHub);
+      gp.onclick=()=>{closeIt();plotGpsTo(C.CORNERS.litteratur.x,C.CORNERS.litteratur.y,tr('Maja Granlund · Litteraturhuset'),true)};
       sh.onclick=()=>shareNoirHash('hub=plaza');
       cl.onclick=closeIt;
       B.append(go,pb);
@@ -1019,7 +1177,7 @@ function openPlazaHub(){
         tk.onclick=()=>openTalkWith('dehli',openPlazaHub);
         B.append(tk);
       }
-      B.append(gp,sh,cl);c.append(B);
+      B.append(mt,gp,sh,cl);c.append(B);
       return k=>{
         if(k==='Escape'&&performance.now()-t0>180){closeIt();return true}
         if(!btnFocus()&&(k==='Enter'||k==='Space')&&performance.now()-t0>240){C.Wire.briefChapter(nxt);return true}
@@ -1040,7 +1198,7 @@ function openKulturprofilHub(){
     card(c=>{
       c.append(
         renderNoirSceneCanvas('vip_club'),
-        el('p','over',isDrevdal?'Youngstorget & Torggata · VIP Backdoor · Playing as Gaute Drevdal':isRonja?'Youngstorget & Torggata · VIP DJ Booth · Playing as Hannah Bull Thorvik':'Youngstorget & Torggata · Nightclub VIP Backdoor'),
+        el('p','over',isDrevdal?'Youngstorget & Torggata · VIP Backdoor · Playing as Gaute Drevdal':isRonja?'Youngstorget & Torggata · VIP DJ Booth · Playing as Hedda Bjerke Tangen':'Youngstorget & Torggata · Nightclub VIP Backdoor'),
         el('h2','','Gaute Drevdal · «Kulturprofilen»'),
         el('p','ask',`${tr('Total stash')}: ${kr(mem.cash||0)} · ${tr('Lawyer Retainer')}: ×${mem.lawyer||0} (${kr(lCost)})`),
         el('p','rules','Behind a velvet rope off Youngstorget and Torggata stands former culture editor and club kingpin Gaute Drevdal — anonymised for years across Akersgata’s crime pages simply as "Kulturprofilen". Every Tjuvholmen financier, Løvebakken advisor and cultural celebrity who partied past 03:00 is terrified of who still appears in his old VIP guestlists — while Peder Paragraf’s courthouse defence bills never stop ticking.'));
@@ -1055,15 +1213,17 @@ function openKulturprofilHub(){
       }
       const B=el('div','btns'),
         pb=el('button','pri',isDrevdal?'Switch to The Shadow':'Play as Gaute Drevdal'),
-        rb=el('button','sec',isRonja?'Switch to The Shadow':'Play as Hannah Bull Thorvik'),
+        rb=el('button','sec',isRonja?'Switch to The Shadow':'Play as Hedda Bjerke Tangen'),
+        mt=el('button','sec','VIP Queue: «Baby» & Ari’s Watermelon Crash …'),
         gp=el('button','sec','GPS: Peder Paragraf · Oslo Courthouse'),
-        gl=el('button','sec','GPS: Monica Goksøyr · Litteraturhuset'),
+        gl=el('button','sec','GPS: Maja Granlund · Litteraturhuset'),
         sh=el('button','sec','Share corner'),
         cl=el('button','sec','Back to the street');
       pb.onclick=()=>{selectPersona(isDrevdal?'shadow':'drevdal',false);draw()};
       rb.onclick=()=>{selectPersona(isRonja?'shadow':'ronja',false);draw()};
+      mt.onclick=()=>openMeetupCard('vipmelon',openKulturprofilHub);
       gp.onclick=()=>{closeIt();plotGpsTo(C.CORNERS.tinghuset.x,C.CORNERS.tinghuset.y,tr('Peder Paragraf · Oslo Courthouse'),true)};
-      gl.onclick=()=>{closeIt();plotGpsTo(C.CORNERS.litteratur.x,C.CORNERS.litteratur.y,tr('Monica Goksøyr · Litteraturhuset'),true)};
+      gl.onclick=()=>{closeIt();plotGpsTo(C.CORNERS.litteratur.x,C.CORNERS.litteratur.y,tr('Maja Granlund · Litteraturhuset'),true)};
       sh.onclick=()=>shareNoirHash('hub=vip_club');
       cl.onclick=closeIt;
       B.append(pb,rb);
@@ -1072,8 +1232,76 @@ function openKulturprofilHub(){
         tk.onclick=()=>openTalkWith('drevdal',openKulturprofilHub);
         B.append(tk);
       }
-      B.append(gp,gl,sh,cl);c.append(B);
+      B.append(mt,gp,gl,sh,cl);c.append(B);
       return k=>{if(k==='Escape'&&performance.now()-t0>180){closeIt();return true}};
+    });
+  };
+  draw();
+}
+
+function openOlliHub(){
+  if(!st.ready)return;
+  if(!C.Wire){const tok=G.launchTok||0;ensureWire().then(w=>{if(w&&(G.launchTok||0)===tok&&(S.mode==='free'||!st.playing))openOlliHub()});return}
+  if((mem.persona==='olli'||mem.persona==='yousef')&&!C.Talk){const tok=G.launchTok||0;ensureTalk().then(t=>{if(t&&(G.launchTok||0)===tok&&(S.mode==='free'||!st.playing))openOlliHub()});return}
+  ensurePlaces();
+  st.hold=true;if(pl.car){pl.vx=pl.vy=pl.om=0}
+  const closeIt=()=>{card(null);st.hold=false;G.hubCd=4.5};
+  const draw=()=>{
+    const chs=C.Wire.CHAPTERS.filter(x=>x.act===-9),y1=chs[0],nxt=C.Wire.nextOlliChapter?.()||y1,isOlli=mem.persona==='olli',isYousef=mem.persona==='yousef';
+    const t0=performance.now();
+    card(c=>{
+      c.append(
+        renderNoirSceneCanvas('olli_toyentorg'),
+        el('p','over',isOlli?'Tøyen Torg & Brugata · Playing as Olli Løvstad':'Tøyen Torg & Brugata · Literary Street Storyline'),
+        el('h2','','Olli Løvstad · Da vi var unge'),
+        el('p','rules','At nineteen, Olli Løvstad shook all of Norway with "Da vi var unge" — raw, lowercase fragments without periods about brotherhood, kebab-kiosk nights, loss and growing up too fast between Tøyen, Grønland and Brugata. Now Booksellers’ Prize fame, Nationaltheatret producers and Deputy Chief Henlegg’s gang unit are all pulling at his notebooks — while his childhood brothers Marco and Ivor are still out in the rain.'));
+      if(isOlli&&C.Talk){
+        const ob=C.Talk.buildOlliArcBox?.(draw);
+        if(ob)c.append(ob);
+      }else if(isYousef&&C.Talk){
+        const kb=C.Talk.buildYousefKritaBox('olli',draw,closeIt);
+        if(kb)c.append(kb);
+      }
+      const list=el('div','heistList');
+      for(const ch of chs){
+        const rec=mem.wire?.done?.[ch.id],open=C.Wire.isUnlocked(ch),cPay=C.Wire.payOf?C.Wire.payOf(ch):ch.pay;
+        const b=el('button','heist'+(ch.id===nxt?.id?' next':''));b.type='button';b.disabled=!open;
+        const info=el('div','');info.append(el('strong','',open?ch.n:'Classified Lead'),el('small','',open?ch.sub:'Clear the previous chapter first.'));
+        const meta=el('div','meta');meta.append(el('span','pay',kr(cPay)),el('span','heat','★'.repeat(ch.stars)+'☆'.repeat(5-ch.stars)));
+        if(rec)meta.append(el('span','done',tr('Cleared')+' · '+fmt(rec.t)));
+        b.append(el('b','',ch.num),info,meta);
+        b.onclick=()=>C.Wire.briefChapter(ch);
+        list.append(b);
+      }
+      c.append(list);
+      const B=el('div','btns'),
+        go=el('button','pri'),
+        pb=el('button','sec',isOlli?'Switch to The Shadow':'Play as Olli Løvstad'),
+        mt=el('button','sec','Afterparty Feud: Olli, Maja, Hedda & Sturla …'),
+        gj=el('button','sec','GPS: Jørgen «Jordal» · Night Gym'),
+        gl=el('button','sec','GPS: Maja Granlund · Litteraturhuset'),
+        sh=el('button','sec','Share corner'),
+        cl=el('button','sec','Back to the street');
+      const runCh=!mem.wire?.done?.y1?y1:nxt||y1;
+      go.append(el('kbd','','Enter'),el('span','',`${tr('Play')} ${runCh.num}: ${tr(runCh.n)}`));
+      go.onclick=()=>C.Wire.briefChapter(runCh);
+      pb.onclick=()=>{selectPersona(isOlli?'shadow':'olli',false);if(mem.persona==='olli'&&!C.Talk){ensureTalk().then(t=>{if(t&&document.body.classList.contains('carded'))draw()});return}draw()};
+      mt.onclick=()=>openMeetupCard('litfeud',openOlliHub);
+      gj.onclick=()=>{closeIt();plotGpsTo(C.CORNERS.jorgen.x,C.CORNERS.jorgen.y,tr('Jørgen «Jordal» · Night Gym'),true)};
+      gl.onclick=()=>{closeIt();plotGpsTo(C.CORNERS.litteratur.x,C.CORNERS.litteratur.y,tr('Maja Granlund · Litteraturhuset'),true)};
+      sh.onclick=()=>shareNoirHash('hub=olli_hub');
+      cl.onclick=closeIt;
+      B.append(go,pb);
+      if(!isOlli){
+        const tk=el('button','sec','Ask Olli Løvstad …');
+        tk.onclick=()=>openTalkWith('olli',openOlliHub);
+        B.append(tk);
+      }
+      B.append(mt,gj,gl,sh,cl);c.append(B);
+      return k=>{
+        if(k==='Escape'&&performance.now()-t0>180){closeIt();return true}
+        if(!btnFocus()&&(k==='Enter'||k==='Space')&&performance.now()-t0>240){C.Wire.briefChapter(runCh);return true}
+      };
     });
   };
   draw();
@@ -1637,5 +1865,5 @@ function openFrontPage(opts,onBack){
   return true;
 }
 
-return{openPersonaMatcher,renderNoirSceneCanvas,openSturlaDoorCard,openGullkronikkCard,openRonjaDjCard,openVibekeTapeCard,openDossierCard,openGronlandHub,openWireArcHub,openAkersgataHub,openTinghusetHub,openNightShiftHub,openFrontCard,openLitteraturhusetHub,openPlazaHub,openKulturprofilHub,openMapPinCard,openArtistList,openKs1List,openAriList,openSkravleList,openWorkshop,briefHeist,renderFrontPageCanvas,openFrontPage};
+return{openPersonaMatcher,renderNoirSceneCanvas,openSturlaDoorCard,openMeetupCard,openGullkronikkCard,openRonjaDjCard,openVibekeTapeCard,openDossierCard,openGronlandHub,openWireArcHub,openAkersgataHub,openTinghusetHub,openNightShiftHub,openFrontCard,openLitteraturhusetHub,openPlazaHub,openKulturprofilHub,openOlliHub,openMapPinCard,openArtistList,openKs1List,openAriList,openSkravleList,openWorkshop,briefHeist,renderFrontPageCanvas,openFrontPage};
 }
