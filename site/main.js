@@ -109,7 +109,12 @@ let prog=0;const bar=(n,t)=>{prog=Math.max(prog,n);go.lastChild.style.width=prog
     if(self.OSLO_NOIR)pl.place(500,-40);else pl.place(rc.legs[0].s[0]-60,rc.legs[0].s[1]-40);
     lanes();city.prepare(against);spots();
     bar(.72,'Building the streets');window.OSLO={seen:SE_,hud,mapDraw,mapImg,Cm,act,st,city,pl,bus,world,tiles,meta,Gfx,frame,tick,cam,inp,touch,hooks,say,begin,save,race:rc,MARK,docks,restock,bundle,setExtra,setFronts,inWay,showLayer:ui};(self.OSLO_NOIR&&typeof Noir==='function'?Noir:Race)(window.OSLO);Homes.start(window.OSLO);Gfx.finish();requestAnimationFrame(loop);
-  }catch(e){console.error(e);fail('The city data did not load. Reload to retry.')}
+  }catch(e){
+    console.error(e);
+    // window.OSLO is there, so everything was fetched and it is the graphics that gave way: a phone may take them from a page while it loads. Once more by itself, and then a button
+    if(window.OSLO)try{const t=Date.now();if(t-(+sessionStorage.getItem('oslo-again')||0)>6e4){sessionStorage.setItem('oslo-again',t);location.reload();return}}catch(x){}
+    fail('The city did not load. Tap to try again.');go.disabled=false;go.onclick=()=>location.reload(); // in the apps there is no other way to reload
+  }
 })();
 // a coarse index of every tram and bus path
 const way=new Map();

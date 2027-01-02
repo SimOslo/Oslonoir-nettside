@@ -306,7 +306,7 @@ const D={
   'A firm landing':'En fast landing',
   'A hard landing':'En hard landing',
   'You crashed':'Du krasjet',
-  'The city data did not load. Reload to retry.':'Bydataene ble ikke lastet inn. Last siden på nytt for å prøve igjen.',
+  'The city did not load. Tap to try again.':'Byen ble ikke lastet inn. Trykk for å prøve igjen.',
   'You fell into deep water and sank':'Du falt i dypt vann og sank',
   'You fell on the stairs':'Du falt i trappa',
   'You crashed into a wall':'Du krasjet i en vegg',
